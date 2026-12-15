@@ -17,6 +17,7 @@ export interface GraphNodeItem {
   role: LineageNodeRole;
   subtitle: string;
   savingsBadge?: string;
+  depthLabelOverride?: string;
 }
 
 export interface GraphEdgeItem {
@@ -26,13 +27,21 @@ export interface GraphEdgeItem {
   fromNodeId?: string;
   toNodeId?: string;
   partners: readonly PartnerOption[];
+  selectedPartnerId?: string;
   hasSpecial: boolean;
   isBridgePath?: boolean;
+  isTributary?: boolean;
+}
+
+export interface GraphPartnerLink {
+  partnerNodeId: string;
+  targetEdgeId: string;
 }
 
 export interface LineageGraphProps {
   nodes: readonly GraphNodeItem[];
   edges: readonly GraphEdgeItem[];
+  partnerLinks?: readonly GraphPartnerLink[];
   speciesById: ReadonlyMap<string, PalSpecies>;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string) => void;
@@ -45,7 +54,7 @@ export interface LineageGraphProps {
 
 const NODE_W = 196;
 const NODE_H = 92;
-const COL_GAP = 84;
+const COL_GAP = 108;
 const ROW_GAP = 22;
 const PAD_X = 24;
 const PAD_Y = 24;
@@ -53,6 +62,7 @@ const PAD_Y = 24;
 export function LineageGraph({
   nodes,
   edges,
+  partnerLinks = [],
   speciesById,
   selectedEdgeId,
   onSelectEdge,
@@ -154,6 +164,45 @@ export function LineageGraph({
                 />
               );
             })}
+
+            {partnerLinks.map((link) => {
+              const partnerPos = layout.positions.get(link.partnerNodeId);
+              const edge = edges.find((e) => e.id === link.targetEdgeId);
+              if (!partnerPos || !edge) return null;
+              const fromPos = layout.positions.get(edge.fromNodeId ?? edge.from);
+              const toPos = layout.positions.get(edge.toNodeId ?? edge.to);
+              if (!fromPos || !toPos) return null;
+
+              const mx = (fromPos.x + NODE_W + toPos.x) / 2;
+              const my = (fromPos.y + toPos.y) / 2 + NODE_H / 2;
+              const sx = partnerPos.x + NODE_W;
+              const sy = partnerPos.y + NODE_H / 2;
+              const c1x = sx + Math.max(24, (mx - sx) * 0.6);
+              const c1y = sy;
+              const c2x = mx;
+              const c2y = sy > my ? my + 24 : my - 24;
+              const d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${mx} ${my}`;
+
+              return (
+                <g key={`plink-${link.partnerNodeId}-${link.targetEdgeId}`}>
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="var(--accent-signal)"
+                    strokeWidth={1.6}
+                    strokeOpacity={0.65}
+                    strokeDasharray="4 4"
+                  />
+                  <circle
+                    cx={mx}
+                    cy={my}
+                    r={3}
+                    fill="var(--accent-signal)"
+                    fillOpacity={0.8}
+                  />
+                </g>
+              );
+            })}
           </svg>
 
           {/* Edge partner count pill buttons */}
@@ -164,6 +213,9 @@ export function LineageGraph({
 
             const mx = (fromPos.x + NODE_W + toPos.x) / 2;
             const my = (fromPos.y + toPos.y) / 2 + NODE_H / 2;
+            const chosenPartner = edge.selectedPartnerId
+              ? speciesById.get(edge.selectedPartnerId)
+              : undefined;
 
             return (
               <div
@@ -172,8 +224,14 @@ export function LineageGraph({
                 style={{ left: mx, top: my }}
               >
                 <LineageEdgeButton
-                  label={`${edge.partners.length}종`}
+                  label={
+                    chosenPartner
+                      ? `+ ${chosenPartner.nameKo}`
+                      : `${edge.partners.length}종`
+                  }
+                  partnerIconUrl={chosenPartner?.iconUrl}
                   isSpecial={edge.hasSpecial}
+                  isCommitted={Boolean(chosenPartner)}
                   selected={edge.id === selectedEdgeId}
                   onClick={() => onSelectEdge(edge.id)}
                 />
@@ -215,7 +273,10 @@ export function LineageGraph({
                   elements={sp.elements}
                   iconUrl={sp.iconUrl}
                   role={node.role}
-                  depthLabel={node.depth === 0 ? "출발" : `D${node.depth}`}
+                  depthLabel={
+                    node.depthLabelOverride ??
+                    (node.depth === 0 ? "출발" : `D${node.depth}`)
+                  }
                   savingsBadge={node.savingsBadge}
                   subtitle={node.subtitle}
                   selected={isSelected}
@@ -281,7 +342,9 @@ export function LineageGraph({
                   </span>
                 </div>
                 <span className="shrink-0 font-mono tabular-nums text-[12px] text-[var(--accent-signal)]">
-                  파트너 {edge.partners.length}종
+                  {edge.selectedPartnerId
+                    ? `+ ${speciesById.get(edge.selectedPartnerId)?.nameKo ?? edge.selectedPartnerId}`
+                    : `파트너 ${edge.partners.length}종`}
                 </span>
               </div>
             </button>

@@ -3,7 +3,7 @@
 import { fetchPublishedDataset } from "@/data/loader";
 import {
   buildBreedingGraph,
-  getRecipesForPal,
+  getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
 } from "@/engine";
@@ -54,10 +54,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     return;
   }
 
-  if (msg.type === "GET_RECIPES") {
+  if (msg.type === "GET_DIRECT_RECIPES") {
     if (!cachedGraph) return;
-    const result = getRecipesForPal(cachedGraph, msg.payload);
-    post({ type: "RECIPES", requestId: msg.requestId, result });
+    const result = getDirectRecipesForPal(cachedGraph, msg.childId);
+    post({ type: "DIRECT_RECIPES", requestId: msg.requestId, result });
     return;
   }
 

@@ -89,12 +89,16 @@ export function LineageNode({
 
 export function LineageEdgeButton({
   label,
+  partnerIconUrl,
   isSpecial = false,
+  isCommitted = false,
   selected = false,
   onClick,
 }: {
   label: string;
+  partnerIconUrl?: string;
   isSpecial?: boolean;
+  isCommitted?: boolean;
   selected?: boolean;
   onClick: () => void;
 }) {
@@ -104,15 +108,25 @@ export function LineageEdgeButton({
       onClick={onClick}
       aria-pressed={selected}
       className={[
-        "px-2 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-mono tabular-nums whitespace-nowrap transition-colors duration-150 cursor-pointer",
+        "inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-mono tabular-nums whitespace-nowrap max-w-[104px] transition-colors duration-150 cursor-pointer",
         selected
           ? "bg-[var(--accent-signal)] text-[var(--ink-inverse)] border-[var(--accent-signal)] font-bold"
-          : isSpecial
-            ? "bg-[var(--accent-bridge-tint)] text-[var(--accent-bridge-hover)] border-[var(--accent-bridge)] hover:bg-[#3a2a12]"
-            : "bg-[var(--surface-input)] text-[var(--accent-signal-hover)] border-[var(--border-strong)] hover:border-[var(--accent-signal)]",
+          : isCommitted
+            ? "bg-[var(--accent-signal-tint)] text-[var(--ink-primary)] border-[var(--accent-signal)] font-semibold hover:bg-[var(--surface-raised)]"
+            : isSpecial
+              ? "bg-[var(--accent-bridge-tint)] text-[var(--accent-bridge-hover)] border-[var(--accent-bridge)] hover:bg-[#3a2a12]"
+              : "bg-[var(--surface-input)] text-[var(--accent-signal-hover)] border-[var(--border-strong)] hover:border-[var(--accent-signal)]",
       ].join(" ")}
     >
-      {label}
+      {partnerIconUrl && (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={partnerIconUrl}
+          alt=""
+          className="w-4 h-4 rounded-full object-cover shrink-0"
+        />
+      )}
+      <span className="truncate">{label}</span>
     </button>
   );
 }

@@ -1,16 +1,15 @@
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
+  DirectRecipeResult,
   EngineProgress,
   MultiTargetRequest,
   MultiTargetResult,
-  PalRecipeQuery,
-  PalRecipeResult,
 } from "@/engine";
 
 export type WorkerRequest =
   | { type: "INIT"; baseUrl?: string }
   | { type: "SOLVE"; requestId: number; payload: MultiTargetRequest }
-  | { type: "GET_RECIPES"; requestId: number; payload: PalRecipeQuery }
+  | { type: "GET_DIRECT_RECIPES"; requestId: number; childId: string }
   | { type: "CANCEL"; requestId: number };
 
 export interface WorkerErrorPayload {
@@ -39,9 +38,9 @@ export type WorkerResponse =
       result: MultiTargetResult;
     }
   | {
-      type: "RECIPES";
+      type: "DIRECT_RECIPES";
       requestId: number;
-      result: PalRecipeResult;
+      result: DirectRecipeResult;
     }
   | {
       type: "ERROR";

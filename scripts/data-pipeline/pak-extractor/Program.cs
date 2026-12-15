@@ -126,7 +126,7 @@ void ExportMapTexture(string keyword, string outFileName, int targetSize)
             ? Image.LoadPixelData<Bgra32>(decoded.Data, decoded.Width, decoded.Height)
             : Image.LoadPixelData<Rgba32>(decoded.Data, decoded.Width, decoded.Height);
         img.Mutate(ctx => ctx.Resize(targetSize, targetSize));
-        img.Save(Path.Combine(mapsDir, outFileName), new WebpEncoder { Quality = 82 });
+        img.Save(Path.Combine(mapsDir, outFileName), new WebpEncoder { Quality = 84 });
         Console.WriteLine($"[pal-extractor] Wrote {outFileName} ({targetSize}x{targetSize} from {decoded.Width}x{decoded.Height})");
     }
     catch (Exception ex)
@@ -135,8 +135,8 @@ void ExportMapTexture(string keyword, string outFileName, int targetSize)
     }
 }
 
-ExportMapTexture("Texture/UI/Map/T_WorldMap", "world-map.webp", 768);
-ExportMapTexture("Texture/UI/Map/T_TreeMap", "tree-map.webp", 512);
+ExportMapTexture("Texture/UI/Map/T_WorldMap", "world-map.webp", 1280);
+ExportMapTexture("Texture/UI/Map/T_TreeMap", "tree-map.webp", 1024);
 
 var skipIcons = args.Contains("--skip-icons", StringComparer.OrdinalIgnoreCase);
 if (skipIcons)

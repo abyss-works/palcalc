@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   CloseIcon,
@@ -33,7 +33,6 @@ export interface PalDetailModalProps {
   onToggleTarget: (palId: string) => void;
   onToggleExcluded?: (palId: string) => void;
   onViewSingleRoute?: (palId: string) => void;
-  onAddSubRecipe?: (palId: string) => void;
   onClose: () => void;
 }
 
@@ -48,7 +47,6 @@ export function PalDetailModal({
   onToggleTarget,
   onToggleExcluded,
   onViewSingleRoute,
-  onAddSubRecipe,
   onClose,
 }: PalDetailModalProps) {
   const [detailsDataset, setDetailsDataset] = useState<PalDetailsDataset | null>(
@@ -57,6 +55,36 @@ export function PalDetailModal({
   const [loadFailed, setLoadFailed] = useState(false);
   const [timeFilter, setTimeFilter] = useState<HabitatTimeFilter>("all");
   const [selectedMap, setSelectedMap] = useState<HabitatMapId | null>(null);
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origPanX: number;
+    origPanY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const clampPan = (x: number, y: number, z: number) => {
+    const maxOffset = Math.max(0, ((z - 1) / (2 * z)) * 100);
+    return {
+      x: Math.max(-maxOffset, Math.min(maxOffset, x)),
+      y: Math.max(-maxOffset, Math.min(maxOffset, y)),
+    };
+  };
+
+  const resetMapView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const adjustZoom = (nextZoom: number) => {
+    const clamped = Math.max(1, Math.min(3.5, Number(nextZoom.toFixed(2))));
+    setZoom(clamped);
+    setPan((prev) => clampPan(prev.x, prev.y, clamped));
+  };
 
   useEffect(() => {
     let active = true;
@@ -132,6 +160,33 @@ export function PalDetailModal({
   const showDay = timeFilter === "all" || timeFilter === "day";
   const showNight = timeFilter === "all" || timeFilter === "night";
   const hasAnyHabitat = hasMainHabitat || hasTreeHabitat;
+  const hasVisiblePoints =
+    (showDay && mapDayCells.length > 0) ||
+    (showNight && mapNightCells.length > 0) ||
+    mapBosses.length > 0;
+
+  const focusHabitat = () => {
+    const pts: Array<[number, number]> = [];
+    if (showDay) pts.push(...mapDayCells);
+    if (showNight) pts.push(...mapNightCells);
+    for (const b of mapBosses) pts.push([b.uPct, b.vPct]);
+    if (pts.length === 0) return;
+    let sumU = 0;
+    let sumV = 0;
+    for (const [u, v] of pts) {
+      sumU += u;
+      sumV += v;
+    }
+    const cx = sumU / pts.length;
+    const cy = sumV / pts.length;
+    const targetZoom = 2.25;
+    setZoom(targetZoom);
+    setPan(clampPan(50 - cx, 50 - cy, targetZoom));
+  };
+
+  const dayRadius = 1.55 / Math.sqrt(zoom);
+  const nightRadius = 1.15 / Math.sqrt(zoom);
+  const bossScale = 1 / Math.sqrt(zoom);
 
   return (
     <div
@@ -142,7 +197,7 @@ export function PalDetailModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[780px] max-h-[88vh] flex flex-col rounded-[var(--radius-lg)] bg-[#0E1726] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-[1060px] max-h-[90vh] flex flex-col rounded-[var(--radius-lg)] bg-[#0E1726] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[#131F33]">
           <div className="flex items-center gap-3.5 min-w-0">
             <PalAvatar
@@ -196,7 +251,7 @@ export function PalDetailModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-5 items-start">
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
@@ -318,7 +373,10 @@ export function PalDetailModal({
                   <>
                     <button
                       type="button"
-                      onClick={() => setSelectedMap("main")}
+                      onClick={() => {
+                        setSelectedMap("main");
+                        resetMapView();
+                      }}
                       className={[
                         "px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold cursor-pointer",
                         activeMap === "main"
@@ -330,7 +388,10 @@ export function PalDetailModal({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedMap("tree")}
+                      onClick={() => {
+                        setSelectedMap("tree");
+                        resetMapView();
+                      }}
                       className={[
                         "px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold cursor-pointer",
                         activeMap === "tree"
@@ -379,59 +440,145 @@ export function PalDetailModal({
                   ))}
                 </div>
 
-                <div className="relative aspect-square w-full rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-strong)] bg-[#0A111D]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={
-                      activeMap === "tree"
-                        ? "/assets/map/tree-map.webp"
-                        : "/assets/map/world-map.webp"
+                <div
+                  className={[
+                    "relative aspect-square w-full rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-strong)] bg-[#0A111D] touch-none select-none",
+                    zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-default",
+                  ].join(" ")}
+                  onWheel={(e) => {
+                    e.preventDefault();
+                    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+                    adjustZoom(zoom + delta);
+                  }}
+                  onPointerDown={(e) => {
+                    if (zoom <= 1) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    dragRef.current = {
+                      pointerId: e.pointerId,
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      origPanX: pan.x,
+                      origPanY: pan.y,
+                      width: rect.width,
+                      height: rect.height,
+                    };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  }}
+                  onPointerMove={(e) => {
+                    const d = dragRef.current;
+                    if (!d || d.pointerId !== e.pointerId) return;
+                    const dxPct = ((e.clientX - d.startX) / d.width) * (100 / zoom);
+                    const dyPct = ((e.clientY - d.startY) / d.height) * (100 / zoom);
+                    setPan(clampPan(d.origPanX + dxPct, d.origPanY + dyPct, zoom));
+                  }}
+                  onPointerUp={(e) => {
+                    if (dragRef.current?.pointerId === e.pointerId) {
+                      dragRef.current = null;
                     }
-                    alt={activeMap === "tree" ? "세계수 서식지 지도" : "팔파고스 월드맵"}
-                    className="w-full h-full object-cover select-none"
-                  />
-
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="absolute inset-0 w-full h-full pointer-events-none"
-                    aria-hidden="true"
+                  }}
+                >
+                  <div
+                    className="w-full h-full origin-center transition-transform duration-150 ease-out"
+                    style={{
+                      transform: `scale(${zoom}) translate(${pan.x}%, ${pan.y}%)`,
+                    }}
                   >
-                    {showDay &&
-                      mapDayCells.map(([u, v], idx) => (
-                        <circle
-                          key={`d-${idx}`}
-                          cx={u}
-                          cy={v}
-                          r={1.55}
-                          fill="#F59E0B"
-                          fillOpacity={0.62}
-                        />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={
+                        activeMap === "tree"
+                          ? "/assets/map/tree-map.webp"
+                          : "/assets/map/world-map.webp"
+                      }
+                      alt={activeMap === "tree" ? "세계수 서식지 지도" : "팔파고스 월드맵"}
+                      draggable={false}
+                      className="w-full h-full object-cover select-none pointer-events-none"
+                    />
+
+                    <svg
+                      viewBox="0 0 100 100"
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      {showDay &&
+                        mapDayCells.map(([u, v], idx) => (
+                          <circle
+                            key={`d-${idx}`}
+                            cx={u}
+                            cy={v}
+                            r={dayRadius}
+                            fill="#F59E0B"
+                            fillOpacity={0.62}
+                          />
+                        ))}
+                      {showNight &&
+                        mapNightCells.map(([u, v], idx) => (
+                          <circle
+                            key={`n-${idx}`}
+                            cx={u}
+                            cy={v}
+                            r={nightRadius}
+                            fill="#818CF8"
+                            fillOpacity={0.7}
+                          />
+                        ))}
+                      {mapBosses.map((boss, idx) => (
+                        <g
+                          key={`b-${idx}`}
+                          transform={`translate(${boss.uPct}, ${boss.vPct}) scale(${bossScale})`}
+                        >
+                          <polygon
+                            points="0,-2.6 2.6,0 0,2.6 -2.6,0"
+                            fill="#EF4444"
+                            stroke="#FEF08A"
+                            strokeWidth="0.6"
+                          />
+                        </g>
                       ))}
-                    {showNight &&
-                      mapNightCells.map(([u, v], idx) => (
-                        <circle
-                          key={`n-${idx}`}
-                          cx={u}
-                          cy={v}
-                          r={1.15}
-                          fill="#818CF8"
-                          fillOpacity={0.7}
-                        />
-                      ))}
-                    {mapBosses.map((boss, idx) => (
-                      <g
-                        key={`b-${idx}`}
-                        transform={`translate(${boss.uPct}, ${boss.vPct})`}
+                    </svg>
+                  </div>
+
+                  <div
+                    className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-[var(--radius-sm)] bg-[#0E1726]/90 border border-[var(--border-strong)] p-1 backdrop-blur-sm"
+                    onPointerDown={(e) => e.stopPropagation()}
+                  >
+                    {hasVisiblePoints && (
+                      <button
+                        type="button"
+                        onClick={focusHabitat}
+                        className="px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] cursor-pointer"
                       >
-                        <polygon
-                          points="0,-2.6 2.6,0 0,2.6 -2.6,0"
-                          fill="#EF4444"
-                          stroke="#FEF08A"
-                          strokeWidth="0.6"
-                        />
-                      </g>
-                    ))}
-                  </svg>
+                        서식지 확대
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => adjustZoom(zoom + 0.5)}
+                      disabled={zoom >= 3.5}
+                      aria-label="지도 확대"
+                      className="w-6 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] font-mono text-[13px] font-bold text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] disabled:opacity-40 cursor-pointer"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustZoom(zoom - 0.5)}
+                      disabled={zoom <= 1}
+                      aria-label="지도 축소"
+                      className="w-6 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] font-mono text-[13px] font-bold text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] disabled:opacity-40 cursor-pointer"
+                    >
+                      -
+                    </button>
+                    {zoom > 1 && (
+                      <button
+                        type="button"
+                        onClick={resetMapView}
+                        className="px-1.5 py-1 rounded-[var(--radius-xs)] font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] cursor-pointer"
+                      >
+                        1x
+                      </button>
+                    )}
+                  </div>
 
                   {!hasAnyHabitat && (
                     <div className="absolute inset-0 bg-[#0A111D]/70 flex items-center justify-center p-4 text-center">
@@ -517,18 +664,6 @@ export function PalDetailModal({
                 }}
               >
                 개별 경로 보기
-              </Button>
-            )}
-            {onAddSubRecipe && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  onAddSubRecipe(pal.id);
-                  onClose();
-                }}
-              >
-                만드는 법 추가
               </Button>
             )}
           </div>

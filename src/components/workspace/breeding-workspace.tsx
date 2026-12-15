@@ -14,6 +14,7 @@ import {
   PalToken,
   PassiveTierBadge,
   RefreshIcon,
+  SearchInput,
   SegmentedControl,
   StatusIcon,
   Tabs,
@@ -21,12 +22,13 @@ import {
   type SegmentedOption,
   type TabItem,
 } from "@/components/ui";
-import type { PalSpecies, PassiveSkill } from "@/data/schema";
+import type { GenderRule, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
   BridgeHubCandidate,
   ChainedTargetInfo,
+  DirectBreedingPair,
+  DirectRecipeResult,
   IntegratedPlan,
-  PalRecipeResult,
   TargetDagResult,
 } from "@/engine/types";
 import { useBreedingWorker } from "@/workers/use-breeding-worker";
@@ -34,13 +36,13 @@ import {
   LineageGraph,
   type GraphEdgeItem,
   type GraphNodeItem,
+  type GraphPartnerLink,
 } from "./lineage-graph";
 import { PalDetailModal } from "./pal-detail-overlay";
 import { PalHoverCard, usePalHover } from "./pal-hover-card";
 import { PalPicker } from "./pal-picker";
 import { PassivePicker } from "./passive-picker";
 import { PresetModal } from "./preset-modal";
-import { SubRecipePanel, type SubRecipeEntry } from "./sub-recipe-panel";
 import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
 import {
   clearRecentCombinations,
@@ -81,13 +83,29 @@ const UNREACHABLE_LABELS: Record<string, string> = {
   DEPTH_EXCEEDED: "단계 초과",
 };
 
+interface TributaryRecipe {
+  parentA: string;
+  parentB: string;
+  isSpecial: boolean;
+  genderRule: GenderRule;
+}
+
+interface RecipeDrillState {
+  targetPalId: string;
+  returnEdgeKey: string;
+  contextLabel: string;
+}
+
 function buildPlanGraph(
   plan: IntegratedPlan,
   originIds: readonly string[],
   targetIds: readonly string[],
   chainedTargets: Readonly<Record<string, ChainedTargetInfo>>,
   speciesById: ReadonlyMap<string, PalSpecies>,
-): { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] } {
+): {
+  nodes: GraphNodeItem[];
+  edges: GraphEdgeItem[];
+} {
   const originSet = new Set(originIds);
   const targetSet = new Set(targetIds);
   const bridgeSet = new Set(plan.bridgeIds);
@@ -169,6 +187,174 @@ function buildPlanGraph(
   return { nodes, edges };
 }
 
+function mergeTributaryBranches(
+  base: { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] },
+  originIds: readonly string[],
+  selectedPartners: Readonly<Record<string, string>>,
+  tributaryRecipes: Readonly<Record<string, TributaryRecipe>>,
+  speciesById: ReadonlyMap<string, PalSpecies>,
+): {
+  nodes: GraphNodeItem[];
+  edges: GraphEdgeItem[];
+  partnerLinks: GraphPartnerLink[];
+} {
+  const originSet = new Set(originIds);
+  const nodes: GraphNodeItem[] = [...base.nodes];
+  const nodeDepthById = new Map<string, number>();
+  for (const n of nodes) {
+    nodeDepthById.set(n.id ?? n.palId, n.depth);
+  }
+
+  const edges: GraphEdgeItem[] = base.edges.map((e) => {
+    const key = `${e.from}->${e.to}`;
+    const chosen = selectedPartners[key];
+    const validChosen =
+      chosen && e.partners.some((p) => p.partnerId === chosen)
+        ? chosen
+        : undefined;
+    return validChosen ? { ...e, selectedPartnerId: validChosen } : e;
+  });
+
+  const partnerLinks: GraphPartnerLink[] = [];
+
+  const expandPartner = (
+    partnerId: string,
+    targetEdge: GraphEdgeItem,
+    targetFromDepth: number,
+    visited: Set<string>,
+    level: number,
+  ) => {
+    if (level > 3 || visited.has(partnerId)) return;
+    const recipe = tributaryRecipes[partnerId];
+    if (!recipe) return;
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(partnerId);
+
+    const partnerName = speciesById.get(partnerId)?.nameKo ?? partnerId;
+    const targetToName = speciesById.get(targetEdge.to)?.nameKo ?? targetEdge.to;
+
+    const pNodeId = `trib:${targetEdge.id}:${partnerId}`;
+    nodes.push({
+      id: pNodeId,
+      palId: partnerId,
+      depth: targetFromDepth,
+      role: "intermediate",
+      depthLabelOverride: "파트너",
+      subtitle: `${targetToName} 상대방 팰`,
+    });
+    nodeDepthById.set(pNodeId, targetFromDepth);
+
+    partnerLinks.push({
+      partnerNodeId: pNodeId,
+      targetEdgeId: targetEdge.id,
+    });
+
+    const aDepth = targetFromDepth - 1;
+    const aNodeId = `trib:${pNodeId}:A:${recipe.parentA}`;
+    const aIsOrigin = originSet.has(recipe.parentA);
+    nodes.push({
+      id: aNodeId,
+      palId: recipe.parentA,
+      depth: aDepth,
+      role: aIsOrigin ? "origin" : "intermediate",
+      depthLabelOverride: aIsOrigin ? "출발" : "재료",
+      subtitle: `${partnerName} 조합 재료`,
+    });
+    nodeDepthById.set(aNodeId, aDepth);
+
+    const tEdge: GraphEdgeItem = {
+      id: `${aNodeId}->${pNodeId}`,
+      from: recipe.parentA,
+      to: partnerId,
+      fromNodeId: aNodeId,
+      toNodeId: pNodeId,
+      partners: [
+        {
+          partnerId: recipe.parentB,
+          isSpecial: recipe.isSpecial,
+          genderRule: recipe.genderRule,
+        },
+      ],
+      selectedPartnerId: recipe.parentB,
+      hasSpecial: recipe.isSpecial,
+      isTributary: true,
+    };
+    edges.push(tEdge);
+
+    if (tributaryRecipes[recipe.parentB]) {
+      expandPartner(recipe.parentB, tEdge, aDepth, nextVisited, level + 1);
+    }
+    if (tributaryRecipes[recipe.parentA]) {
+      expandParentNode(recipe.parentA, aNodeId, aDepth, nextVisited, level + 1);
+    }
+  };
+
+  const expandParentNode = (
+    childId: string,
+    childNodeId: string,
+    childDepth: number,
+    visited: Set<string>,
+    level: number,
+  ) => {
+    if (level > 3 || visited.has(childId)) return;
+    const recipe = tributaryRecipes[childId];
+    if (!recipe) return;
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(childId);
+
+    const childName = speciesById.get(childId)?.nameKo ?? childId;
+    const aDepth = childDepth - 1;
+    const aNodeId = `trib:${childNodeId}:A:${recipe.parentA}`;
+    const aIsOrigin = originSet.has(recipe.parentA);
+    nodes.push({
+      id: aNodeId,
+      palId: recipe.parentA,
+      depth: aDepth,
+      role: aIsOrigin ? "origin" : "intermediate",
+      depthLabelOverride: aIsOrigin ? "출발" : "재료",
+      subtitle: `${childName} 조합 재료`,
+    });
+    nodeDepthById.set(aNodeId, aDepth);
+
+    const tEdge: GraphEdgeItem = {
+      id: `${aNodeId}->${childNodeId}`,
+      from: recipe.parentA,
+      to: childId,
+      fromNodeId: aNodeId,
+      toNodeId: childNodeId,
+      partners: [
+        {
+          partnerId: recipe.parentB,
+          isSpecial: recipe.isSpecial,
+          genderRule: recipe.genderRule,
+        },
+      ],
+      selectedPartnerId: recipe.parentB,
+      hasSpecial: recipe.isSpecial,
+      isTributary: true,
+    };
+    edges.push(tEdge);
+
+    if (tributaryRecipes[recipe.parentB]) {
+      expandPartner(recipe.parentB, tEdge, aDepth, nextVisited, level + 1);
+    }
+    if (tributaryRecipes[recipe.parentA]) {
+      expandParentNode(recipe.parentA, aNodeId, aDepth, nextVisited, level + 1);
+    }
+  };
+
+  const initialEdges = [...edges];
+  for (const edge of initialEdges) {
+    if (!edge.selectedPartnerId) continue;
+    const fromDepth = nodeDepthById.get(edge.fromNodeId ?? edge.from) ?? 0;
+    expandPartner(edge.selectedPartnerId, edge, fromDepth, new Set(), 0);
+  }
+
+  return { nodes, edges, partnerLinks };
+}
+
 function buildSingleRouteGraph(
   route: TargetDagResult,
   chained: ChainedTargetInfo | undefined,
@@ -243,7 +429,7 @@ export function BreedingWorkspace() {
     result,
     diagnostic,
     solve,
-    getRecipes,
+    getDirectRecipes,
     clearResult,
     retryInit,
   } = useBreedingWorker();
@@ -269,13 +455,18 @@ export function BreedingWorkspace() {
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [passivePickerOpen, setPassivePickerOpen] = useState(false);
   const [inspectedPalId, setInspectedPalId] = useState<string | null>(null);
-  const [subRecipes, setSubRecipes] = useState<SubRecipeEntry[]>([]);
-  const [recipesByPal, setRecipesByPal] = useState<
-    Record<string, PalRecipeResult>
+  const [selectedPartners, setSelectedPartners] = useState<
+    Record<string, string>
   >({});
-  const [loadingRecipeIds, setLoadingRecipeIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [tributaryRecipes, setTributaryRecipes] = useState<
+    Record<string, TributaryRecipe>
+  >({});
+  const [recipeDrill, setRecipeDrill] = useState<RecipeDrillState | null>(null);
+  const [directRecipeCache, setDirectRecipeCache] = useState<
+    Record<string, DirectRecipeResult>
+  >({});
+  const [recipeSearchQuery, setRecipeSearchQuery] = useState("");
+  const [recipeLimit, setRecipeLimit] = useState(24);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const { hovered, showHover, hideHover } = usePalHover();
 
@@ -287,70 +478,70 @@ export function BreedingWorkspace() {
     [hideHover],
   );
 
-  const loadRecipeForPal = useCallback(
-    async (palId: string) => {
-      if (!ready) return;
-      setLoadingRecipeIds((prev) => {
-        const next = new Set(prev);
-        next.add(palId);
-        return next;
-      });
-      const res = await getRecipes({
-        childId: palId,
-        originIds,
-        excludedPalIds,
-        maxDepth: Number(maxDepth),
-      });
-      if (res) {
-        setRecipesByPal((prev) => ({ ...prev, [palId]: res }));
-      }
-      setLoadingRecipeIds((prev) => {
-        if (!prev.has(palId)) return prev;
-        const next = new Set(prev);
-        next.delete(palId);
-        return next;
+  const selectPartnerForEdge = useCallback(
+    (edgeKey: string, partnerId: string) => {
+      setSelectedPartners((prev) => {
+        if (prev[edgeKey] === partnerId) {
+          const next = { ...prev };
+          delete next[edgeKey];
+          return next;
+        }
+        return { ...prev, [edgeKey]: partnerId };
       });
     },
-    [ready, getRecipes, originIds, excludedPalIds, maxDepth],
+    [],
   );
 
-  const addSubRecipe = useCallback(
-    (palId: string, contextLabel: string) => {
+  const openRecipeDrill = useCallback(
+    (targetPalId: string, returnEdgeKey: string, contextLabel: string) => {
       hideHover();
-      setSubRecipes((prev) => {
-        if (prev.some((item) => item.palId === palId)) {
-          return prev;
-        }
-        return [...prev, { palId, contextLabel }];
-      });
-      void loadRecipeForPal(palId);
+      setRecipeSearchQuery("");
+      setRecipeLimit(24);
+      setRecipeDrill({ targetPalId, returnEdgeKey, contextLabel });
+      if (!directRecipeCache[targetPalId] && ready) {
+        void getDirectRecipes(targetPalId).then((res) => {
+          if (res) {
+            setDirectRecipeCache((prev) => ({ ...prev, [targetPalId]: res }));
+          }
+        });
+      }
     },
-    [hideHover, loadRecipeForPal],
+    [hideHover, directRecipeCache, ready, getDirectRecipes],
   );
 
-  const removeSubRecipe = useCallback((palId: string) => {
-    setSubRecipes((prev) => prev.filter((item) => item.palId !== palId));
-  }, []);
+  const commitTributaryRecipe = useCallback(
+    (pair: DirectBreedingPair) => {
+      if (!recipeDrill) return;
+      const { targetPalId, returnEdgeKey } = recipeDrill;
+      setTributaryRecipes((prev) => ({
+        ...prev,
+        [targetPalId]: {
+          parentA: pair.parentA,
+          parentB: pair.parentB,
+          isSpecial: pair.isSpecial,
+          genderRule: pair.genderRule,
+        },
+      }));
+      if (returnEdgeKey) {
+        setSelectedPartners((prev) => ({
+          ...prev,
+          [returnEdgeKey]: targetPalId,
+        }));
+      }
+      setRecipeDrill(null);
+      setRecipeSearchQuery("");
+    },
+    [recipeDrill],
+  );
 
-  useEffect(() => {
-    if (!ready || subRecipes.length === 0) return;
-    let cancelled = false;
-    for (const entry of subRecipes) {
-      void getRecipes({
-        childId: entry.palId,
-        originIds,
-        excludedPalIds,
-        maxDepth: Number(maxDepth),
-      }).then((res) => {
-        if (!cancelled && res) {
-          setRecipesByPal((prev) => ({ ...prev, [entry.palId]: res }));
-        }
-      });
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, subRecipes, getRecipes, originIds, excludedPalIds, maxDepth]);
+  const removeTributaryRecipe = useCallback((palId: string) => {
+    setTributaryRecipes((prev) => {
+      if (!prev[palId]) return prev;
+      const next = { ...prev };
+      delete next[palId];
+      return next;
+    });
+  }, []);
 
   const speciesById = useMemo(() => {
     const map = new Map<string, PalSpecies>();
@@ -445,42 +636,57 @@ export function BreedingWorkspace() {
   }, [selectedSingleTargetId, activeResult, targetIds]);
 
   const activeGraph = useMemo(() => {
-    if (!activeResult) return { nodes: [], edges: [] };
+    if (!activeResult) {
+      return { nodes: [], edges: [], partnerLinks: [] as GraphPartnerLink[] };
+    }
+    let base: { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] } = {
+      nodes: [],
+      edges: [],
+    };
     if (activeTab === "min-steps" && activeMinPlan) {
-      return buildPlanGraph(
+      base = buildPlanGraph(
         activeMinPlan,
         activeResult.originIds,
         activeResult.reachableTargetIds,
         activeResult.chainedTargets,
         speciesById,
       );
-    }
-    if (activeTab === "preserve-shortest" && preservePlan) {
-      return buildPlanGraph(
+    } else if (activeTab === "preserve-shortest" && preservePlan) {
+      base = buildPlanGraph(
         preservePlan,
         activeResult.originIds,
         activeResult.reachableTargetIds,
         activeResult.chainedTargets,
         speciesById,
       );
-    }
-    if (activeTab === "single-route" && effectiveSingleTarget) {
+    } else if (activeTab === "single-route" && effectiveSingleTarget) {
       const route = activeResult.targetDags[effectiveSingleTarget];
       if (route && route.reachable) {
-        return buildSingleRouteGraph(
+        base = buildSingleRouteGraph(
           route,
           activeResult.chainedTargets[effectiveSingleTarget],
           speciesById,
         );
       }
     }
-    return { nodes: [], edges: [] };
+    if (base.nodes.length === 0) {
+      return { nodes: [], edges: [], partnerLinks: [] as GraphPartnerLink[] };
+    }
+    return mergeTributaryBranches(
+      base,
+      activeResult.originIds,
+      selectedPartners,
+      tributaryRecipes,
+      speciesById,
+    );
   }, [
     activeResult,
     activeTab,
     activeMinPlan,
     preservePlan,
     effectiveSingleTarget,
+    selectedPartners,
+    tributaryRecipes,
     speciesById,
   ]);
 
@@ -1264,9 +1470,13 @@ export function BreedingWorkspace() {
                   <LineageGraph
                     nodes={activeGraph.nodes}
                     edges={activeGraph.edges}
+                    partnerLinks={activeGraph.partnerLinks}
                     speciesById={speciesById}
                     selectedEdgeId={activeEdge?.id ?? null}
-                    onSelectEdge={(id) => setSelectedEdgeId(id)}
+                    onSelectEdge={(id) => {
+                      setSelectedEdgeId(id);
+                      setRecipeDrill(null);
+                    }}
                     onInspectPal={openDetailModal}
                     onHoverPal={(sp, rect) => showHover(sp, rect, true)}
                     onLeavePal={hideHover}
@@ -1291,108 +1501,429 @@ export function BreedingWorkspace() {
               </div>
             </section>
 
-            {activeTab !== "hub-ranking" && activeEdge && (
+            {activeTab !== "hub-ranking" && (recipeDrill || activeEdge) && (
               <section className="p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
-                <AccordionSection
-                  title={`선택 구간 파트너 후보 (${speciesById.get(activeEdge.from)?.nameKo ?? activeEdge.from} → ${speciesById.get(activeEdge.to)?.nameKo ?? activeEdge.to})`}
-                  countText={`${activeEdge.partners.length}종`}
-                  defaultOpen
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
-                    {activeEdge.partners.slice(0, 40).map((opt) => {
-                      const sp = speciesById.get(opt.partnerId);
-                      const genderLabel =
-                        opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
-                          ? "성별 지정(수+암)"
-                          : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
-                            ? "성별 지정(암+수)"
-                            : opt.isSpecial
-                              ? "특수 조합"
-                              : sp
-                                ? `교배력 ${sp.combiRank}`
-                                : "";
-                      const fromName =
-                        speciesById.get(activeEdge.from)?.nameKo ??
-                        activeEdge.from;
-                      const toName =
-                        speciesById.get(activeEdge.to)?.nameKo ?? activeEdge.to;
-                      const isOriginPal = originIds.includes(opt.partnerId);
+                {recipeDrill ? (
+                  (() => {
+                    const drillPal = speciesById.get(recipeDrill.targetPalId);
+                    const drillName = drillPal?.nameKo ?? recipeDrill.targetPalId;
+                    const cached = directRecipeCache[recipeDrill.targetPalId];
+                    const q = recipeSearchQuery.trim().toLowerCase();
+                    const filteredPairs = (cached?.pairs ?? []).filter((pair) => {
+                      if (!q) return true;
+                      const a = speciesById.get(pair.parentA);
+                      const b = speciesById.get(pair.parentB);
                       return (
-                        <PalToken
-                          key={`${opt.partnerId}-${opt.genderRule}`}
-                          dexNo={sp?.dexNo ?? "#???"}
-                          nameKo={sp?.nameKo ?? opt.partnerId}
-                          elements={sp?.elements ?? ["neutral"]}
-                          iconUrl={sp?.iconUrl}
-                          density="row"
-                          roleVariant={opt.isSpecial ? "bridge" : "partner"}
-                          rightText={genderLabel}
-                          statusBadge={
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  addSubRecipe(
-                                    opt.partnerId,
-                                    `${fromName} → ${toName} 파트너`,
-                                  );
-                                }}
-                                className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--surface-input)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
-                              >
-                                만드는 법
-                              </button>
-                              {!isOriginPal && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    toggleExcluded(opt.partnerId);
-                                  }}
-                                  className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
-                                >
-                                  제외
-                                </button>
-                              )}
-                            </div>
-                          }
-                          onSelect={() => openDetailModal(opt.partnerId)}
-                          onMouseEnter={(e) => {
-                            if (sp) showHover(sp, e.currentTarget.getBoundingClientRect(), true);
-                          }}
-                          onMouseLeave={hideHover}
-                        />
+                        a?.nameKo.toLowerCase().includes(q) ||
+                        a?.nameEn.toLowerCase().includes(q) ||
+                        a?.dexNo.toLowerCase().includes(q) ||
+                        b?.nameKo.toLowerCase().includes(q) ||
+                        b?.nameEn.toLowerCase().includes(q) ||
+                        b?.dexNo.toLowerCase().includes(q)
                       );
-                    })}
-                  </div>
-                  {activeEdge.partners.length > 40 && (
-                    <p className="mt-2 text-[12px] text-[var(--ink-muted)]">
-                      총 {activeEdge.partners.length}종 중 상위 40종을 표시 중입니다.
-                    </p>
-                  )}
-                </AccordionSection>
+                    });
+                    const hasAttached = Boolean(
+                      tributaryRecipes[recipeDrill.targetPalId],
+                    );
+
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setRecipeDrill(null)}
+                            >
+                              ← 돌아가기
+                            </Button>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <PalAvatar
+                                nameKo={drillName}
+                                elements={drillPal?.elements ?? ["neutral"]}
+                                iconUrl={drillPal?.iconUrl}
+                                size="sm"
+                              />
+                              <h3 className="text-[14px] font-bold text-[var(--ink-primary)] truncate">
+                                {drillName} 조합 고르기
+                              </h3>
+                              <span className="font-mono tabular-nums text-[12px] text-[var(--ink-muted)]">
+                                {filteredPairs.length}개
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openDetailModal(recipeDrill.targetPalId)}
+                            >
+                              포획 위치
+                            </Button>
+                            {hasAttached && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  removeTributaryRecipe(recipeDrill.targetPalId);
+                                  setRecipeDrill(null);
+                                }}
+                              >
+                                트리에서 제거
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+
+                        <p className="text-[12px] text-[var(--ink-muted)]">
+                          {recipeDrill.contextLabel}에 쓸 {drillName}을(를) 만들 부모 조합을 선택하면 위 교배 트리에 바로 통합됩니다.
+                        </p>
+
+                        {!cached ? (
+                          <div className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
+                            조합 목록을 불러오고 있습니다...
+                          </div>
+                        ) : cached.selfBreedOnly ? (
+                          <div className="px-3 py-2.5 rounded-[var(--radius-sm)] bg-amber-500/10 border border-amber-400/30 text-[12px] text-amber-200">
+                            동종 교배 전용 팰입니다. 포획 위치에서 직접 포획해 주세요.
+                          </div>
+                        ) : (
+                          <>
+                            <SearchInput
+                              label="부모 팰 검색"
+                              value={recipeSearchQuery}
+                              onChange={setRecipeSearchQuery}
+                              placeholder="보유 중인 팰 이름으로 조합 검색"
+                              autoFocus
+                            />
+
+                            {filteredPairs.length === 0 ? (
+                              <p className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
+                                조건에 맞는 조합이 없습니다.
+                              </p>
+                            ) : (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                {filteredPairs.slice(0, recipeLimit).map((pair) => {
+                                  const spA = speciesById.get(pair.parentA);
+                                  const spB = speciesById.get(pair.parentB);
+                                  const currentRecipe =
+                                    tributaryRecipes[recipeDrill.targetPalId];
+                                  const isPicked =
+                                    currentRecipe?.parentA === pair.parentA &&
+                                    currentRecipe?.parentB === pair.parentB;
+                                  return (
+                                    <div
+                                      key={`${pair.parentA}-${pair.parentB}-${pair.genderRule}`}
+                                      className={[
+                                        "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] border transition-colors",
+                                        isPicked
+                                          ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
+                                          : "bg-[var(--surface-base)] border-[var(--border-subtle)] hover:bg-[var(--surface-raised)]",
+                                      ].join(" ")}
+                                    >
+                                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                        {[
+                                          { id: pair.parentA, sp: spA },
+                                          { id: pair.parentB, sp: spB },
+                                        ].map((item, idx) => (
+                                          <div
+                                            key={`${item.id}-${idx}`}
+                                            className="inline-flex items-center gap-1.5 min-w-0"
+                                          >
+                                            {idx === 1 && (
+                                              <span className="text-[12px] font-bold text-[var(--ink-muted)]">
+                                                +
+                                              </span>
+                                            )}
+                                            <button
+                                              type="button"
+                                              onClick={() => openDetailModal(item.id)}
+                                              onMouseEnter={(e) => {
+                                                if (item.sp) {
+                                                  showHover(
+                                                    item.sp,
+                                                    e.currentTarget.getBoundingClientRect(),
+                                                    true,
+                                                  );
+                                                }
+                                              }}
+                                              onMouseLeave={hideHover}
+                                              className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-panel)] text-[12px] font-semibold text-[var(--ink-primary)] cursor-pointer min-w-0"
+                                            >
+                                              <PalAvatar
+                                                nameKo={item.sp?.nameKo ?? item.id}
+                                                elements={item.sp?.elements ?? ["neutral"]}
+                                                iconUrl={item.sp?.iconUrl}
+                                                size="sm"
+                                              />
+                                              <span className="truncate">
+                                                {item.sp?.nameKo ?? item.id}
+                                              </span>
+                                            </button>
+                                          </div>
+                                        ))}
+                                      </div>
+
+                                      <Button
+                                        variant={isPicked ? "primary" : "secondary"}
+                                        size="sm"
+                                        onClick={() => commitTributaryRecipe(pair)}
+                                      >
+                                        {isPicked ? "적용됨" : "선택"}
+                                      </Button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {filteredPairs.length > recipeLimit && (
+                              <div className="pt-1 flex justify-center">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setRecipeLimit((n) => n + 24)}
+                                >
+                                  더 보기 ({filteredPairs.length - recipeLimit}개 남음)
+                                </Button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()
+                ) : activeEdge?.isTributary ? (
+                  (() => {
+                    const parentASp = speciesById.get(activeEdge.from);
+                    const partnerId = activeEdge.selectedPartnerId ?? "";
+                    const parentBSp = speciesById.get(partnerId);
+                    const childSp = speciesById.get(activeEdge.to);
+                    const childName = childSp?.nameKo ?? activeEdge.to;
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-[14px] font-bold text-[var(--ink-primary)]">
+                            {childName} 추가 조합 ({parentASp?.nameKo ?? activeEdge.from} +{" "}
+                            {parentBSp?.nameKo ?? partnerId})
+                          </h3>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() =>
+                                openRecipeDrill(
+                                  activeEdge.to,
+                                  "",
+                                  `${childName} 조합 변경`,
+                                )
+                              }
+                            >
+                              조합 변경
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeTributaryRecipe(activeEdge.to)}
+                            >
+                              트리에서 제거
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                          {[
+                            { id: activeEdge.from, sp: parentASp },
+                            { id: partnerId, sp: parentBSp },
+                          ]
+                            .filter((x) => Boolean(x.id))
+                            .map((item) => {
+                              const canExpand =
+                                !originIds.includes(item.id) &&
+                                !item.sp?.selfBreedOnly;
+                              const expanded = Boolean(tributaryRecipes[item.id]);
+                              return (
+                                <PalToken
+                                  key={item.id}
+                                  dexNo={item.sp?.dexNo ?? "#???"}
+                                  nameKo={item.sp?.nameKo ?? item.id}
+                                  elements={item.sp?.elements ?? ["neutral"]}
+                                  iconUrl={item.sp?.iconUrl}
+                                  density="row"
+                                  roleVariant="partner"
+                                  statusBadge={
+                                    canExpand ? (
+                                      <button
+                                        type="button"
+                                        aria-label={`${item.sp?.nameKo ?? item.id} 조합 고르기`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openRecipeDrill(
+                                            item.id,
+                                            "",
+                                            `${childName} 재료`,
+                                          );
+                                        }}
+                                        className={[
+                                          "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
+                                          expanded
+                                            ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
+                                            : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)]",
+                                        ].join(" ")}
+                                      >
+                                        {expanded ? "✓" : "+"}
+                                      </button>
+                                    ) : undefined
+                                  }
+                                  onSelect={() => openDetailModal(item.id)}
+                                  onMouseEnter={(e) => {
+                                    if (item.sp) {
+                                      showHover(
+                                        item.sp,
+                                        e.currentTarget.getBoundingClientRect(),
+                                        true,
+                                      );
+                                    }
+                                  }}
+                                  onMouseLeave={hideHover}
+                                />
+                              );
+                            })}
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : activeEdge ? (
+                  (() => {
+                    const edgeKey = `${activeEdge.from}->${activeEdge.to}`;
+                    const fromName =
+                      speciesById.get(activeEdge.from)?.nameKo ?? activeEdge.from;
+                    const toName =
+                      speciesById.get(activeEdge.to)?.nameKo ?? activeEdge.to;
+                    const chosenId = selectedPartners[edgeKey];
+                    return (
+                      <AccordionSection
+                        title={`선택 구간 상대방 팰 (${fromName} → ${toName})`}
+                        countText={
+                          chosenId
+                            ? `${speciesById.get(chosenId)?.nameKo ?? chosenId} 선택됨`
+                            : `${activeEdge.partners.length}종`
+                        }
+                        defaultOpen
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
+                          {activeEdge.partners.slice(0, 40).map((opt) => {
+                            const sp = speciesById.get(opt.partnerId);
+                            const genderLabel =
+                              opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
+                                ? "성별 지정(수+암)"
+                                : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
+                                  ? "성별 지정(암+수)"
+                                  : opt.isSpecial
+                                    ? "특수 조합"
+                                    : sp
+                                      ? `교배력 ${sp.combiRank}`
+                                      : "";
+                            const isOriginPal = originIds.includes(opt.partnerId);
+                            const isSelectedPartner = chosenId === opt.partnerId;
+                            const hasSubRecipe = Boolean(
+                              tributaryRecipes[opt.partnerId],
+                            );
+                            const canDrill = !isOriginPal && !sp?.selfBreedOnly;
+                            return (
+                              <PalToken
+                                key={`${opt.partnerId}-${opt.genderRule}`}
+                                dexNo={sp?.dexNo ?? "#???"}
+                                nameKo={sp?.nameKo ?? opt.partnerId}
+                                elements={sp?.elements ?? ["neutral"]}
+                                iconUrl={sp?.iconUrl}
+                                density="row"
+                                selected={isSelectedPartner}
+                                roleVariant={opt.isSpecial ? "bridge" : "partner"}
+                                rightText={genderLabel}
+                                statusBadge={
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        selectPartnerForEdge(
+                                          edgeKey,
+                                          opt.partnerId,
+                                        );
+                                      }}
+                                      className={[
+                                        "px-2 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
+                                        isSelectedPartner
+                                          ? "bg-[var(--accent-signal)] border-[var(--accent-signal)] text-[var(--ink-inverse)]"
+                                          : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent-signal)]",
+                                      ].join(" ")}
+                                    >
+                                      {isSelectedPartner ? "선택됨" : "선택"}
+                                    </button>
+                                    {canDrill && (
+                                      <button
+                                        type="button"
+                                        aria-label={`${sp?.nameKo ?? opt.partnerId} 조합 고르기`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openRecipeDrill(
+                                            opt.partnerId,
+                                            edgeKey,
+                                            `${fromName} → ${toName}`,
+                                          );
+                                        }}
+                                        className={[
+                                          "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
+                                          hasSubRecipe
+                                            ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
+                                            : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] hover:border-[var(--accent-signal)]",
+                                        ].join(" ")}
+                                      >
+                                        {hasSubRecipe ? "✓" : "+"}
+                                      </button>
+                                    )}
+                                    {!isOriginPal && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          toggleExcluded(opt.partnerId);
+                                        }}
+                                        className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+                                      >
+                                        제외
+                                      </button>
+                                    )}
+                                  </div>
+                                }
+                                onSelect={() => openDetailModal(opt.partnerId)}
+                                onMouseEnter={(e) => {
+                                  if (sp) {
+                                    showHover(
+                                      sp,
+                                      e.currentTarget.getBoundingClientRect(),
+                                      true,
+                                    );
+                                  }
+                                }}
+                                onMouseLeave={hideHover}
+                              />
+                            );
+                          })}
+                        </div>
+                        {activeEdge.partners.length > 40 && (
+                          <p className="mt-2 text-[12px] text-[var(--ink-muted)]">
+                            총 {activeEdge.partners.length}종 중 상위 40종을 표시 중입니다.
+                          </p>
+                        )}
+                      </AccordionSection>
+                    );
+                  })()
+                ) : null}
               </section>
             )}
-
-            <SubRecipePanel
-              entries={subRecipes}
-              recipesByPal={recipesByPal}
-              loadingPalIds={loadingRecipeIds}
-              speciesById={speciesById}
-              originIds={originIds}
-              targetIds={targetIds}
-              onAddSubRecipe={addSubRecipe}
-              onRemoveSubRecipe={removeSubRecipe}
-              onClearAll={() => setSubRecipes([])}
-              onAddTarget={(palId) => {
-                if (!targetIds.includes(palId)) {
-                  toggleTarget(palId);
-                }
-              }}
-              onInspectPal={openDetailModal}
-              onHoverPal={(sp, rect) => showHover(sp, rect, true)}
-              onLeavePal={hideHover}
-            />
           </main>
         </div>
       </div>
@@ -1500,7 +2031,6 @@ export function BreedingWorkspace() {
             setSelectedSingleTargetId(palId);
             setActiveTab("single-route");
           }}
-          onAddSubRecipe={(palId) => addSubRecipe(palId, "상세 정보에서 추가")}
           onClose={() => setInspectedPalId(null)}
         />
       )}

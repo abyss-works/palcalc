@@ -6,13 +6,12 @@ import { fetchPublishedDataset } from "@/data/loader";
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
-  getRecipesForPal,
+  getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
+  type DirectRecipeResult,
   type MultiTargetRequest,
   type MultiTargetResult,
-  type PalRecipeQuery,
-  type PalRecipeResult,
 } from "@/engine";
 import type { WorkerResponse } from "./protocol";
 
@@ -24,7 +23,7 @@ export interface UseBreedingWorkerReturn {
   result: MultiTargetResult | null;
   diagnostic: DiagnosticState;
   solve: (request: MultiTargetRequest) => void;
-  getRecipes: (query: PalRecipeQuery) => Promise<PalRecipeResult | null>;
+  getDirectRecipes: (childId: string) => Promise<DirectRecipeResult | null>;
   cancel: () => void;
   clearResult: () => void;
   retryInit: () => void;
@@ -49,7 +48,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const reqSeqRef = useRef(0);
   const recipeSeqRef = useRef(0);
   const pendingRecipesRef = useRef<
-    Map<number, (result: PalRecipeResult | null) => void>
+    Map<number, (result: DirectRecipeResult | null) => void>
   >(new Map());
   const speciesMapRef = useRef<Map<string, PalSpecies>>(new Map());
   const lastRequestRef = useRef<MultiTargetRequest | null>(null);
@@ -196,10 +195,10 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           return;
         }
 
-        if (msg.type === "RECIPES") {
-          const resolve = pendingRecipesRef.current.get(msg.requestId);
+        if (msg.type === "DIRECT_RECIPES") {
+          const resolve = pendingRecipes.get(msg.requestId);
           if (resolve) {
-            pendingRecipesRef.current.delete(msg.requestId);
+            pendingRecipes.delete(msg.requestId);
             resolve(msg.result);
           }
           return;
@@ -297,20 +296,22 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     });
   }, []);
 
-  const getRecipes = useCallback(
-    (query: PalRecipeQuery): Promise<PalRecipeResult | null> => {
+  const getDirectRecipes = useCallback(
+    (childId: string): Promise<DirectRecipeResult | null> => {
       if (usingFallbackRef.current && fallbackGraphRef.current) {
-        return Promise.resolve(getRecipesForPal(fallbackGraphRef.current, query));
+        return Promise.resolve(
+          getDirectRecipesForPal(fallbackGraphRef.current, childId),
+        );
       }
       const worker = workerRef.current;
       if (!worker) return Promise.resolve(null);
       const reqId = ++recipeSeqRef.current;
-      return new Promise<PalRecipeResult | null>((resolve) => {
+      return new Promise<DirectRecipeResult | null>((resolve) => {
         pendingRecipesRef.current.set(reqId, resolve);
         worker.postMessage({
-          type: "GET_RECIPES",
+          type: "GET_DIRECT_RECIPES",
           requestId: reqId,
-          payload: query,
+          childId,
         });
       });
     },
@@ -361,7 +362,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     result,
     diagnostic,
     solve,
-    getRecipes,
+    getDirectRecipes,
     cancel,
     clearResult,
     retryInit,

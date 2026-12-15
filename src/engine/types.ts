@@ -159,19 +159,10 @@ export interface DirectBreedingPair {
   parentB: PalId;
   isSpecial: boolean;
   genderRule: GenderRule;
-  usesOrigin: boolean;
 }
 
-export interface PalRecipeQuery {
-  childId: PalId;
-  originIds?: readonly PalId[];
-  excludedPalIds?: readonly PalId[];
-  maxDepth?: number;
-}
-
-export interface PalRecipeResult {
+export interface DirectRecipeResult {
   childId: PalId;
   selfBreedOnly: boolean;
-  directPairs: readonly DirectBreedingPair[];
-  shortestFromOrigins: readonly PlanEdge[] | null;
+  pairs: readonly DirectBreedingPair[];
 }

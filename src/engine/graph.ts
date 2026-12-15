@@ -4,11 +4,9 @@ import type {
   BreedingConstraints,
   BreedingGraph,
   DirectBreedingPair,
+  DirectRecipeResult,
   PalId,
-  PalRecipeQuery,
-  PalRecipeResult,
   PartnerOption,
-  PlanEdge,
   TransitionEdge,
 } from "./types";
 
@@ -227,17 +225,11 @@ export function applyConstraints(
   };
 }
 
-export function getRecipesForPal(
+export function getDirectRecipesForPal(
   graph: BreedingGraph,
-  query: PalRecipeQuery,
-): PalRecipeResult {
-  const { childId } = query;
+  childId: PalId,
+): DirectRecipeResult {
   const sp = graph.speciesById.get(childId);
-  const originIds = query.originIds ?? [];
-  const originSet = new Set(originIds);
-  const excludedPalIds = query.excludedPalIds ?? [];
-  const maxDepth = Math.max(1, Math.min(6, query.maxDepth ?? 4));
-
   const pairMap = new Map<string, DirectBreedingPair>();
   const incoming = graph.inEdges.get(childId) ?? [];
 
@@ -265,7 +257,6 @@ export function getRecipesForPal(
           parentB: second,
           isSpecial: p.isSpecial,
           genderRule,
-          usesOrigin: originSet.has(first) || originSet.has(second),
         });
       }
     }
@@ -283,15 +274,13 @@ export function getRecipesForPal(
             parentB: p.partnerId,
             isSpecial: p.isSpecial,
             genderRule: p.genderRule,
-            usesOrigin: originSet.has(childId) || originSet.has(p.partnerId),
           });
         }
       }
     }
   }
 
-  const directPairs = Array.from(pairMap.values()).sort((x, y) => {
-    if (x.usesOrigin !== y.usesOrigin) return x.usesOrigin ? -1 : 1;
+  const pairs = Array.from(pairMap.values()).sort((x, y) => {
     if (x.isSpecial !== y.isSpecial) return x.isSpecial ? -1 : 1;
     const dx = Math.max(
       graph.speciesById.get(x.parentA)?.dexNumber ?? 9999,
@@ -305,65 +294,5 @@ export function getRecipesForPal(
     return x.parentA.localeCompare(y.parentA) || x.parentB.localeCompare(y.parentB);
   });
 
-  let shortestFromOrigins: PlanEdge[] | null = null;
-  if (originIds.length > 0 && !originSet.has(childId) && !selfBreedOnly) {
-    const protectedIds = new Set<PalId>([...originIds, childId]);
-    const filtered = applyConstraints(
-      graph,
-      { maxDepth, depthSlack: 0, excludedPalIds },
-      protectedIds,
-    );
-
-    const dist = new Map<PalId, number>();
-    const prevEdge = new Map<PalId, TransitionEdge>();
-    const queue: PalId[] = [];
-    for (const oid of originIds) {
-      if (!filtered.speciesById.has(oid) || dist.has(oid)) continue;
-      dist.set(oid, 0);
-      queue.push(oid);
-    }
-
-    let head = 0;
-    while (head < queue.length) {
-      const u = queue[head++]!;
-      const d = dist.get(u)!;
-      if (u === childId) break;
-      if (d >= maxDepth) continue;
-      for (const edge of filtered.outEdges.get(u) ?? []) {
-        if (!dist.has(edge.to)) {
-          dist.set(edge.to, d + 1);
-          prevEdge.set(edge.to, edge);
-          queue.push(edge.to);
-        }
-      }
-    }
-
-    if (dist.has(childId)) {
-      const chain: PlanEdge[] = [];
-      let cur = childId;
-      while (prevEdge.has(cur)) {
-        const edge = prevEdge.get(cur)!;
-        const depthTo = dist.get(cur)!;
-        const depthFrom = dist.get(edge.from)!;
-        chain.push({
-          from: edge.from,
-          to: edge.to,
-          depthFrom,
-          depthTo,
-          partners: edge.partners,
-          hasSpecial: edge.hasSpecial,
-        });
-        cur = edge.from;
-      }
-      chain.reverse();
-      shortestFromOrigins = chain;
-    }
-  }
-
-  return {
-    childId,
-    selfBreedOnly,
-    directPairs,
-    shortestFromOrigins,
-  };
+  return { childId, selfBreedOnly, pairs };
 }
