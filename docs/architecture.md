@@ -105,6 +105,11 @@
    - 타겟 수 `k > 8`인 경우: 허브 분기 기반 반복 Steiner 근사 + 최단 경로 트리 병합 휴리스틱으로 전환하며, 결과 메타데이터에 `solverMode: "exact" | "heuristic"`를 투명하게 표기합니다.
 4. **개별 최단 보존안**: 각 `Bi`가 반드시 최단 경로 DAG(`distFromA[u] + 1 + distToBi[v] === d_min(A, Bi)`) 간선만 사용하도록 제한한 상태에서 공유 간선 수가 최대(총 간선 수 최소)인 트리를 추출합니다.
 
+### 3.5 출발 미지정 공통 조상 역탐색 (`findCommonAncestors`)
+
+- 출발 팰이 비어 있고 목표 팰이 1종 이상일 때 각 목표에서 역방향 BFS(`computeReverseDistances`)를 수행해 목표와 가장 많이 겹치는 단일 시작 후보와 1종·2종·3종 최적 다중 시작 조합(`recommendedSets`)을 산출합니다.
+- 보유 팰(`ownedPalIds`), 제외 팰(`excludedPalIds`), 보유 팰 전용 파트너(`allowedPartnerIds`), 동종 교배 전용 목표(`selfBreedOnlyTargets`)를 동일 제약 모델로 반영합니다.
+
 ## 4. 무개발자도구 진단 및 워커 프로토콜 (`src/workers/`)
 
 모든 계산 요청은 `requestId`를 부여받고, 워커는 아래 상태 전이를 UI로 스트리밍합니다.

@@ -1,3 +1,4 @@
+export { findCommonAncestors } from "./ancestors";
 export {
   applyConstraints,
   buildBreedingGraph,

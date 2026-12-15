@@ -27,10 +27,12 @@ export interface PalDetailModalProps {
   isOrigin: boolean;
   isTarget: boolean;
   isExcluded?: boolean;
+  isOwned?: boolean;
   canViewSingleRoute?: boolean;
   onToggleOrigin: (palId: string) => void;
   onToggleTarget: (palId: string) => void;
   onToggleExcluded?: (palId: string) => void;
+  onToggleOwned?: (palId: string) => void;
   onViewSingleRoute?: (palId: string) => void;
   onClose: () => void;
 }
@@ -41,10 +43,12 @@ export function PalDetailModal({
   isOrigin,
   isTarget,
   isExcluded = false,
+  isOwned = false,
   canViewSingleRoute = false,
   onToggleOrigin,
   onToggleTarget,
   onToggleExcluded,
+  onToggleOwned,
   onViewSingleRoute,
   onClose,
 }: PalDetailModalProps) {
@@ -308,6 +312,15 @@ export function PalDetailModal({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {onToggleOwned && (
+              <Button
+                variant={isOwned ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => onToggleOwned(pal.id)}
+              >
+                {isOwned ? "보유 팰 해제" : "보유 팰 등록"}
+              </Button>
+            )}
             {onToggleExcluded && (
               <Button
                 variant="ghost"

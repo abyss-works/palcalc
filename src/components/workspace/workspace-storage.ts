@@ -9,6 +9,8 @@ export interface PersistedWorkspaceState {
   originIds: readonly string[];
   targetIds: readonly string[];
   excludedPalIds: readonly string[];
+  ownedPalIds: readonly string[];
+  ownedPartnersOnly: boolean;
   desiredPassiveIds: readonly string[];
   maxDepth: MaxDepthOption;
   depthSlack: DepthSlack;
@@ -48,6 +50,8 @@ export const EMPTY_WORKSPACE_STATE: PersistedWorkspaceState = Object.freeze({
   originIds: Object.freeze([]),
   targetIds: Object.freeze([]),
   excludedPalIds: Object.freeze([]),
+  ownedPalIds: Object.freeze([]),
+  ownedPartnersOnly: false,
   desiredPassiveIds: Object.freeze([]),
   maxDepth: "4",
   depthSlack: "1",
@@ -92,6 +96,8 @@ export function sanitizeWorkspaceState(input: unknown): PersistedWorkspaceState 
     originIds: sanitizeIdList(obj.originIds),
     targetIds: sanitizeIdList(obj.targetIds),
     excludedPalIds: sanitizeIdList(obj.excludedPalIds),
+    ownedPalIds: sanitizeIdList(obj.ownedPalIds),
+    ownedPartnersOnly: obj.ownedPartnersOnly === true,
     desiredPassiveIds: sanitizeIdList(obj.desiredPassiveIds).slice(
       0,
       MAX_DESIRED_PASSIVES,
@@ -99,6 +105,62 @@ export function sanitizeWorkspaceState(input: unknown): PersistedWorkspaceState 
     maxDepth,
     depthSlack,
   };
+}
+
+export function encodeWorkspaceShareQuery(
+  state: Pick<
+    PersistedWorkspaceState,
+    "originIds" | "targetIds" | "excludedPalIds" | "maxDepth" | "depthSlack"
+  >,
+): string {
+  const params = new URLSearchParams();
+  if (state.originIds.length > 0) params.set("o", state.originIds.join(","));
+  if (state.targetIds.length > 0) params.set("t", state.targetIds.join(","));
+  if (state.excludedPalIds.length > 0) {
+    params.set("e", state.excludedPalIds.join(","));
+  }
+  if (state.maxDepth !== "4") params.set("d", state.maxDepth);
+  if (state.depthSlack !== "1") params.set("s", state.depthSlack);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function decodeWorkspaceShareQuery(
+  search: string,
+  validPalIds: ReadonlySet<string>,
+): Partial<PersistedWorkspaceState> | null {
+  const params = new URLSearchParams(search);
+  const rawO = params.get("o");
+  const rawT = params.get("t");
+  const rawE = params.get("e");
+  const rawD = params.get("d");
+  const rawS = params.get("s");
+  if (!rawO && !rawT && !rawE && !rawD && !rawS) return null;
+
+  const parseValid = (raw: string | null): string[] => {
+    if (!raw) return [];
+    return sanitizeIdList(raw.split(",")).filter((id) => validPalIds.has(id));
+  };
+
+  const patch: Partial<PersistedWorkspaceState> = {};
+  if (rawO !== null) patch.originIds = parseValid(rawO);
+  if (rawT !== null) patch.targetIds = parseValid(rawT);
+  if (rawE !== null) patch.excludedPalIds = parseValid(rawE);
+  if (rawD && VALID_MAX_DEPTHS.has(rawD as MaxDepthOption)) {
+    patch.maxDepth = rawD as MaxDepthOption;
+  }
+  if (rawS && VALID_DEPTH_SLACKS.has(rawS as DepthSlack)) {
+    patch.depthSlack = rawS as DepthSlack;
+  }
+
+  const hasAny =
+    (patch.originIds && patch.originIds.length > 0) ||
+    (patch.targetIds && patch.targetIds.length > 0) ||
+    (patch.excludedPalIds && patch.excludedPalIds.length > 0) ||
+    patch.maxDepth !== undefined ||
+    patch.depthSlack !== undefined;
+
+  return hasAny ? patch : null;
 }
 
 export function buildCombinationKey(

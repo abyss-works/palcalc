@@ -3,6 +3,7 @@
 import { fetchPublishedDataset } from "@/data/loader";
 import {
   buildBreedingGraph,
+  findCommonAncestors,
   getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
@@ -11,6 +12,7 @@ import type { WorkerRequest, WorkerResponse } from "./protocol";
 
 let cachedGraph: BreedingGraph | null = null;
 let latestRequestId = 0;
+let latestAncestorRequestId = 0;
 
 function post(msg: WorkerResponse) {
   self.postMessage(msg);
@@ -58,6 +60,41 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (!cachedGraph) return;
     const result = getDirectRecipesForPal(cachedGraph, msg.childId);
     post({ type: "DIRECT_RECIPES", requestId: msg.requestId, result });
+    return;
+  }
+
+  if (msg.type === "FIND_ANCESTORS") {
+    const reqId = msg.requestId;
+    latestAncestorRequestId = reqId;
+    if (!cachedGraph) {
+      post({
+        type: "ERROR",
+        requestId: reqId,
+        error: {
+          code: "GRAPH_NOT_READY",
+          message: "교배 그래프가 아직 초기화되지 않았습니다.",
+          hint: "데이터 로딩이 완료된 뒤 다시 시도하세요.",
+        },
+      });
+      return;
+    }
+    try {
+      const result = findCommonAncestors(cachedGraph, msg.payload);
+      if (latestAncestorRequestId !== reqId) return;
+      post({ type: "ANCESTOR_RESULT", requestId: reqId, result });
+    } catch (err) {
+      if (latestAncestorRequestId !== reqId) return;
+      const detail = err instanceof Error ? err.message : String(err);
+      post({
+        type: "ERROR",
+        requestId: reqId,
+        error: {
+          code: "ANCESTOR_SOLVE_FAILED",
+          message: `공통 조상 역탐색 오류: ${detail}`,
+          hint: "목표 팰 수나 최대 단계를 조정한 뒤 다시 시도하세요.",
+        },
+      });
+    }
     return;
   }
 

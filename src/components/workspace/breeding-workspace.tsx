@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccordionSection,
   Button,
@@ -32,6 +32,8 @@ import type {
   TargetDagResult,
 } from "@/engine/types";
 import { useBreedingWorker } from "@/workers/use-breeding-worker";
+import { BreedingChecklistPanel } from "./breeding-checklist-panel";
+import { CommonAncestorPanel } from "./common-ancestor-panel";
 import {
   LineageGraph,
   type GraphEdgeItem,
@@ -43,10 +45,16 @@ import { PalHoverCard, usePalHover } from "./pal-hover-card";
 import { PalPicker } from "./pal-picker";
 import { PassivePicker } from "./passive-picker";
 import { PresetModal } from "./preset-modal";
-import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
+import {
+  getTargetSummary,
+  isAncestorResultMatchingInputs,
+  isResultMatchingInputs,
+} from "./workspace-state";
 import {
   clearRecentCombinations,
+  decodeWorkspaceShareQuery,
   deleteCustomPreset,
+  encodeWorkspaceShareQuery,
   MAX_DESIRED_PASSIVES,
   recordRecentCombination,
   removeRecentCombination,
@@ -61,8 +69,21 @@ import {
   type RecentCombinationEntry,
 } from "./workspace-storage";
 
-type PlanTab = "min-steps" | "preserve-shortest" | "hub-ranking" | "single-route";
-type PickerTarget = "origins" | "targets" | "excluded" | null;
+type PlanTab =
+  | "min-steps"
+  | "preserve-shortest"
+  | "hub-ranking"
+  | "single-route"
+  | "checklist";
+type PickerTarget = "origins" | "targets" | "excluded" | "owned" | null;
+type PartnerSortKey = "recommended" | "dex-asc" | "rank-asc" | "rank-desc";
+
+const PARTNER_SORT_OPTIONS: ReadonlyArray<{ id: PartnerSortKey; label: string }> = [
+  { id: "recommended", label: "추천순" },
+  { id: "dex-asc", label: "도감번호순" },
+  { id: "rank-asc", label: "교배력 낮은순" },
+  { id: "rank-desc", label: "교배력 높은순" },
+];
 
 const DEPTH_SLACK_OPTIONS: readonly SegmentedOption<DepthSlack>[] = [
   { value: "0", label: "최단 +0" },
@@ -427,8 +448,12 @@ export function BreedingWorkspace() {
     species,
     passiveSkills,
     result,
+    ancestorResult,
+    ancestorLoading,
     diagnostic,
     solve,
+    findAncestors,
+    clearAncestors,
     getDirectRecipes,
     clearResult,
     retryInit,
@@ -441,6 +466,8 @@ export function BreedingWorkspace() {
     originIds,
     targetIds,
     excludedPalIds,
+    ownedPalIds,
+    ownedPartnersOnly,
     desiredPassiveIds,
     depthSlack,
     maxDepth,
@@ -455,6 +482,9 @@ export function BreedingWorkspace() {
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [passivePickerOpen, setPassivePickerOpen] = useState(false);
   const [inspectedPalId, setInspectedPalId] = useState<string | null>(null);
+  const [partnerSort, setPartnerSort] = useState<PartnerSortKey>("recommended");
+  const [shareCopied, setShareCopied] = useState(false);
+  const hydratedShareRef = useRef(false);
   const [selectedPartners, setSelectedPartners] = useState<
     Record<string, string>
   >({});
@@ -555,12 +585,60 @@ export function BreedingWorkspace() {
     return map;
   }, [passiveSkills]);
 
+  const ownedSet = useMemo(() => new Set(ownedPalIds), [ownedPalIds]);
+
+  const hasNegativeInnatePassive = useCallback(
+    (sp: PalSpecies | undefined): boolean => {
+      if (!sp || desiredPassiveIds.length === 0) return false;
+      return sp.innatePassiveIds.some((pid) => {
+        const p = passiveById.get(pid);
+        return Boolean(p && p.rank < 0);
+      });
+    },
+    [desiredPassiveIds.length, passiveById],
+  );
+
+  useEffect(() => {
+    if (!ready || hydratedShareRef.current || typeof window === "undefined") return;
+    hydratedShareRef.current = true;
+    const validIds = new Set(species.map((s) => s.id));
+    const patch = decodeWorkspaceShareQuery(window.location.search, validIds);
+    if (patch) {
+      updateWorkspaceState((prev) => ({
+        ...prev,
+        ...patch,
+      }));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [ready, species]);
+
+  const allowedPartnerIds = useMemo(() => {
+    if (!ownedPartnersOnly || ownedPalIds.length === 0) return undefined;
+    return Array.from(new Set([...ownedPalIds, ...originIds]));
+  }, [ownedPartnersOnly, ownedPalIds, originIds]);
+
   const triggerSolve = useCallback(() => {
     if (!ready) return;
-    if (originIds.length === 0 || targetIds.length === 0) {
+    if (targetIds.length === 0) {
       clearResult();
+      clearAncestors();
       return;
     }
+    if (originIds.length === 0) {
+      clearResult();
+      findAncestors({
+        targetIds,
+        ownedPalIds,
+        constraints: {
+          maxDepth: Number(maxDepth),
+          depthSlack: Number(depthSlack),
+          excludedPalIds,
+          allowedPartnerIds,
+        },
+      });
+      return;
+    }
+    clearAncestors();
     solve({
       originId: originIds[0]!,
       originIds,
@@ -569,17 +647,22 @@ export function BreedingWorkspace() {
         maxDepth: Number(maxDepth),
         depthSlack: Number(depthSlack),
         excludedPalIds,
+        allowedPartnerIds,
       },
     });
   }, [
     ready,
     originIds,
     targetIds,
+    ownedPalIds,
     maxDepth,
     depthSlack,
     excludedPalIds,
+    allowedPartnerIds,
     solve,
+    findAncestors,
     clearResult,
+    clearAncestors,
   ]);
 
   useEffect(() => {
@@ -590,6 +673,15 @@ export function BreedingWorkspace() {
     () =>
       isResultMatchingInputs(result, originIds, targetIds) ? result : null,
     [result, originIds, targetIds],
+  );
+
+  const activeAncestorResult = useMemo(
+    () =>
+      originIds.length === 0 &&
+      isAncestorResultMatchingInputs(ancestorResult, targetIds)
+        ? ancestorResult
+        : null,
+    [originIds.length, ancestorResult, targetIds],
   );
 
   const targetSummary = useMemo(
@@ -720,6 +812,11 @@ export function BreedingWorkspace() {
         id: "single-route",
         label: "개별 경로",
       },
+      {
+        id: "checklist",
+        label: "교배 순서표",
+        badge: activeMinPlan ? `${activeMinPlan.totalSteps}건` : undefined,
+      },
     ],
     [activeMinPlan, preservePlan, activeResult],
   );
@@ -830,11 +927,53 @@ export function BreedingWorkspace() {
     }));
   };
 
+  const toggleOwned = (palId: string) => {
+    updateWorkspaceState((prev) => ({
+      ...prev,
+      ownedPalIds: prev.ownedPalIds.includes(palId)
+        ? prev.ownedPalIds.filter((id) => id !== palId)
+        : [...prev.ownedPalIds, palId],
+    }));
+  };
+
+  const applyOrigins = (nextOriginIds: readonly string[]) => {
+    updateWorkspaceState((prev) => ({
+      ...prev,
+      originIds: [...nextOriginIds],
+      excludedPalIds: prev.excludedPalIds.filter(
+        (id) => !nextOriginIds.includes(id),
+      ),
+    }));
+    setSelectedPlanIdx(0);
+    setSelectedEdgeId(null);
+    setActiveTab("min-steps");
+  };
+
+  const handleCopyShareLink = () => {
+    if (typeof window === "undefined") return;
+    const qs = encodeWorkspaceShareQuery({
+      originIds,
+      targetIds,
+      excludedPalIds,
+      maxDepth,
+      depthSlack,
+    });
+    const url = `${window.location.origin}/${qs}`;
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(url).then(() => {
+        setShareCopied(true);
+        window.setTimeout(() => setShareCopied(false), 2000);
+      });
+    }
+  };
+
   const restoreCombination = (entry: RecentCombinationEntry) => {
     saveWorkspaceState({
       originIds: entry.originIds,
       targetIds: entry.targetIds,
       excludedPalIds: entry.excludedPalIds,
+      ownedPalIds,
+      ownedPartnersOnly,
       desiredPassiveIds,
       maxDepth: entry.maxDepth,
       depthSlack: entry.depthSlack,
@@ -893,6 +1032,20 @@ export function BreedingWorkspace() {
               />
             );
           })}
+          {originIds.length > 0 && targetIds.length > 0 && (
+            <div className="pt-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full"
+                onClick={() =>
+                  updateWorkspaceState((prev) => ({ ...prev, originIds: [] }))
+                }
+              >
+                출발 비우고 공통 조상 역탐색
+              </Button>
+            </div>
+          )}
           {originIds.length === 0 && (
             <div className="pt-1">
               <Button
@@ -1017,6 +1170,55 @@ export function BreedingWorkspace() {
           ) : (
             <p className="text-[12px] text-[var(--ink-muted)]">
               출발 팰에서 이어갈 패시브를 최대 {MAX_DESIRED_PASSIVES}개 기록할 수 있습니다.
+            </p>
+          )}
+        </div>
+      </AccordionSection>
+
+      <AccordionSection
+        title="보유 팰"
+        countText={`${ownedPalIds.length}종`}
+        defaultOpen={false}
+        actionLabel="+ 추가"
+        onAction={() => {
+          if (ready) setPickerTarget("owned");
+        }}
+      >
+        <div className="pt-1 space-y-2">
+          {ownedPalIds.length > 0 ? (
+            <>
+              <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-[var(--radius-sm)] bg-[var(--surface-input)] border border-[var(--border-subtle)] cursor-pointer">
+                <span className="text-[12px] font-medium text-[var(--ink-primary)]">
+                  보유 팰만 파트너로 사용
+                </span>
+                <input
+                  type="checkbox"
+                  checked={ownedPartnersOnly}
+                  onChange={(e) =>
+                    updateWorkspaceState((prev) => ({
+                      ...prev,
+                      ownedPartnersOnly: e.target.checked,
+                    }))
+                  }
+                  className="w-4 h-4 accent-[var(--accent-bridge)] cursor-pointer"
+                />
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {ownedPalIds.map((oid) => {
+                  const sp = speciesById.get(oid);
+                  return (
+                    <FilterChip
+                      key={oid}
+                      label={sp?.nameKo ?? oid}
+                      onRemove={() => toggleOwned(oid)}
+                    />
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p className="text-[12px] text-[var(--ink-muted)]">
+              보유 중인 팰을 등록하면 파트너 후보에서 우선 표시하거나 보유 팰만으로 경로를 찾을 수 있습니다.
             </p>
           )}
         </div>
@@ -1270,6 +1472,13 @@ export function BreedingWorkspace() {
                         tone="bridge"
                       />
                     )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleCopyShareLink}
+                    >
+                      {shareCopied ? "링크 복사됨" : "링크 복사"}
+                    </Button>
                   </div>
                 )}
               </div>
@@ -1406,20 +1615,27 @@ export function BreedingWorkspace() {
                     )}
                   </div>
                 ) : originIds.length === 0 ? (
-                  <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
-                    <p className="text-[14px] text-[var(--ink-secondary)]">
-                      출발 팰을 1종 이상 선택하면 교배 경로를 계산합니다.
-                    </p>
-                    <Button
-                      variant="primary"
-                      size="md"
-                      data-testid="add-origin-btn"
-                      onClick={() => setPickerTarget("origins")}
-                      disabled={!ready}
-                    >
-                      출발 팰 선택
-                    </Button>
-                  </div>
+                  <CommonAncestorPanel
+                    result={activeAncestorResult}
+                    loading={ancestorLoading}
+                    targetIds={targetIds}
+                    ownedPalIds={ownedPalIds}
+                    speciesById={speciesById}
+                    onApplyOrigins={applyOrigins}
+                    onAddOrigin={(palId) => {
+                      updateWorkspaceState((prev) => ({
+                        ...prev,
+                        originIds: prev.originIds.includes(palId)
+                          ? prev.originIds
+                          : [...prev.originIds, palId],
+                      }));
+                    }}
+                    onToggleOwned={toggleOwned}
+                    onInspectPal={openDetailModal}
+                    onOpenOriginPicker={() => setPickerTarget("origins")}
+                    onHoverPal={(sp, rect, allow) => showHover(sp, rect, allow)}
+                    onLeavePal={hideHover}
+                  />
                 ) : targetIds.length === 0 ? (
                   <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
                     <p className="text-[14px] text-[var(--ink-secondary)]">
@@ -1444,6 +1660,26 @@ export function BreedingWorkspace() {
                       </Button>
                     </div>
                   </div>
+                ) : activeTab === "checklist" ? (
+                  <BreedingChecklistPanel
+                    plan={activeMinPlan ?? preservePlan}
+                    originIds={originIds}
+                    ownedPalIds={ownedPalIds}
+                    desiredPassiveIds={desiredPassiveIds}
+                    selectedPartners={selectedPartners}
+                    tributaryRecipes={tributaryRecipes}
+                    speciesById={speciesById}
+                    passiveById={passiveById}
+                    onInspectPal={openDetailModal}
+                    onToggleOwned={toggleOwned}
+                    onFocusEdge={(edgeId) => {
+                      setActiveTab("min-steps");
+                      setSelectedEdgeId(edgeId);
+                      setRecipeDrill(null);
+                    }}
+                    onHoverPal={(sp, rect, allow) => showHover(sp, rect, allow)}
+                    onLeavePal={hideHover}
+                  />
                 ) : activeTab === "hub-ranking" ? (
                   activeResult && activeResult.bridgeHubs.length > 0 ? (
                     <DataTable<BridgeHubCandidate>
@@ -1494,7 +1730,9 @@ export function BreedingWorkspace() {
               </div>
             </section>
 
-            {activeTab !== "hub-ranking" && (recipeDrill || activeEdge) && (
+            {activeTab !== "hub-ranking" &&
+              activeTab !== "checklist" &&
+              (recipeDrill || activeEdge) && (
               <section className="p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
                 {recipeDrill ? (
                   (() => {
@@ -1514,6 +1752,43 @@ export function BreedingWorkspace() {
                         b?.nameEn.toLowerCase().includes(q) ||
                         b?.dexNo.toLowerCase().includes(q)
                       );
+                    });
+                    const sortedPairs = [...filteredPairs].sort((x, y) => {
+                      const xa = speciesById.get(x.parentA);
+                      const xb = speciesById.get(x.parentB);
+                      const ya = speciesById.get(y.parentA);
+                      const yb = speciesById.get(y.parentB);
+                      if (partnerSort === "recommended") {
+                        const xOwned =
+                          (ownedSet.has(x.parentA) ? 1 : 0) +
+                          (ownedSet.has(x.parentB) ? 1 : 0);
+                        const yOwned =
+                          (ownedSet.has(y.parentA) ? 1 : 0) +
+                          (ownedSet.has(y.parentB) ? 1 : 0);
+                        if (xOwned !== yOwned) return yOwned - xOwned;
+                        if (x.isSpecial !== y.isSpecial) {
+                          return x.isSpecial ? -1 : 1;
+                        }
+                      } else if (partnerSort === "rank-asc") {
+                        const rXa = xa ? xa.combiRank: 9999;
+                        const rXb = xb ? xb.combiRank: 9999;
+                        const rYa = ya ? ya.combiRank: 9999;
+                        const rYb = yb ? yb.combiRank: 9999;
+                        const xMax = Math.max(rXa, rXb);
+                        const yMax = Math.max(rYa, rYb);
+                        if (xMax !== yMax) return xMax - yMax;
+                      } else if (partnerSort === "rank-desc") {
+                        const rXa = xa ? xa.combiRank: 0;
+                        const rXb = xb ? xb.combiRank: 0;
+                        const rYa = ya ? ya.combiRank: 0;
+                        const rYb = yb ? yb.combiRank: 0;
+                        const xMax = Math.max(rXa, rXb);
+                        const yMax = Math.max(rYa, rYb);
+                        if (xMax !== yMax) return yMax - xMax;
+                      }
+                      const dx = Math.max(xa?.dexNumber ?? 9999, xb?.dexNumber ?? 9999);
+                      const dy = Math.max(ya?.dexNumber ?? 9999, yb?.dexNumber ?? 9999);
+                      return dx - dy;
                     });
                     const hasAttached = Boolean(
                       tributaryRecipes[recipeDrill.targetPalId],
@@ -1583,21 +1858,42 @@ export function BreedingWorkspace() {
                           </div>
                         ) : (
                           <>
-                            <SearchInput
-                              label="부모 팰 검색"
-                              value={recipeSearchQuery}
-                              onChange={setRecipeSearchQuery}
-                              placeholder="보유 중인 팰 이름으로 조합 검색"
-                              autoFocus
-                            />
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex-1 min-w-[200px]">
+                                <SearchInput
+                                  label="부모 팰 검색"
+                                  value={recipeSearchQuery}
+                                  onChange={setRecipeSearchQuery}
+                                  placeholder="보유 중인 팰 이름으로 조합 검색"
+                                  autoFocus
+                                />
+                              </div>
+                              <div className="flex items-center gap-1 flex-wrap pt-5">
+                                {PARTNER_SORT_OPTIONS.map((opt) => (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() => setPartnerSort(opt.id)}
+                                    className={[
+                                      "px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-medium border transition-colors cursor-pointer",
+                                      partnerSort === opt.id
+                                        ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                                        : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                                    ].join(" ")}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
 
-                            {filteredPairs.length === 0 ? (
+                            {sortedPairs.length === 0 ? (
                               <p className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
                                 조건에 맞는 조합이 없습니다.
                               </p>
                             ) : (
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-                                {filteredPairs.slice(0, recipeLimit).map((pair) => {
+                                {sortedPairs.slice(0, recipeLimit).map((pair) => {
                                   const spA = speciesById.get(pair.parentA);
                                   const spB = speciesById.get(pair.parentB);
                                   const currentRecipe =
@@ -1795,6 +2091,33 @@ export function BreedingWorkspace() {
                     const toName =
                       speciesById.get(activeEdge.to)?.nameKo ?? activeEdge.to;
                     const chosenId = selectedPartners[edgeKey];
+                    const sortedPartners = [...activeEdge.partners].sort((x, y) => {
+                      const sx = speciesById.get(x.partnerId);
+                      const sy = speciesById.get(y.partnerId);
+                      if (partnerSort === "recommended") {
+                        const xOwned = ownedSet.has(x.partnerId) ? 1 : 0;
+                        const yOwned = ownedSet.has(y.partnerId) ? 1 : 0;
+                        if (xOwned !== yOwned) return yOwned - xOwned;
+                        if (x.isSpecial !== y.isSpecial) {
+                          return x.isSpecial ? -1 : 1;
+                        }
+                        const xNeg = hasNegativeInnatePassive(sx) ? 1 : 0;
+                        const yNeg = hasNegativeInnatePassive(sy) ? 1 : 0;
+                        if (xNeg !== yNeg) return xNeg - yNeg;
+                      } else if (partnerSort === "rank-asc") {
+                        const rx = sx ? sx.combiRank: 9999;
+                        const ry = sy ? sy.combiRank: 9999;
+                        if (rx !== ry) return rx - ry;
+                      } else if (partnerSort === "rank-desc") {
+                        const rx = sx ? sx.combiRank: 0;
+                        const ry = sy ? sy.combiRank: 0;
+                        if (rx !== ry) return ry - rx;
+                      }
+                      const dx = sx?.dexNumber ?? 9999;
+                      const dy = sy?.dexNumber ?? 9999;
+                      if (dx !== dy) return dx - dy;
+                      return x.partnerId.localeCompare(y.partnerId);
+                    });
                     return (
                       <AccordionSection
                         title={`선택 구간 상대방 팰 (${fromName} → ${toName})`}
@@ -1805,19 +2128,45 @@ export function BreedingWorkspace() {
                         }
                         defaultOpen
                       >
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                          <span className="text-[11px] text-[var(--ink-muted)]">
+                            정렬 기준
+                          </span>
+                          <div className="flex items-center gap-1 flex-wrap">
+                            {PARTNER_SORT_OPTIONS.map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setPartnerSort(opt.id)}
+                                className={[
+                                  "px-2 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium border transition-colors cursor-pointer",
+                                  partnerSort === opt.id
+                                    ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                                ].join(" ")}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
-                          {activeEdge.partners.slice(0, 40).map((opt) => {
+                          {sortedPartners.slice(0, 40).map((opt) => {
                             const sp = speciesById.get(opt.partnerId);
+                            const isOwnedPartner = ownedSet.has(opt.partnerId);
+                            const hasNegPassive = hasNegativeInnatePassive(sp);
                             const genderLabel =
                               opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
                                 ? "성별 지정(수+암)"
                                 : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
                                   ? "성별 지정(암+수)"
-                                  : opt.isSpecial
-                                    ? "특수 조합"
-                                    : sp
-                                      ? `교배력 ${sp.combiRank}`
-                                      : "";
+                                  : hasNegPassive
+                                    ? "고유 패시브 주의"
+                                    : opt.isSpecial
+                                      ? "특수 조합"
+                                      : sp
+                                        ? `교배력 ${sp.combiRank}`
+                                        : "";
                             const isOriginPal = originIds.includes(opt.partnerId);
                             const isSelectedPartner = chosenId === opt.partnerId;
                             const hasSubRecipe = Boolean(
@@ -1837,6 +2186,21 @@ export function BreedingWorkspace() {
                                 rightText={genderLabel}
                                 statusBadge={
                                   <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleOwned(opt.partnerId);
+                                      }}
+                                      className={[
+                                        "px-1.5 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
+                                        isOwnedPartner
+                                          ? "bg-[var(--status-ok-bg)] border-[var(--status-ok-border)] text-[var(--status-ok-ink)]"
+                                          : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
+                                      ].join(" ")}
+                                    >
+                                      {isOwnedPartner ? "보유" : "보유"}
+                                    </button>
                                     <button
                                       type="button"
                                       onClick={(e) => {
@@ -1967,6 +2331,21 @@ export function BreedingWorkspace() {
           }}
         />
       )}
+      {pickerTarget === "owned" && (
+        <PalPicker
+          title="보유 중인 팰 선택"
+          species={species}
+          selectedIds={ownedPalIds}
+          mode="multi"
+          onSelect={toggleOwned}
+          onHoverPal={(sp, rect) => showHover(sp, rect, false)}
+          onLeavePal={hideHover}
+          onClose={() => {
+            hideHover();
+            setPickerTarget(null);
+          }}
+        />
+      )}
       {presetModalOpen && (
         <PresetModal
           species={species}
@@ -2013,6 +2392,7 @@ export function BreedingWorkspace() {
           isOrigin={originIds.includes(inspectedPalId)}
           isTarget={targetIds.includes(inspectedPalId)}
           isExcluded={excludedPalIds.includes(inspectedPalId)}
+          isOwned={ownedPalIds.includes(inspectedPalId)}
           canViewSingleRoute={Boolean(
             activeResult &&
               activeResult.reachableTargetIds.includes(inspectedPalId),
@@ -2020,6 +2400,7 @@ export function BreedingWorkspace() {
           onToggleOrigin={toggleOrigin}
           onToggleTarget={toggleTarget}
           onToggleExcluded={toggleExcluded}
+          onToggleOwned={toggleOwned}
           onViewSingleRoute={(palId) => {
             setSelectedSingleTargetId(palId);
             setActiveTab("single-route");

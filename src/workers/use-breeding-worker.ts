@@ -6,9 +6,12 @@ import { fetchPublishedDataset } from "@/data/loader";
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
+  findCommonAncestors,
   getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
+  type CommonAncestorRequest,
+  type CommonAncestorResult,
   type DirectRecipeResult,
   type MultiTargetRequest,
   type MultiTargetResult,
@@ -21,8 +24,12 @@ export interface UseBreedingWorkerReturn {
   passiveSkills: readonly PassiveSkill[];
   manifest: DatasetManifest | null;
   result: MultiTargetResult | null;
+  ancestorResult: CommonAncestorResult | null;
+  ancestorLoading: boolean;
   diagnostic: DiagnosticState;
   solve: (request: MultiTargetRequest) => void;
+  findAncestors: (request: CommonAncestorRequest) => void;
+  clearAncestors: () => void;
   getDirectRecipes: (childId: string) => Promise<DirectRecipeResult | null>;
   cancel: () => void;
   clearResult: () => void;
@@ -46,6 +53,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const fallbackGraphRef = useRef<BreedingGraph | null>(null);
   const usingFallbackRef = useRef(false);
   const reqSeqRef = useRef(0);
+  const ancestorSeqRef = useRef(0);
   const recipeSeqRef = useRef(0);
   const pendingRecipesRef = useRef<
     Map<number, (result: DirectRecipeResult | null) => void>
@@ -58,6 +66,9 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const [passiveSkills, setPassiveSkills] = useState<readonly PassiveSkill[]>([]);
   const [manifest, setManifest] = useState<DatasetManifest | null>(null);
   const [result, setResult] = useState<MultiTargetResult | null>(null);
+  const [ancestorResult, setAncestorResult] =
+    useState<CommonAncestorResult | null>(null);
+  const [ancestorLoading, setAncestorLoading] = useState(false);
   const [diagnostic, setDiagnostic] = useState<DiagnosticState>(INITIAL_DIAGNOSTIC);
   const [initTick, setInitTick] = useState(0);
 
@@ -195,6 +206,13 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           return;
         }
 
+        if (msg.type === "ANCESTOR_RESULT") {
+          if (msg.requestId !== ancestorSeqRef.current) return;
+          setAncestorResult(msg.result);
+          setAncestorLoading(false);
+          return;
+        }
+
         if (msg.type === "DIRECT_RECIPES") {
           const resolve = pendingRecipes.get(msg.requestId);
           if (resolve) {
@@ -296,6 +314,31 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     });
   }, []);
 
+  const findAncestors = useCallback((request: CommonAncestorRequest) => {
+    const reqId = ++ancestorSeqRef.current;
+
+    if (usingFallbackRef.current && fallbackGraphRef.current) {
+      const res = findCommonAncestors(fallbackGraphRef.current, request);
+      setAncestorResult(res);
+      setAncestorLoading(false);
+      return;
+    }
+
+    if (!workerRef.current) return;
+    setAncestorLoading(true);
+    workerRef.current.postMessage({
+      type: "FIND_ANCESTORS",
+      requestId: reqId,
+      payload: request,
+    });
+  }, []);
+
+  const clearAncestors = useCallback(() => {
+    ancestorSeqRef.current += 1;
+    setAncestorResult(null);
+    setAncestorLoading(false);
+  }, []);
+
   const getDirectRecipes = useCallback(
     (childId: string): Promise<DirectRecipeResult | null> => {
       if (usingFallbackRef.current && fallbackGraphRef.current) {
@@ -360,8 +403,12 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     passiveSkills,
     manifest,
     result,
+    ancestorResult,
+    ancestorLoading,
     diagnostic,
     solve,
+    findAncestors,
+    clearAncestors,
     getDirectRecipes,
     cancel,
     clearResult,

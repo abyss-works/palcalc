@@ -3,12 +3,15 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   getTargetSummary,
+  isAncestorResultMatchingInputs,
   isResultMatchingInputs,
 } from "@/components/workspace/workspace-state";
 import {
   clearRecentCombinations,
+  decodeWorkspaceShareQuery,
   deleteCustomPreset,
   EMPTY_WORKSPACE_STATE,
+  encodeWorkspaceShareQuery,
   getHistorySnapshot,
   getPresetsSnapshot,
   getWorkspaceSnapshot,
@@ -241,6 +244,8 @@ describe("workspace localStorage persistence and recent history", () => {
       originIds: ["JetDragon", "Anubis"],
       targetIds: ["Umihebi"],
       excludedPalIds: ["SheepBall"],
+      ownedPalIds: ["Anubis", "CowPal"],
+      ownedPartnersOnly: true,
       desiredPassiveIds: ["CraftSpeed_up3", "CraftSpeed_up2", "Legend", "Vampire", "ExtraIgnored"],
       maxDepth: "3",
       depthSlack: "2",
@@ -252,6 +257,8 @@ describe("workspace localStorage persistence and recent history", () => {
       originIds: ["JetDragon", "Anubis"],
       targetIds: ["Umihebi"],
       excludedPalIds: ["SheepBall"],
+      ownedPalIds: ["Anubis", "CowPal"],
+      ownedPartnersOnly: true,
       desiredPassiveIds: ["CraftSpeed_up3", "CraftSpeed_up2", "Legend", "Vampire"],
       maxDepth: "3",
       depthSlack: "2",
@@ -260,6 +267,45 @@ describe("workspace localStorage persistence and recent history", () => {
     store.set(WORKSPACE_STORAGE_KEY, "{broken-json");
     resetStorageCacheForTest();
     expect(getWorkspaceSnapshot()).toEqual(EMPTY_WORKSPACE_STATE);
+  });
+
+  it("encodes and decodes shareable URL query strings and validates ancestor results", () => {
+    const qs = encodeWorkspaceShareQuery({
+      originIds: ["JetDragon"],
+      targetIds: ["Anubis", "Umihebi"],
+      excludedPalIds: ["SheepBall"],
+      maxDepth: "3",
+      depthSlack: "0",
+    });
+    expect(qs).toContain("o=JetDragon");
+    expect(qs).toContain("t=Anubis%2CUmihebi");
+
+    const decoded = decodeWorkspaceShareQuery(
+      qs,
+      new Set(["JetDragon", "Anubis", "Umihebi", "SheepBall"]),
+    );
+    expect(decoded).toEqual({
+      originIds: ["JetDragon"],
+      targetIds: ["Anubis", "Umihebi"],
+      excludedPalIds: ["SheepBall"],
+      maxDepth: "3",
+      depthSlack: "0",
+    });
+
+    expect(
+      isAncestorResultMatchingInputs(
+        {
+          targetIds: ["Anubis", "Umihebi"],
+          candidates: [],
+          recommendedSets: [],
+          selfBreedOnlyTargets: [],
+          unreachableTargets: [],
+          elapsedMs: 1,
+        },
+        ["Anubis", "Umihebi"],
+      ),
+    ).toBe(true);
+    expect(isAncestorResultMatchingInputs(null, ["Anubis"])).toBe(false);
   });
 
   it("records, deduplicates, caps, removes, and clears recent combinations", () => {

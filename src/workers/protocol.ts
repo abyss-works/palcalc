@@ -1,5 +1,7 @@
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
+  CommonAncestorRequest,
+  CommonAncestorResult,
   DirectRecipeResult,
   EngineProgress,
   MultiTargetRequest,
@@ -9,6 +11,11 @@ import type {
 export type WorkerRequest =
   | { type: "INIT"; baseUrl?: string }
   | { type: "SOLVE"; requestId: number; payload: MultiTargetRequest }
+  | {
+      type: "FIND_ANCESTORS";
+      requestId: number;
+      payload: CommonAncestorRequest;
+    }
   | { type: "GET_DIRECT_RECIPES"; requestId: number; childId: string }
   | { type: "CANCEL"; requestId: number };
 
@@ -36,6 +43,11 @@ export type WorkerResponse =
       type: "RESULT";
       requestId: number;
       result: MultiTargetResult;
+    }
+  | {
+      type: "ANCESTOR_RESULT";
+      requestId: number;
+      result: CommonAncestorResult;
     }
   | {
       type: "DIRECT_RECIPES";

@@ -1,4 +1,4 @@
-import type { MultiTargetResult } from "@/engine/types";
+import type { CommonAncestorResult, MultiTargetResult } from "@/engine/types";
 
 export interface TargetCountSummary {
   total: number;
@@ -19,6 +19,19 @@ export function isResultMatchingInputs(
     if (!uniqueOrigins.has(oid)) return false;
   }
 
+  const uniqueTargets = new Set(targetIds);
+  if (result.targetIds.length !== uniqueTargets.size) return false;
+  for (const tid of result.targetIds) {
+    if (!uniqueTargets.has(tid)) return false;
+  }
+  return true;
+}
+
+export function isAncestorResultMatchingInputs(
+  result: CommonAncestorResult | null,
+  targetIds: readonly string[],
+): result is CommonAncestorResult {
+  if (!result || targetIds.length === 0) return false;
   const uniqueTargets = new Set(targetIds);
   if (result.targetIds.length !== uniqueTargets.size) return false;
   for (const tid of result.targetIds) {

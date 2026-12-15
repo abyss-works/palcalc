@@ -53,6 +53,22 @@ export default function GuidePage() {
           </li>
           <li>
             <span className="font-semibold text-[var(--ink-primary)]">
+              출발 팰 미지정 시 공통 조상 역탐색
+            </span>
+            <p className="mt-1 pl-5">
+              출발 팰을 아직 정하지 않았어도 목표 팰만 먼저 선택하면 가장 많이 겹치는 시작 팰과 1종, 2종, 3종 추천 시작 조합을 역추적해 줍니다.
+            </p>
+          </li>
+          <li>
+            <span className="font-semibold text-[var(--ink-primary)]">
+              보유 팰 우선 정렬과 교배 순서표
+            </span>
+            <p className="mt-1 pl-5">
+              보유 팰을 등록하면 파트너 후보에서 우선 정렬하거나 보유 팰만으로 경로를 찾을 수 있으며, 교배 순서표 탭에서 단계별 체크리스트와 필요한 케이크 수량, 부정 고유 패시브 주의 대상을 한눈에 점검할 수 있습니다.
+            </p>
+          </li>
+          <li>
+            <span className="font-semibold text-[var(--ink-primary)]">
               자동 저장과 상세 정보 확인
             </span>
             <p className="mt-1 pl-5">

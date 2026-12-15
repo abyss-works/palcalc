@@ -12,6 +12,7 @@ import {
   classifyTargetReachability,
   computeForwardDistances,
   createRuleIndex,
+  findCommonAncestors,
   getDirectChildRecipesFromPal,
   getDirectRecipesForPal,
   resolveChild,
@@ -427,5 +428,61 @@ describe("1:N Pareto solver on real Steam dataset", () => {
       const out = resolveChild("IceHorse", rec.partnerId, index);
       expect(out.some((o) => o.childId === rec.childId)).toBe(true);
     }
+  });
+
+  it("discovers ranked common ancestors and multi-origin sets without a fixed origin", () => {
+    const targets = ["CowPal", "ChickenPal", "SoldierBee", "Anubis"];
+    const res = findCommonAncestors(REAL_GRAPH, {
+      targetIds: targets,
+      constraints: { maxDepth: 2, depthSlack: 1, excludedPalIds: [] },
+      ownedPalIds: ["Anubis"],
+    });
+
+    expect(res.targetIds).toEqual(targets);
+    expect(res.candidates.length).toBeGreaterThan(10);
+    expect(res.recommendedSets.length).toBeGreaterThanOrEqual(2);
+    expect(res.elapsedMs).toBeLessThan(100);
+
+    const best1 = res.recommendedSets[0]!;
+    expect(best1.size).toBe(1);
+    expect(best1.coveredTargetIds.length).toBeGreaterThanOrEqual(2);
+
+    const best2 = res.recommendedSets[1]!;
+    expect(best2.size).toBe(2);
+    expect(best2.coveredTargetIds.length).toBeGreaterThanOrEqual(
+      best1.coveredTargetIds.length,
+    );
+    expect(
+      best2.coveredTargetIds.length > best1.coveredTargetIds.length ||
+        best2.directTargetCount > best1.directTargetCount ||
+        best2.totalStepsSum < best1.totalStepsSum,
+    ).toBe(true);
+
+    // Every reported assignment matches candidate depth
+    for (const tid of best2.coveredTargetIds) {
+      const assign = best2.assignmentByTarget[tid];
+      expect(assign).toBeDefined();
+      expect(best2.originIds).toContain(assign!.originId);
+      expect(assign!.depth).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("surfaces selfBreedOnly targets cleanly and respects excludedPalIds in reverse discovery", () => {
+    const res = findCommonAncestors(REAL_GRAPH, {
+      targetIds: ["JetDragon", "Anubis", "Umihebi"],
+      constraints: {
+        maxDepth: 2,
+        depthSlack: 0,
+        excludedPalIds: ["SheepBall"],
+      },
+    });
+
+    expect(res.selfBreedOnlyTargets).toEqual(["JetDragon"]);
+    expect(res.candidates.some((c) => c.palId === "SheepBall")).toBe(false);
+    // 1-Pal or 2-Pal set can include JetDragon itself to cover all 3 targets
+    const coversAll = res.recommendedSets.some(
+      (s) => s.coveredTargetIds.length === 3 && s.originIds.includes("JetDragon"),
+    );
+    expect(coversAll).toBe(true);
   });
 });

@@ -173,3 +173,44 @@ export interface DirectOffspringRecipe {
   isSpecial: boolean;
   genderRule: GenderRule;
 }
+
+export interface CommonAncestorRequest {
+  targetIds: readonly PalId[];
+  constraints: BreedingConstraints;
+  ownedPalIds?: readonly PalId[];
+  maxCandidates?: number;
+}
+
+export interface CommonAncestorCandidate {
+  palId: PalId;
+  coveredTargetIds: readonly PalId[];
+  directTargetIds: readonly PalId[];
+  depthByTarget: Readonly<Record<PalId, number>>;
+  totalStepsSum: number;
+  maxDepthUsed: number;
+  directPartnerSum: number;
+  isOwned: boolean;
+  isTarget: boolean;
+  selfBreedOnly: boolean;
+}
+
+export interface AncestorOriginSet {
+  size: number;
+  label: string;
+  originIds: readonly PalId[];
+  coveredTargetIds: readonly PalId[];
+  directTargetCount: number;
+  totalStepsSum: number;
+  maxDepthUsed: number;
+  ownedCount: number;
+  assignmentByTarget: Readonly<Record<PalId, { originId: PalId; depth: number }>>;
+}
+
+export interface CommonAncestorResult {
+  targetIds: readonly PalId[];
+  candidates: readonly CommonAncestorCandidate[];
+  recommendedSets: readonly AncestorOriginSet[];
+  selfBreedOnlyTargets: readonly PalId[];
+  unreachableTargets: readonly UnreachableTarget[];
+  elapsedMs: number;
+}
