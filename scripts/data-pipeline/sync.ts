@@ -335,7 +335,7 @@ async function main() {
       ["farming", row.WorkSuitability_MonsterFarm],
     ];
     for (const [workId, level] of workPairs) {
-      if (typeof level === "number" && level >= 1 && level <= 5) {
+      if (typeof level === "number" && level >= 1 && level <= 10) {
         workSuitabilities[workId] = Math.trunc(level);
       }
     }

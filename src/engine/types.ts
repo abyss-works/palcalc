@@ -153,3 +153,25 @@ export interface RuleIndex {
   standardPool: readonly PalSpecies[];
   specialByPair: ReadonlyMap<string, readonly SpecialCombination[]>;
 }
+
+export interface DirectBreedingPair {
+  parentA: PalId;
+  parentB: PalId;
+  isSpecial: boolean;
+  genderRule: GenderRule;
+  usesOrigin: boolean;
+}
+
+export interface PalRecipeQuery {
+  childId: PalId;
+  originIds?: readonly PalId[];
+  excludedPalIds?: readonly PalId[];
+  maxDepth?: number;
+}
+
+export interface PalRecipeResult {
+  childId: PalId;
+  selfBreedOnly: boolean;
+  directPairs: readonly DirectBreedingPair[];
+  shortestFromOrigins: readonly PlanEdge[] | null;
+}

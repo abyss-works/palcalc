@@ -6,10 +6,13 @@ import { fetchPublishedDataset } from "@/data/loader";
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
+  getRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
   type MultiTargetRequest,
   type MultiTargetResult,
+  type PalRecipeQuery,
+  type PalRecipeResult,
 } from "@/engine";
 import type { WorkerResponse } from "./protocol";
 
@@ -21,6 +24,7 @@ export interface UseBreedingWorkerReturn {
   result: MultiTargetResult | null;
   diagnostic: DiagnosticState;
   solve: (request: MultiTargetRequest) => void;
+  getRecipes: (query: PalRecipeQuery) => Promise<PalRecipeResult | null>;
   cancel: () => void;
   clearResult: () => void;
   retryInit: () => void;
@@ -43,6 +47,10 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const fallbackGraphRef = useRef<BreedingGraph | null>(null);
   const usingFallbackRef = useRef(false);
   const reqSeqRef = useRef(0);
+  const recipeSeqRef = useRef(0);
+  const pendingRecipesRef = useRef<
+    Map<number, (result: PalRecipeResult | null) => void>
+  >(new Map());
   const speciesMapRef = useRef<Map<string, PalSpecies>>(new Map());
   const lastRequestRef = useRef<MultiTargetRequest | null>(null);
 
@@ -69,6 +77,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
 
   useEffect(() => {
     let cancelled = false;
+    const pendingRecipes = pendingRecipesRef.current;
 
     const initFallback = async (reason?: string) => {
       try {
@@ -187,6 +196,15 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           return;
         }
 
+        if (msg.type === "RECIPES") {
+          const resolve = pendingRecipesRef.current.get(msg.requestId);
+          if (resolve) {
+            pendingRecipesRef.current.delete(msg.requestId);
+            resolve(msg.result);
+          }
+          return;
+        }
+
         if (msg.type === "ERROR") {
           if (msg.requestId !== undefined && msg.requestId !== reqSeqRef.current) {
             return;
@@ -214,6 +232,10 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
 
     return () => {
       cancelled = true;
+      for (const resolve of pendingRecipes.values()) {
+        resolve(null);
+      }
+      pendingRecipes.clear();
       workerRef.current?.terminate();
       workerRef.current = null;
     };
@@ -275,6 +297,26 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     });
   }, []);
 
+  const getRecipes = useCallback(
+    (query: PalRecipeQuery): Promise<PalRecipeResult | null> => {
+      if (usingFallbackRef.current && fallbackGraphRef.current) {
+        return Promise.resolve(getRecipesForPal(fallbackGraphRef.current, query));
+      }
+      const worker = workerRef.current;
+      if (!worker) return Promise.resolve(null);
+      const reqId = ++recipeSeqRef.current;
+      return new Promise<PalRecipeResult | null>((resolve) => {
+        pendingRecipesRef.current.set(reqId, resolve);
+        worker.postMessage({
+          type: "GET_RECIPES",
+          requestId: reqId,
+          payload: query,
+        });
+      });
+    },
+    [],
+  );
+
   const cancel = useCallback(() => {
     const curr = reqSeqRef.current;
     reqSeqRef.current = curr + 1;
@@ -319,6 +361,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     result,
     diagnostic,
     solve,
+    getRecipes,
     cancel,
     clearResult,
     retryInit,

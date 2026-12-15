@@ -5,7 +5,10 @@ import { desc, eq } from "drizzle-orm";
 import {
   BreedingDatasetSchema,
   DatasetManifestSchema,
+  PalDetailsDatasetSchema,
   type GenderRule,
+  type PalBossSpawn,
+  type PalDetailEntry,
   type PalSpecies,
   type PassiveSkill,
   type SpecialCombination,
@@ -25,6 +28,424 @@ import { runGoldenChecks } from "./golden.ts";
 function formatDexNo(num: number, suffix: string): string {
   const padded = String(num).padStart(3, "0");
   return suffix ? `#${padded}${suffix}` : `#${padded}`;
+}
+
+interface RawTextRow {
+  TextData?: { LocalizedString?: string; SourceString?: string };
+}
+interface RawVec {
+  X?: number;
+  Y?: number;
+  Z?: number;
+}
+interface RawDistRow {
+  dayTimeLocations?: { Locations?: RawVec[] };
+  nightTimeLocations?: { Locations?: RawVec[] };
+}
+interface RawBossRow {
+  CharacterID?: string;
+  Location?: RawVec;
+  Level?: number;
+}
+interface RawWildSpawnerRow {
+  SpawnerName?: string;
+  SpawnerType?: string;
+  Pal_1?: string;
+  LvMin_1?: number;
+  LvMax_1?: number;
+  Pal_2?: string;
+  LvMin_2?: number;
+  LvMax_2?: number;
+  Pal_3?: string;
+  LvMin_3?: number;
+  LvMax_3?: number;
+}
+interface RawSpawnerPlacementRow {
+  SpawnerName?: string;
+  LayerNames?: string[];
+  PlacementType?: string;
+}
+interface RawMapUiRow {
+  landScapeRealPositionMin?: RawVec;
+  landScapeRealPositionMax?: RawVec;
+}
+interface RawMonsterDetailRow {
+  Hp?: number;
+  MeleeAttack?: number;
+  ShotAttack?: number;
+  Defense?: number;
+  CraftSpeed?: number;
+  RunSpeed?: number;
+  RideSprintSpeed?: number;
+  Stamina?: number;
+  Rarity?: number;
+  MaleProbability?: number;
+  OverridePartnerSkillDescTextID?: string;
+}
+
+function readJsonOptional<T>(filePath: string): T | null {
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
+}
+
+function getText(row?: RawTextRow): string {
+  return (row?.TextData?.LocalizedString || row?.TextData?.SourceString || "").trim();
+}
+
+function cleanRichText(
+  raw: string,
+  palNames: ReadonlyMap<string, string>,
+  itemNames: ReadonlyMap<string, string>,
+  mapObjNames: ReadonlyMap<string, string>,
+  uiCommon: ReadonlyMap<string, string>,
+): string {
+  if (!raw) return "";
+  let s = raw.replace(/\r\n/g, "\n");
+  s = s.replace(/<characterName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => palNames.get(id) ?? id);
+  s = s.replace(/<itemName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => itemNames.get(id) ?? id);
+  s = s.replace(/<mapObjectName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => mapObjNames.get(id) ?? id);
+  s = s.replace(/<uiCommon\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => uiCommon.get(id) ?? "");
+  s = s.replace(/<img[^>]*\/>/gi, "");
+  s = s.replace(/<\/?[A-Za-z0-9_]+(?:\s+[^>]*)?>/g, "");
+  s = s.replace(/<\/>/g, "");
+  s = s.replace(/\{[^}]+\}%/g, "일정 비율");
+  s = s.replace(/\{[^}]+\}/g, "");
+  s = s.replace(/\|([^|]+)\|/g, "$1");
+  return s
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join("\n");
+}
+
+function inferRegionsFromToken(token: string): string[] {
+  const lower = token.toLowerCase();
+  const out: string[] = [];
+  if (lower.includes("dungeon")) out.push("던전");
+  if (lower.includes("sakurajima") || lower.includes("sakura")) out.push("사쿠라지마");
+  if (lower.includes("yamijima") || lower.includes("darkisland")) out.push("천락의 섬");
+  if (lower.includes("skyisland")) out.push("하늘섬");
+  if (lower.includes("yakushima")) out.push("야쿠시마");
+  if (lower.includes("tropical")) out.push("열대 섬");
+  if (lower.includes("iceblock")) out.push("유빙 섬");
+  if (lower.includes("shipwreck")) out.push("난파선 섬");
+  if (lower.includes("volcano")) out.push("화산");
+  if (lower.includes("dessert") || lower.includes("desert")) out.push("사막");
+  if (lower.includes("snow")) out.push("설산");
+  if (lower.includes("forest")) out.push("숲");
+  if (lower.includes("plain") || lower.includes("grass")) out.push("초원");
+  return out;
+}
+
+function quantizeCell(uPct: number, vPct: number, step = 1.5): [number, number] {
+  const qU = Math.max(0, Math.min(100, Math.round(uPct / step) * step));
+  const qV = Math.max(0, Math.min(100, Math.round(vPct / step) * step));
+  return [Number(qU.toFixed(1)), Number(qV.toFixed(1))];
+}
+
+function publishPalDetails(
+  species: readonly PalSpecies[],
+  version: string,
+  generatedAt: string,
+  publicDataDir: string,
+) {
+  const rawDir = path.resolve(process.cwd(), "data/extracted/raw");
+  const mapsSrcDir = path.resolve(process.cwd(), "data/extracted/maps");
+  const mapsDestDir = path.resolve(process.cwd(), "public/assets/map");
+  fs.mkdirSync(mapsDestDir, { recursive: true });
+
+  let hasTreeMap = false;
+  const worldMapSrc = path.join(mapsSrcDir, "world-map.webp");
+  if (fs.existsSync(worldMapSrc)) {
+    fs.copyFileSync(worldMapSrc, path.join(mapsDestDir, "world-map.webp"));
+  }
+  const treeMapSrc = path.join(mapsSrcDir, "tree-map.webp");
+  if (fs.existsSync(treeMapSrc)) {
+    fs.copyFileSync(treeMapSrc, path.join(mapsDestDir, "tree-map.webp"));
+    hasTreeMap = true;
+  }
+
+  const monsterRaw = readJsonOptional<Record<string, RawMonsterDetailRow>>(
+    path.join(rawDir, "DT_PalMonsterParameter.json"),
+  ) ?? {};
+  const distRaw = readJsonOptional<Record<string, RawDistRow>>(
+    path.join(rawDir, "DT_PaldexDistributionData.json"),
+  ) ?? {};
+  const bossRaw = readJsonOptional<Record<string, RawBossRow>>(
+    path.join(rawDir, "DT_BossSpawnerLocationData.json"),
+  ) ?? {};
+  const mapUiRaw = readJsonOptional<Record<string, RawMapUiRow>>(
+    path.join(rawDir, "DT_WorldMapUIData.json"),
+  ) ?? {};
+  const wildSpawnerRaw = readJsonOptional<Record<string, RawWildSpawnerRow>>(
+    path.join(rawDir, "DT_PalWildSpawner.json"),
+  ) ?? {};
+  const placementRaw = readJsonOptional<Record<string, RawSpawnerPlacementRow>>(
+    path.join(rawDir, "DT_PalSpawnerPlacement.json"),
+  ) ?? {};
+  const longDescRaw = readJsonOptional<Record<string, RawTextRow>>(
+    path.join(rawDir, "DT_PalLongDescriptionText_ko.json"),
+  ) ?? {};
+  const partnerDescRaw = readJsonOptional<Record<string, RawTextRow>>(
+    path.join(rawDir, "DT_PalFirstActivatedInfoText_ko.json"),
+  ) ?? {};
+  const itemNamesRaw = readJsonOptional<Record<string, RawTextRow>>(
+    path.join(rawDir, "DT_ItemNameText_ko.json"),
+  ) ?? {};
+  const mapObjNamesRaw = readJsonOptional<Record<string, RawTextRow>>(
+    path.join(rawDir, "DT_MapObjectNameText_ko.json"),
+  ) ?? {};
+  const uiCommonRaw = readJsonOptional<Record<string, RawTextRow>>(
+    path.join(rawDir, "DT_UI_Common_Text_ko.json"),
+  ) ?? {};
+
+  const mainMinX = mapUiRaw.MainMap?.landScapeRealPositionMin?.X ?? -1099400;
+  const mainMaxX = mapUiRaw.MainMap?.landScapeRealPositionMax?.X ?? 349400;
+  const mainMinY = mapUiRaw.MainMap?.landScapeRealPositionMin?.Y ?? -724400;
+  const mainMaxY = mapUiRaw.MainMap?.landScapeRealPositionMax?.Y ?? 724400;
+
+  const treeMinX = mapUiRaw.Tree?.landScapeRealPositionMin?.X ?? 347351.5;
+  const treeMaxX = mapUiRaw.Tree?.landScapeRealPositionMax?.X ?? 689148.5;
+  const treeMinY = mapUiRaw.Tree?.landScapeRealPositionMin?.Y ?? -818197.0;
+  const treeMaxY = mapUiRaw.Tree?.landScapeRealPositionMax?.Y ?? -476400.0;
+
+  const projectCoord = (
+    ueX: number,
+    ueY: number,
+  ): { mapId: "main" | "tree"; uPct: number; vPct: number } | null => {
+    if (
+      ueX >= mainMinX &&
+      ueX <= mainMaxX &&
+      ueY >= mainMinY &&
+      ueY <= mainMaxY
+    ) {
+      const uPct = Number((((ueY - mainMinY) / (mainMaxY - mainMinY)) * 100).toFixed(1));
+      const vPct = Number((((mainMaxX - ueX) / (mainMaxX - mainMinX)) * 100).toFixed(1));
+      return { mapId: "main", uPct, vPct };
+    }
+    if (
+      ueX >= treeMinX &&
+      ueX <= treeMaxX &&
+      ueY >= treeMinY &&
+      ueY <= treeMaxY
+    ) {
+      const uPct = Number((((ueY - treeMinY) / (treeMaxY - treeMinY)) * 100).toFixed(1));
+      const vPct = Number((((treeMaxX - ueX) / (treeMaxX - treeMinX)) * 100).toFixed(1));
+      return { mapId: "tree", uPct, vPct };
+    }
+    return null;
+  };
+
+  const toInGameXY = (ueX: number, ueY: number): [number, number] => [
+    Math.round((ueY - 157900) / 459),
+    Math.round((ueX + 123900) / 459),
+  ];
+
+  const palNameMap = new Map<string, string>();
+  const speciesIdByLower = new Map<string, string>();
+  for (const sp of species) {
+    palNameMap.set(sp.id, sp.nameKo);
+    speciesIdByLower.set(sp.id.toLowerCase(), sp.id);
+  }
+
+  const itemNameMap = new Map<string, string>();
+  for (const [k, v] of Object.entries(itemNamesRaw)) {
+    const id = k.startsWith("ITEM_NAME_") ? k.slice("ITEM_NAME_".length) : k;
+    const t = getText(v);
+    if (t) itemNameMap.set(id, t);
+  }
+
+  const mapObjNameMap = new Map<string, string>();
+  for (const [k, v] of Object.entries(mapObjNamesRaw)) {
+    const id = k.startsWith("MAPOBJECT_NAME_") ? k.slice("MAPOBJECT_NAME_".length) : k;
+    const t = getText(v);
+    if (t) mapObjNameMap.set(id, t);
+  }
+
+  const uiCommonMap = new Map<string, string>();
+  for (const [k, v] of Object.entries(uiCommonRaw)) {
+    const t = getText(v);
+    if (t) uiCommonMap.set(k, t);
+  }
+
+  // Index spawner placements by SpawnerName
+  const placementLayersBySpawner = new Map<string, string[]>();
+  for (const row of Object.values(placementRaw)) {
+    const name = row.SpawnerName?.trim();
+    if (!name) continue;
+    const layers = placementLayersBySpawner.get(name) ?? [];
+    if (row.LayerNames) layers.push(...row.LayerNames);
+    if (row.PlacementType) layers.push(row.PlacementType);
+    placementLayersBySpawner.set(name, layers);
+  }
+
+  // Index wild regions & levels per Pal
+  const regionsByPal = new Map<string, Set<string>>();
+  const lvMinByPal = new Map<string, number>();
+  const lvMaxByPal = new Map<string, number>();
+
+  for (const row of Object.values(wildSpawnerRaw)) {
+    const spawnerName = row.SpawnerName ?? "";
+    const extraTokens = placementLayersBySpawner.get(spawnerName) ?? [];
+    const tokens = [spawnerName, ...extraTokens];
+    const inferred = new Set<string>();
+    for (const tok of tokens) {
+      for (const r of inferRegionsFromToken(tok)) inferred.add(r);
+    }
+
+    const slots: Array<[string | undefined, number | undefined, number | undefined]> = [
+      [row.Pal_1, row.LvMin_1, row.LvMax_1],
+      [row.Pal_2, row.LvMin_2, row.LvMax_2],
+      [row.Pal_3, row.LvMin_3, row.LvMax_3],
+    ];
+    for (const [rawPal, lvMin, lvMax] of slots) {
+      if (!rawPal || rawPal === "None" || rawPal === "RowName") continue;
+      const normalized = rawPal.replace(/^BOSS_/i, "");
+      const palId = speciesIdByLower.get(normalized.toLowerCase());
+      if (!palId) continue;
+
+      if (!regionsByPal.has(palId)) regionsByPal.set(palId, new Set());
+      const regSet = regionsByPal.get(palId)!;
+      for (const r of inferred) regSet.add(r);
+
+      if (!rawPal.startsWith("BOSS_") && typeof lvMin === "number" && lvMin > 0) {
+        const curMin = lvMinByPal.get(palId);
+        if (curMin === undefined || lvMin < curMin) lvMinByPal.set(palId, Math.trunc(lvMin));
+      }
+      if (!rawPal.startsWith("BOSS_") && typeof lvMax === "number" && lvMax > 0) {
+        const curMax = lvMaxByPal.get(palId);
+        if (curMax === undefined || lvMax > curMax) lvMaxByPal.set(palId, Math.trunc(lvMax));
+      }
+    }
+  }
+
+  // Index field boss spawns
+  const bossesByPal = new Map<string, PalBossSpawn[]>();
+  for (const row of Object.values(bossRaw)) {
+    const rawId = row.CharacterID?.trim();
+    const loc = row.Location;
+    if (!rawId || !loc || typeof loc.X !== "number" || typeof loc.Y !== "number") continue;
+    const normalized = rawId.replace(/^BOSS_/i, "");
+    const palId = speciesIdByLower.get(normalized.toLowerCase());
+    if (!palId) continue;
+    const proj = projectCoord(loc.X, loc.Y);
+    if (!proj) continue;
+    const [mapX, mapY] = toInGameXY(loc.X, loc.Y);
+    const list = bossesByPal.get(palId) ?? [];
+    list.push({
+      level: Math.max(1, Math.trunc(row.Level ?? 1)),
+      mapX,
+      mapY,
+      uPct: proj.uPct,
+      vPct: proj.vPct,
+      mapId: proj.mapId,
+    });
+    bossesByPal.set(palId, list);
+  }
+
+  // Case-insensitive lookup for DT_PaldexDistributionData
+  const distByLower = new Map<string, RawDistRow>();
+  for (const [k, v] of Object.entries(distRaw)) {
+    distByLower.set(k.toLowerCase(), v);
+  }
+
+  const details: Record<string, PalDetailEntry> = {};
+
+  for (const sp of species) {
+    const mp = monsterRaw[sp.id];
+    const dist = distByLower.get(sp.id.toLowerCase());
+
+    const dayMain = new Map<string, [number, number]>();
+    const nightMain = new Map<string, [number, number]>();
+    const dayTree = new Map<string, [number, number]>();
+    const nightTree = new Map<string, [number, number]>();
+
+    for (const loc of dist?.dayTimeLocations?.Locations ?? []) {
+      if (typeof loc.X !== "number" || typeof loc.Y !== "number") continue;
+      const proj = projectCoord(loc.X, loc.Y);
+      if (!proj) continue;
+      const cell = quantizeCell(proj.uPct, proj.vPct);
+      const key = `${cell[0]},${cell[1]}`;
+      if (proj.mapId === "main") dayMain.set(key, cell);
+      else dayTree.set(key, cell);
+    }
+
+    for (const loc of dist?.nightTimeLocations?.Locations ?? []) {
+      if (typeof loc.X !== "number" || typeof loc.Y !== "number") continue;
+      const proj = projectCoord(loc.X, loc.Y);
+      if (!proj) continue;
+      const cell = quantizeCell(proj.uPct, proj.vPct);
+      const key = `${cell[0]},${cell[1]}`;
+      if (proj.mapId === "main") nightMain.set(key, cell);
+      else nightTree.set(key, cell);
+    }
+
+    const bossSpawns = (bossesByPal.get(sp.id) ?? []).sort((a, b) => a.level - b.level);
+    const regionSet = new Set<string>(regionsByPal.get(sp.id) ?? []);
+    if (dayTree.size > 0 || nightTree.size > 0 || bossSpawns.some((b) => b.mapId === "tree")) {
+      regionSet.add("세계수");
+    }
+    if (bossSpawns.length > 0) {
+      regionSet.add("필드 보스");
+    }
+
+    const rawDesc = getText(longDescRaw[`PAL_LONG_DESC_${sp.id}`]);
+    const partnerDescKey =
+      mp?.OverridePartnerSkillDescTextID && mp.OverridePartnerSkillDescTextID !== "None"
+        ? mp.OverridePartnerSkillDescTextID
+        : `PAL_FIRST_SPAWN_DESC_${sp.id}`;
+    const rawPartnerDesc =
+      getText(partnerDescRaw[partnerDescKey]) ||
+      getText(partnerDescRaw[`PAL_FIRST_SPAWN_DESC_${sp.id}`]);
+
+    details[sp.id] = {
+      descriptionKo: cleanRichText(rawDesc, palNameMap, itemNameMap, mapObjNameMap, uiCommonMap),
+      partnerSkillDescKo: cleanRichText(
+        rawPartnerDesc,
+        palNameMap,
+        itemNameMap,
+        mapObjNameMap,
+        uiCommonMap,
+      ),
+      stats: {
+        hp: Math.max(0, Math.trunc(mp?.Hp ?? 0)),
+        meleeAttack: Math.max(0, Math.trunc(mp?.MeleeAttack ?? 0)),
+        shotAttack: Math.max(0, Math.trunc(mp?.ShotAttack ?? 0)),
+        defense: Math.max(0, Math.trunc(mp?.Defense ?? 0)),
+        workSpeed: Math.max(0, Math.trunc(mp?.CraftSpeed ?? 100)),
+        runSpeed: Math.max(0, Math.trunc(mp?.RunSpeed ?? 0)),
+        rideSprintSpeed: Math.max(0, Math.trunc(mp?.RideSprintSpeed ?? 0)),
+        stamina: Math.max(0, Math.trunc(mp?.Stamina ?? 100)),
+        rarity: Math.max(0, Math.trunc(mp?.Rarity ?? 1)),
+        maleProbability: Math.max(0, Math.min(100, Math.trunc(mp?.MaleProbability ?? 50))),
+      },
+      habitat: {
+        dayCells: Array.from(dayMain.values()),
+        nightCells: Array.from(nightMain.values()),
+        treeDayCells: Array.from(dayTree.values()),
+        treeNightCells: Array.from(nightTree.values()),
+        bossSpawns,
+        regions: Array.from(regionSet),
+        wildLevelMin: lvMinByPal.get(sp.id) ?? null,
+        wildLevelMax: lvMaxByPal.get(sp.id) ?? null,
+      },
+    };
+  }
+
+  const parsed = PalDetailsDatasetSchema.parse({
+    version,
+    generatedAt,
+    hasTreeMap,
+    details,
+  });
+
+  const outPath = path.join(publicDataDir, "pal-details.json");
+  const json = JSON.stringify(parsed);
+  fs.writeFileSync(outPath, json, "utf8");
+  const kb = Math.round(Buffer.byteLength(json, "utf8") / 1024);
+  console.log(
+    `[data:publish] Published pal-details.json (${Object.keys(details).length} species, ${kb} KB, hasTreeMap=${hasTreeMap})`,
+  );
 }
 
 async function main() {
@@ -216,6 +637,8 @@ async function main() {
       JSON.stringify(manifest, null, 2) + "\n",
       "utf8",
     );
+
+    publishPalDetails(dataset.species, dataset.version, dataset.generatedAt, publicDataDir);
 
     console.log(
       `[data:publish] Published ${dataset.version}: ${dataset.species.length} species, ${dataset.specialCombinations.length} special combos, ${copiedIcons} WebP icons (sha256=${sha256.slice(0, 12)})`,

@@ -55,7 +55,7 @@
   - `pnpm data:extract`: 로컬 Steam 게임 `.pak`에서 컨테이너화된 CUE4Parse 추출기(`scripts/data-pipeline/pak-extractor/`)로 `DT_PalMonsterParameter`, `DT_PalCombiUnique`, 한/영 `DT_PalNameText_Common`, 96×96 WebP 포트레이트 아이콘을 `data/extracted/`에 추출.
   - `pnpm data:sync --source pak`: 원본 정규화 -> Zod 검증 -> 골든 조합 회귀 테스트(10/10) -> `sync_runs` 기록 및 신규 버전 트랜잭션 적재.
   - `pnpm data:verify`: 활성 버전 스냅샷의 스키마 무결성·SHA-256·아이콘 매핑·골든 테스트 재검증.
-  - `pnpm data:publish`: 활성 버전을 `public/data/breeding-latest.json`, `public/data/manifest.json`(`version`, `sha256`, `speciesCount`, `specialCount`, `iconCount`), `public/assets/pals/*.webp`로 결정론적 발행(현행 기준 290종·특수 89건·아이콘 290종).
+  - `pnpm data:publish`: 활성 버전을 `public/data/breeding-latest.json`, `public/data/manifest.json`(`version`, `sha256`, `speciesCount`, `specialCount`, `iconCount`), 지연 로드용 상세·서식지 스냅샷 `public/data/pal-details.json`, 월드맵(`public/assets/map/world-map.webp`, `tree-map.webp`), `public/assets/pals/*.webp`로 결정론적 발행(현행 기준 290종·특수 89건·아이콘 290종).
 
 ### 2.2 브라우저 발행 스냅샷 스키마 (`src/data/`)
 

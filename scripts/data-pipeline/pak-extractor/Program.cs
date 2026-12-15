@@ -23,10 +23,12 @@ var paksDir = args.Length > 0 ? args[0] : "/paks";
 var outDir = args.Length > 1 ? args[1] : "/out";
 var rawDir = Path.Combine(outDir, "raw");
 var iconsDir = Path.Combine(outDir, "icons");
+var mapsDir = Path.Combine(outDir, "maps");
 var cacheDir = Path.Combine(outDir, ".cache");
 
 Directory.CreateDirectory(rawDir);
 Directory.CreateDirectory(iconsDir);
+Directory.CreateDirectory(mapsDir);
 Directory.CreateDirectory(cacheDir);
 
 Console.WriteLine($"[pal-extractor] paks={paksDir}, out={outDir}");
@@ -88,6 +90,53 @@ DumpDataTable("DT_PassiveSkill_Main", "DT_PassiveSkill_Main.json");
 DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_SkillNameText_Common", "DT_SkillNameText_ko.json");
 DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_SkillDescText_Common", "DT_SkillDescText_ko.json");
 DumpDataTable("L10N/en/Pal/DataTable/Text/DT_SkillNameText_Common", "DT_SkillNameText_en.json");
+DumpDataTable("Pal/Content/Pal/DataTable/UI/DT_PaldexDistributionData", "DT_PaldexDistributionData.json");
+DumpDataTable("Pal/Content/Pal/DataTable/UI/DT_BossSpawnerLoactionData", "DT_BossSpawnerLocationData.json");
+DumpDataTable("Pal/Content/Pal/DataTable/WorldMapUIData/DT_WorldMapUIData", "DT_WorldMapUIData.json");
+DumpDataTable("Pal/Content/Pal/DataTable/Spawner/DT_PalWildSpawner", "DT_PalWildSpawner.json");
+DumpDataTable("Pal/Content/Pal/DataTable/Spawner/DT_PalSpawnerPlacement", "DT_PalSpawnerPlacement.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_PalLongDescriptionText", "DT_PalLongDescriptionText_ko.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_PalFirstActivatedInfoText", "DT_PalFirstActivatedInfoText_ko.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_ItemNameText_Common", "DT_ItemNameText_ko.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_MapObjectNameText_Common", "DT_MapObjectNameText_ko.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_UI_Common_Text_Common", "DT_UI_Common_Text_ko.json");
+
+void ExportMapTexture(string keyword, string outFileName, int targetSize)
+{
+    var match = provider.Files.Keys
+        .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+        .FirstOrDefault(k => k.EndsWith($"/{keyword}.uasset", StringComparison.OrdinalIgnoreCase)
+                          || k.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+    if (match == null)
+    {
+        Console.Error.WriteLine($"[pal-extractor] WARN: Map texture not found for {keyword}");
+        return;
+    }
+    try
+    {
+        var pkg = provider.LoadPackage(match);
+        var tex = pkg.GetExports().OfType<UTexture2D>().FirstOrDefault();
+        var decoded = tex?.Decode(new ExportOptions());
+        if (decoded == null)
+        {
+            Console.Error.WriteLine($"[pal-extractor] WARN: Failed to decode map texture {match}");
+            return;
+        }
+        using Image img = decoded.PixelFormat == EPixelFormat.PF_B8G8R8A8
+            ? Image.LoadPixelData<Bgra32>(decoded.Data, decoded.Width, decoded.Height)
+            : Image.LoadPixelData<Rgba32>(decoded.Data, decoded.Width, decoded.Height);
+        img.Mutate(ctx => ctx.Resize(targetSize, targetSize));
+        img.Save(Path.Combine(mapsDir, outFileName), new WebpEncoder { Quality = 82 });
+        Console.WriteLine($"[pal-extractor] Wrote {outFileName} ({targetSize}x{targetSize} from {decoded.Width}x{decoded.Height})");
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"[pal-extractor] WARN: Map texture export failed ({match}): {ex.Message}");
+    }
+}
+
+ExportMapTexture("Texture/UI/Map/T_WorldMap", "world-map.webp", 768);
+ExportMapTexture("Texture/UI/Map/T_TreeMap", "tree-map.webp", 512);
 
 var skipIcons = args.Contains("--skip-icons", StringComparer.OrdinalIgnoreCase);
 if (skipIcons)

@@ -4,11 +4,14 @@ import { describe, expect, it } from "vitest";
 import {
   BreedingDatasetSchema,
   DatasetManifestSchema,
+  PalDetailsDatasetSchema,
 } from "@/data/schema";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 const MANIFEST_PATH = path.join(PUBLIC_DIR, "data", "manifest.json");
 const SNAPSHOT_PATH = path.join(PUBLIC_DIR, "data", "breeding-latest.json");
+const DETAILS_PATH = path.join(PUBLIC_DIR, "data", "pal-details.json");
+const WORLD_MAP_PATH = path.join(PUBLIC_DIR, "assets", "map", "world-map.webp");
 
 describe("published breeding snapshot", () => {
   it("has valid manifest and matching SHA-256 digest", () => {
@@ -61,5 +64,25 @@ describe("published breeding snapshot", () => {
     const passiveMap = new Map(dataset.passiveSkills.map((p) => [p.id, p]));
     expect(passiveMap.get("Legend")?.nameKo).toBe("전설");
     expect(passiveMap.get("CraftSpeed_up2")?.nameKo).toBe("장인 기질");
+
+    const speciesMap = new Map(dataset.species.map((s) => [s.id, s]));
+    expect(speciesMap.get("Anubis")?.workSuitabilities.handiwork).toBeGreaterThanOrEqual(4);
+    expect(speciesMap.get("Anubis")?.workSuitabilities.mining).toBeGreaterThanOrEqual(3);
+    expect(speciesMap.get("JetDragon")?.workSuitabilities.gathering).toBeGreaterThanOrEqual(3);
+  });
+
+  it("publishes valid pal-details snapshot with habitats, field bosses, and world map", () => {
+    const dataset = BreedingDatasetSchema.parse(
+      JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8")),
+    );
+    const details = PalDetailsDatasetSchema.parse(
+      JSON.parse(fs.readFileSync(DETAILS_PATH, "utf8")),
+    );
+
+    expect(Object.keys(details.details).length).toBe(dataset.species.length);
+    expect(details.details["CowPal"]?.habitat.dayCells.length).toBeGreaterThan(0);
+    expect(details.details["JetDragon"]?.habitat.bossSpawns.length).toBeGreaterThan(0);
+    expect(fs.existsSync(WORLD_MAP_PATH)).toBe(true);
+    expect(fs.statSync(WORLD_MAP_PATH).size).toBeGreaterThan(10000);
   });
 });

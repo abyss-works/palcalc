@@ -26,6 +26,7 @@ import type {
   BridgeHubCandidate,
   ChainedTargetInfo,
   IntegratedPlan,
+  PalRecipeResult,
   TargetDagResult,
 } from "@/engine/types";
 import { useBreedingWorker } from "@/workers/use-breeding-worker";
@@ -34,10 +35,12 @@ import {
   type GraphEdgeItem,
   type GraphNodeItem,
 } from "./lineage-graph";
-import { PalDetailOverlay } from "./pal-detail-overlay";
+import { PalDetailModal } from "./pal-detail-overlay";
+import { PalHoverCard, usePalHover } from "./pal-hover-card";
 import { PalPicker } from "./pal-picker";
 import { PassivePicker } from "./passive-picker";
 import { PresetModal } from "./preset-modal";
+import { SubRecipePanel, type SubRecipeEntry } from "./sub-recipe-panel";
 import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
 import {
   clearRecentCombinations,
@@ -240,6 +243,7 @@ export function BreedingWorkspace() {
     result,
     diagnostic,
     solve,
+    getRecipes,
     clearResult,
     retryInit,
   } = useBreedingWorker();
@@ -265,7 +269,88 @@ export function BreedingWorkspace() {
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [passivePickerOpen, setPassivePickerOpen] = useState(false);
   const [inspectedPalId, setInspectedPalId] = useState<string | null>(null);
+  const [subRecipes, setSubRecipes] = useState<SubRecipeEntry[]>([]);
+  const [recipesByPal, setRecipesByPal] = useState<
+    Record<string, PalRecipeResult>
+  >({});
+  const [loadingRecipeIds, setLoadingRecipeIds] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
+  const { hovered, showHover, hideHover } = usePalHover();
+
+  const openDetailModal = useCallback(
+    (palId: string) => {
+      hideHover();
+      setInspectedPalId(palId);
+    },
+    [hideHover],
+  );
+
+  const loadRecipeForPal = useCallback(
+    async (palId: string) => {
+      if (!ready) return;
+      setLoadingRecipeIds((prev) => {
+        const next = new Set(prev);
+        next.add(palId);
+        return next;
+      });
+      const res = await getRecipes({
+        childId: palId,
+        originIds,
+        excludedPalIds,
+        maxDepth: Number(maxDepth),
+      });
+      if (res) {
+        setRecipesByPal((prev) => ({ ...prev, [palId]: res }));
+      }
+      setLoadingRecipeIds((prev) => {
+        if (!prev.has(palId)) return prev;
+        const next = new Set(prev);
+        next.delete(palId);
+        return next;
+      });
+    },
+    [ready, getRecipes, originIds, excludedPalIds, maxDepth],
+  );
+
+  const addSubRecipe = useCallback(
+    (palId: string, contextLabel: string) => {
+      hideHover();
+      setSubRecipes((prev) => {
+        if (prev.some((item) => item.palId === palId)) {
+          return prev;
+        }
+        return [...prev, { palId, contextLabel }];
+      });
+      void loadRecipeForPal(palId);
+    },
+    [hideHover, loadRecipeForPal],
+  );
+
+  const removeSubRecipe = useCallback((palId: string) => {
+    setSubRecipes((prev) => prev.filter((item) => item.palId !== palId));
+  }, []);
+
+  useEffect(() => {
+    if (!ready || subRecipes.length === 0) return;
+    let cancelled = false;
+    for (const entry of subRecipes) {
+      void getRecipes({
+        childId: entry.palId,
+        originIds,
+        excludedPalIds,
+        maxDepth: Number(maxDepth),
+      }).then((res) => {
+        if (!cancelled && res) {
+          setRecipesByPal((prev) => ({ ...prev, [entry.palId]: res }));
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, subRecipes, getRecipes, originIds, excludedPalIds, maxDepth]);
 
   const speciesById = useMemo(() => {
     const map = new Map<string, PalSpecies>();
@@ -443,7 +528,11 @@ export function BreedingWorkspace() {
           return (
             <button
               type="button"
-              onClick={() => setInspectedPalId(row.bridgeId)}
+              onClick={() => openDetailModal(row.bridgeId)}
+              onMouseEnter={(e) => {
+                if (sp) showHover(sp, e.currentTarget.getBoundingClientRect(), true);
+              }}
+              onMouseLeave={hideHover}
               className="flex items-center gap-2 min-w-0 text-left hover:underline cursor-pointer"
             >
               <PalAvatar
@@ -504,7 +593,7 @@ export function BreedingWorkspace() {
         ),
       },
     ],
-    [speciesById],
+    [speciesById, openDetailModal, showHover, hideHover],
   );
 
   const toggleOrigin = (palId: string) => {
@@ -584,7 +673,11 @@ export function BreedingWorkspace() {
                 combiRank={sp?.combiRank}
                 roleVariant="origin"
                 density="row"
-                onInspect={() => setInspectedPalId(oid)}
+                onSelect={() => openDetailModal(oid)}
+                onMouseEnter={(e) => {
+                  if (sp) showHover(sp, e.currentTarget.getBoundingClientRect(), true);
+                }}
+                onMouseLeave={hideHover}
                 onRemove={() =>
                   updateWorkspaceState((prev) => ({
                     ...prev,
@@ -645,13 +738,11 @@ export function BreedingWorkspace() {
                 density="row"
                 roleVariant={reason ? "unreachable" : "target"}
                 rightText={rightLabel}
-                onSelect={() => {
-                  if (!reason && activeResult) {
-                    setSelectedSingleTargetId(tid);
-                    setActiveTab("single-route");
-                  }
+                onSelect={() => openDetailModal(tid)}
+                onMouseEnter={(e) => {
+                  if (sp) showHover(sp, e.currentTarget.getBoundingClientRect(), true);
                 }}
-                onInspect={() => setInspectedPalId(tid)}
+                onMouseLeave={hideHover}
                 onRemove={() =>
                   updateWorkspaceState((prev) => ({
                     ...prev,
@@ -1176,6 +1267,9 @@ export function BreedingWorkspace() {
                     speciesById={speciesById}
                     selectedEdgeId={activeEdge?.id ?? null}
                     onSelectEdge={(id) => setSelectedEdgeId(id)}
+                    onInspectPal={openDetailModal}
+                    onHoverPal={(sp, rect) => showHover(sp, rect, true)}
+                    onLeavePal={hideHover}
                     emptyMessage="현재 교배 조건으로 도달할 수 있는 경로가 없습니다."
                     emptyAction={
                       <Button
@@ -1217,6 +1311,12 @@ export function BreedingWorkspace() {
                               : sp
                                 ? `교배력 ${sp.combiRank}`
                                 : "";
+                      const fromName =
+                        speciesById.get(activeEdge.from)?.nameKo ??
+                        activeEdge.from;
+                      const toName =
+                        speciesById.get(activeEdge.to)?.nameKo ?? activeEdge.to;
+                      const isOriginPal = originIds.includes(opt.partnerId);
                       return (
                         <PalToken
                           key={`${opt.partnerId}-${opt.genderRule}`}
@@ -1227,7 +1327,40 @@ export function BreedingWorkspace() {
                           density="row"
                           roleVariant={opt.isSpecial ? "bridge" : "partner"}
                           rightText={genderLabel}
-                          onInspect={() => setInspectedPalId(opt.partnerId)}
+                          statusBadge={
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  addSubRecipe(
+                                    opt.partnerId,
+                                    `${fromName} → ${toName} 파트너`,
+                                  );
+                                }}
+                                className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--surface-input)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
+                              >
+                                만드는 법
+                              </button>
+                              {!isOriginPal && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExcluded(opt.partnerId);
+                                  }}
+                                  className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+                                >
+                                  제외
+                                </button>
+                              )}
+                            </div>
+                          }
+                          onSelect={() => openDetailModal(opt.partnerId)}
+                          onMouseEnter={(e) => {
+                            if (sp) showHover(sp, e.currentTarget.getBoundingClientRect(), true);
+                          }}
+                          onMouseLeave={hideHover}
                         />
                       );
                     })}
@@ -1240,6 +1373,26 @@ export function BreedingWorkspace() {
                 </AccordionSection>
               </section>
             )}
+
+            <SubRecipePanel
+              entries={subRecipes}
+              recipesByPal={recipesByPal}
+              loadingPalIds={loadingRecipeIds}
+              speciesById={speciesById}
+              originIds={originIds}
+              targetIds={targetIds}
+              onAddSubRecipe={addSubRecipe}
+              onRemoveSubRecipe={removeSubRecipe}
+              onClearAll={() => setSubRecipes([])}
+              onAddTarget={(palId) => {
+                if (!targetIds.includes(palId)) {
+                  toggleTarget(palId);
+                }
+              }}
+              onInspectPal={openDetailModal}
+              onHoverPal={(sp, rect) => showHover(sp, rect, true)}
+              onLeavePal={hideHover}
+            />
           </main>
         </div>
       </div>
@@ -1251,7 +1404,12 @@ export function BreedingWorkspace() {
           selectedIds={originIds}
           mode="multi"
           onSelect={toggleOrigin}
-          onClose={() => setPickerTarget(null)}
+          onHoverPal={(sp, rect) => showHover(sp, rect, false)}
+          onLeavePal={hideHover}
+          onClose={() => {
+            hideHover();
+            setPickerTarget(null);
+          }}
         />
       )}
       {pickerTarget === "targets" && (
@@ -1261,7 +1419,12 @@ export function BreedingWorkspace() {
           selectedIds={targetIds}
           mode="multi"
           onSelect={toggleTarget}
-          onClose={() => setPickerTarget(null)}
+          onHoverPal={(sp, rect) => showHover(sp, rect, false)}
+          onLeavePal={hideHover}
+          onClose={() => {
+            hideHover();
+            setPickerTarget(null);
+          }}
         />
       )}
       {pickerTarget === "excluded" && (
@@ -1272,7 +1435,12 @@ export function BreedingWorkspace() {
           disabledIds={originIds}
           mode="multi"
           onSelect={toggleExcluded}
-          onClose={() => setPickerTarget(null)}
+          onHoverPal={(sp, rect) => showHover(sp, rect, false)}
+          onLeavePal={hideHover}
+          onClose={() => {
+            hideHover();
+            setPickerTarget(null);
+          }}
         />
       )}
       {presetModalOpen && (
@@ -1315,15 +1483,29 @@ export function BreedingWorkspace() {
         />
       )}
       {inspectedPalId && speciesById.get(inspectedPalId) && (
-        <PalDetailOverlay
+        <PalDetailModal
           pal={speciesById.get(inspectedPalId)!}
           passiveById={passiveById}
           isOrigin={originIds.includes(inspectedPalId)}
           isTarget={targetIds.includes(inspectedPalId)}
+          isExcluded={excludedPalIds.includes(inspectedPalId)}
+          canViewSingleRoute={Boolean(
+            activeResult &&
+              activeResult.reachableTargetIds.includes(inspectedPalId),
+          )}
           onToggleOrigin={toggleOrigin}
           onToggleTarget={toggleTarget}
+          onToggleExcluded={toggleExcluded}
+          onViewSingleRoute={(palId) => {
+            setSelectedSingleTargetId(palId);
+            setActiveTab("single-route");
+          }}
+          onAddSubRecipe={(palId) => addSubRecipe(palId, "상세 정보에서 추가")}
           onClose={() => setInspectedPalId(null)}
         />
+      )}
+      {!inspectedPalId && !presetModalOpen && !passivePickerOpen && (
+        <PalHoverCard state={hovered} passiveById={passiveById} />
       )}
     </div>
   );

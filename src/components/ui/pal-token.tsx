@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { PAL_ELEMENT_MAP, type PalElementId } from "@/design-system/tokens";
 import { CloseIcon } from "./icons";
 import { PalAvatar } from "./pal-avatar";
@@ -28,8 +28,9 @@ export interface PalTokenProps {
   statusBadge?: ReactNode;
   selected?: boolean;
   onSelect?: () => void;
-  onInspect?: () => void;
   onRemove?: () => void;
+  onMouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
+  onMouseLeave?: () => void;
 }
 
 function getContainerVariantClass(
@@ -64,8 +65,9 @@ export function PalToken({
   statusBadge,
   selected = false,
   onSelect,
-  onInspect,
   onRemove,
+  onMouseEnter,
+  onMouseLeave,
 }: PalTokenProps) {
   const interactive = Boolean(onSelect);
   const paddingClass = density === "row" ? "px-2 py-1.5" : "px-3 py-2";
@@ -121,19 +123,6 @@ export function PalToken({
           </span>
         ) : null}
         {statusBadge}
-        {onInspect ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onInspect();
-            }}
-            aria-label={`${nameKo} 상세 정보`}
-            className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink-primary)] cursor-pointer"
-          >
-            정보
-          </button>
-        ) : null}
         {onRemove ? (
           <button
             type="button"
@@ -157,6 +146,8 @@ export function PalToken({
         role="button"
         tabIndex={0}
         onClick={onSelect}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -170,5 +161,13 @@ export function PalToken({
     );
   }
 
-  return <div className={containerClass}>{content}</div>;
+  return (
+    <div
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className={containerClass}
+    >
+      {content}
+    </div>
+  );
 }

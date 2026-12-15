@@ -3,11 +3,14 @@ import type {
   EngineProgress,
   MultiTargetRequest,
   MultiTargetResult,
+  PalRecipeQuery,
+  PalRecipeResult,
 } from "@/engine";
 
 export type WorkerRequest =
   | { type: "INIT"; baseUrl?: string }
   | { type: "SOLVE"; requestId: number; payload: MultiTargetRequest }
+  | { type: "GET_RECIPES"; requestId: number; payload: PalRecipeQuery }
   | { type: "CANCEL"; requestId: number };
 
 export interface WorkerErrorPayload {
@@ -34,6 +37,11 @@ export type WorkerResponse =
       type: "RESULT";
       requestId: number;
       result: MultiTargetResult;
+    }
+  | {
+      type: "RECIPES";
+      requestId: number;
+      result: PalRecipeResult;
     }
   | {
       type: "ERROR";

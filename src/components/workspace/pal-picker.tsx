@@ -19,6 +19,8 @@ export interface PalPickerProps {
   disabledIds?: readonly string[];
   mode: "single" | "multi";
   onSelect: (palId: string) => void;
+  onHoverPal?: (pal: PalSpecies, rect: DOMRect) => void;
+  onLeavePal?: () => void;
   onClose: () => void;
 }
 
@@ -29,6 +31,8 @@ export function PalPicker({
   disabledIds = [],
   mode,
   onSelect,
+  onHoverPal,
+  onLeavePal,
   onClose,
 }: PalPickerProps) {
   const [query, setQuery] = useState("");
@@ -239,7 +243,14 @@ export function PalPicker({
                           ? "선택됨"
                           : ""
                     }
+                    onMouseEnter={(e) => {
+                      onHoverPal?.(sp, e.currentTarget.getBoundingClientRect());
+                    }}
+                    onMouseLeave={() => {
+                      onLeavePal?.();
+                    }}
                     onSelect={() => {
+                      onLeavePal?.();
                       onSelect(sp.id);
                       if (mode === "single") onClose();
                     }}

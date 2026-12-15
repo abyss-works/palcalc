@@ -1,5 +1,6 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import type { PalElementId } from "@/design-system/tokens";
 import { BridgeIcon } from "./icons";
 import { PalAvatar } from "./pal-avatar";
@@ -17,6 +18,8 @@ export interface LineageNodeProps {
   subtitle: string;
   selected?: boolean;
   onClick?: () => void;
+  onMouseEnter?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onMouseLeave?: () => void;
 }
 
 export function LineageNode({
@@ -30,6 +33,8 @@ export function LineageNode({
   subtitle,
   selected = false,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
 }: LineageNodeProps) {
   const roleStyle = {
     origin: "bg-[var(--surface-panel)] border-[var(--accent-signal)]",
@@ -42,6 +47,8 @@ export function LineageNode({
     <button
       type="button"
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       className={[
         "w-[196px] text-left p-2.5 rounded-[var(--radius-md)] border transition-colors duration-150 cursor-pointer",
         roleStyle,

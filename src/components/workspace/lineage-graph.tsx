@@ -36,6 +36,9 @@ export interface LineageGraphProps {
   speciesById: ReadonlyMap<string, PalSpecies>;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string) => void;
+  onInspectPal?: (palId: string) => void;
+  onHoverPal?: (pal: PalSpecies, rect: DOMRect) => void;
+  onLeavePal?: () => void;
   emptyMessage?: string;
   emptyAction?: ReactNode;
 }
@@ -53,6 +56,9 @@ export function LineageGraph({
   speciesById,
   selectedEdgeId,
   onSelectEdge,
+  onInspectPal,
+  onHoverPal,
+  onLeavePal,
   emptyMessage = "표시할 교배 경로가 없습니다.",
   emptyAction,
 }: LineageGraphProps) {
@@ -213,8 +219,15 @@ export function LineageGraph({
                   savingsBadge={node.savingsBadge}
                   subtitle={node.subtitle}
                   selected={isSelected}
+                  onMouseEnter={(e) => {
+                    onHoverPal?.(sp, e.currentTarget.getBoundingClientRect());
+                  }}
+                  onMouseLeave={() => {
+                    onLeavePal?.();
+                  }}
                   onClick={() => {
                     if (linkedEdge) onSelectEdge(linkedEdge.id);
+                    onInspectPal?.(sp.id);
                   }}
                 />
               </div>

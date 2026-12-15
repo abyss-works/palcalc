@@ -1,4 +1,4 @@
-export { applyConstraints, buildBreedingGraph } from "./graph";
+export { applyConstraints, buildBreedingGraph, getRecipesForPal } from "./graph";
 export {
   buildTargetDag,
   classifyTargetReachability,

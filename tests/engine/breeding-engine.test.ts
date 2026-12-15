@@ -12,6 +12,7 @@ import {
   classifyTargetReachability,
   computeForwardDistances,
   createRuleIndex,
+  getRecipesForPal,
   resolveChild,
   solveMultiTarget,
 } from "@/engine";
@@ -391,5 +392,41 @@ describe("1:N Pareto solver on real Steam dataset", () => {
     expect(selfEdge?.from).toBe("Anubis");
     expect(selfEdge?.to).toBe("Anubis");
     expect(selfEdge?.partners.some((p) => p.partnerId === "Anubis")).toBe(true);
+  });
+
+  it("computes direct recipes and shortest path from origins via getRecipesForPal", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    const anubisRecipes = getRecipesForPal(REAL_GRAPH, {
+      childId: "Anubis",
+      originIds: ["JetDragon"],
+      maxDepth: 4,
+    });
+    expect(anubisRecipes.selfBreedOnly).toBe(false);
+    expect(anubisRecipes.directPairs.length).toBeGreaterThan(5);
+    expect(anubisRecipes.shortestFromOrigins).not.toBeNull();
+    expect(anubisRecipes.shortestFromOrigins!.length).toBeGreaterThanOrEqual(1);
+    expect(anubisRecipes.shortestFromOrigins![0]?.from).toBe("JetDragon");
+    expect(
+      anubisRecipes.shortestFromOrigins![
+        anubisRecipes.shortestFromOrigins!.length - 1
+      ]?.to,
+    ).toBe("Anubis");
+
+    // Verify sampled pairs actually produce Anubis
+    for (const pair of anubisRecipes.directPairs.slice(0, 10)) {
+      const out = resolveChild(pair.parentA, pair.parentB, index);
+      expect(out.some((o) => o.childId === "Anubis")).toBe(true);
+    }
+
+    // Self-breed only Pal returns self-pair
+    const jetRecipes = getRecipesForPal(REAL_GRAPH, {
+      childId: "JetDragon",
+      originIds: ["SheepBall"],
+    });
+    expect(jetRecipes.selfBreedOnly).toBe(true);
+    expect(jetRecipes.directPairs).toHaveLength(1);
+    expect(jetRecipes.directPairs[0]?.parentA).toBe("JetDragon");
+    expect(jetRecipes.directPairs[0]?.parentB).toBe("JetDragon");
+    expect(jetRecipes.shortestFromOrigins).toBeNull();
   });
 });
