@@ -1,10 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   getTargetSummary,
   isResultMatchingInputs,
 } from "@/components/workspace/workspace-state";
+import {
+  clearRecentCombinations,
+  EMPTY_WORKSPACE_STATE,
+  getHistorySnapshot,
+  getWorkspaceSnapshot,
+  HISTORY_STORAGE_KEY,
+  MAX_RECENT_HISTORY,
+  recordRecentCombination,
+  removeRecentCombination,
+  resetStorageCacheForTest,
+  saveWorkspaceState,
+  WORKSPACE_STORAGE_KEY,
+} from "@/components/workspace/workspace-storage";
 import type { MultiTargetResult } from "@/engine/types";
 
 const WORKSPACE_DIR = path.resolve(
@@ -113,6 +126,8 @@ describe("public workspace UI-UX static guards", () => {
       "steam-",
       "sha256",
       "Rank ",
+      "DEFAULT_ORIGINS",
+      "DEFAULT_TARGETS",
     ];
 
     for (const file of workspaceFiles) {
@@ -144,5 +159,113 @@ describe("public workspace UI-UX static guards", () => {
         ).toBe(false);
       }
     }
+  });
+});
+
+describe("workspace localStorage persistence and recent history", () => {
+  const store = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (key: string) => store.get(key) ?? null,
+    key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+  };
+
+  beforeEach(() => {
+    store.clear();
+    resetStorageCacheForTest();
+    Object.defineProperty(globalThis, "window", {
+      value: {
+        localStorage: mockStorage,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    store.clear();
+    resetStorageCacheForTest();
+  });
+
+  it("starts empty on fresh visit and keeps referential stability across unchanged reads", () => {
+    const first = getWorkspaceSnapshot();
+    const second = getWorkspaceSnapshot();
+    expect(first).toEqual(EMPTY_WORKSPACE_STATE);
+    expect(first.originIds).toEqual([]);
+    expect(first.targetIds).toEqual([]);
+    expect(first).toBe(second);
+  });
+
+  it("persists workspace state and safely recovers from corrupted JSON", () => {
+    saveWorkspaceState({
+      originIds: ["JetDragon", "Anubis"],
+      targetIds: ["Umihebi"],
+      excludedPalIds: ["SheepBall"],
+      maxDepth: "3",
+      depthSlack: "2",
+    });
+
+    resetStorageCacheForTest();
+    const restored = getWorkspaceSnapshot();
+    expect(restored).toEqual({
+      originIds: ["JetDragon", "Anubis"],
+      targetIds: ["Umihebi"],
+      excludedPalIds: ["SheepBall"],
+      maxDepth: "3",
+      depthSlack: "2",
+    });
+
+    store.set(WORKSPACE_STORAGE_KEY, "{broken-json");
+    resetStorageCacheForTest();
+    expect(getWorkspaceSnapshot()).toEqual(EMPTY_WORKSPACE_STATE);
+  });
+
+  it("records, deduplicates, caps, removes, and clears recent combinations", () => {
+    for (let i = 0; i < MAX_RECENT_HISTORY + 2; i++) {
+      recordRecentCombination({
+        originIds: [`Origin${i}`],
+        targetIds: [`Target${i}`],
+        excludedPalIds: [],
+        maxDepth: "4",
+        depthSlack: "1",
+        bestSteps: 3,
+        savedSteps: 1,
+      });
+    }
+
+    const list = getHistorySnapshot();
+    expect(list).toHaveLength(MAX_RECENT_HISTORY);
+    expect(list[0]?.originIds).toEqual([`Origin${MAX_RECENT_HISTORY + 1}`]);
+
+    const olderId = list[2]!.id;
+    recordRecentCombination({
+      originIds: list[2]!.originIds,
+      targetIds: list[2]!.targetIds,
+      excludedPalIds: [],
+      maxDepth: "4",
+      depthSlack: "1",
+      bestSteps: 2,
+      savedSteps: 2,
+    });
+    expect(getHistorySnapshot()[0]?.id).toBe(olderId);
+    expect(getHistorySnapshot()).toHaveLength(MAX_RECENT_HISTORY);
+
+    removeRecentCombination(olderId);
+    expect(getHistorySnapshot().some((x) => x.id === olderId)).toBe(false);
+
+    clearRecentCombinations();
+    expect(getHistorySnapshot()).toHaveLength(0);
+    expect(store.has(HISTORY_STORAGE_KEY)).toBe(false);
   });
 });

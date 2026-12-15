@@ -5,6 +5,7 @@ import {
   AccordionSection,
   Button,
   ChevronIcon,
+  CloseIcon,
   DataTable,
   FilterChip,
   GraphSkeleton,
@@ -34,14 +35,21 @@ import {
 } from "./lineage-graph";
 import { PalPicker } from "./pal-picker";
 import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
+import {
+  clearRecentCombinations,
+  recordRecentCombination,
+  removeRecentCombination,
+  saveWorkspaceState,
+  updateWorkspaceState,
+  usePersistedWorkspace,
+  useRecentCombinations,
+  type DepthSlack,
+  type MaxDepthOption,
+  type RecentCombinationEntry,
+} from "./workspace-storage";
 
-type DepthSlack = "0" | "1" | "2";
-type MaxDepthOption = "2" | "3" | "4" | "5";
 type PlanTab = "min-steps" | "preserve-shortest" | "hub-ranking" | "single-route";
 type PickerTarget = "origins" | "targets" | "excluded" | null;
-
-const DEFAULT_ORIGINS = ["SheepBall"];
-const DEFAULT_TARGETS = ["Anubis", "Umihebi", "KingBahamut"];
 
 const DEPTH_SLACK_OPTIONS: readonly SegmentedOption<DepthSlack>[] = [
   { value: "0", label: "최단 +0" },
@@ -220,11 +228,9 @@ export function BreedingWorkspace() {
   const { ready, species, result, diagnostic, solve, clearResult, retryInit } =
     useBreedingWorker();
 
-  const [originIds, setOriginIds] = useState<string[]>(DEFAULT_ORIGINS);
-  const [targetIds, setTargetIds] = useState<string[]>(DEFAULT_TARGETS);
-  const [excludedPalIds, setExcludedPalIds] = useState<string[]>([]);
-  const [depthSlack, setDepthSlack] = useState<DepthSlack>("1");
-  const [maxDepth, setMaxDepth] = useState<MaxDepthOption>("4");
+  const persisted = usePersistedWorkspace();
+  const recentHistory = useRecentCombinations();
+  const { originIds, targetIds, excludedPalIds, depthSlack, maxDepth } = persisted;
 
   const [activeTab, setActiveTab] = useState<PlanTab>("min-steps");
   const [selectedPlanIdx, setSelectedPlanIdx] = useState<number>(0);
@@ -295,6 +301,20 @@ export function BreedingWorkspace() {
     activeResult?.minStepsPlans[0] ??
     null;
   const preservePlan = activeResult?.preserveShortestPlan ?? null;
+
+  useEffect(() => {
+    if (!activeResult || activeResult.reachableTargetIds.length === 0) return;
+    const best = activeResult.minStepsPlans[0];
+    recordRecentCombination({
+      originIds,
+      targetIds,
+      excludedPalIds,
+      maxDepth,
+      depthSlack,
+      bestSteps: best ? best.totalSteps : null,
+      savedSteps: best ? best.savedSteps : 0,
+    });
+  }, [activeResult, originIds, targetIds, excludedPalIds, maxDepth, depthSlack]);
 
   const effectiveSingleTarget = useMemo(() => {
     if (
@@ -451,28 +471,49 @@ export function BreedingWorkspace() {
   );
 
   const toggleOrigin = (palId: string) => {
-    setOriginIds((prev) =>
-      prev.includes(palId)
-        ? prev.filter((id) => id !== palId)
-        : [...prev, palId],
-    );
+    updateWorkspaceState((prev) => ({
+      ...prev,
+      originIds: prev.originIds.includes(palId)
+        ? prev.originIds.filter((id) => id !== palId)
+        : [...prev.originIds, palId],
+    }));
     setSelectedEdgeId(null);
   };
 
   const toggleTarget = (palId: string) => {
-    setTargetIds((prev) =>
-      prev.includes(palId)
-        ? prev.filter((id) => id !== palId)
-        : [...prev, palId],
-    );
+    updateWorkspaceState((prev) => ({
+      ...prev,
+      targetIds: prev.targetIds.includes(palId)
+        ? prev.targetIds.filter((id) => id !== palId)
+        : [...prev.targetIds, palId],
+    }));
   };
 
   const toggleExcluded = (palId: string) => {
-    setExcludedPalIds((prev) =>
-      prev.includes(palId)
-        ? prev.filter((id) => id !== palId)
-        : [...prev, palId],
-    );
+    updateWorkspaceState((prev) => ({
+      ...prev,
+      excludedPalIds: prev.excludedPalIds.includes(palId)
+        ? prev.excludedPalIds.filter((id) => id !== palId)
+        : [...prev.excludedPalIds, palId],
+    }));
+  };
+
+  const restoreCombination = (entry: RecentCombinationEntry) => {
+    saveWorkspaceState({
+      originIds: entry.originIds,
+      targetIds: entry.targetIds,
+      excludedPalIds: entry.excludedPalIds,
+      maxDepth: entry.maxDepth,
+      depthSlack: entry.depthSlack,
+    });
+    setSelectedPlanIdx(0);
+    setSelectedEdgeId(null);
+  };
+
+  const formatPalNames = (ids: readonly string[]) => {
+    const names = ids.map((id) => speciesById.get(id)?.nameKo ?? id);
+    if (names.length <= 2) return names.join(", ");
+    return `${names.slice(0, 2).join(", ")} 외 ${names.length - 2}종`;
   };
 
   const isCalculating =
@@ -506,7 +547,10 @@ export function BreedingWorkspace() {
                 roleVariant="origin"
                 density="row"
                 onRemove={() =>
-                  setOriginIds((prev) => prev.filter((id) => id !== oid))
+                  updateWorkspaceState((prev) => ({
+                    ...prev,
+                    originIds: prev.originIds.filter((id) => id !== oid),
+                  }))
                 }
               />
             );
@@ -569,7 +613,10 @@ export function BreedingWorkspace() {
                   }
                 }}
                 onRemove={() =>
-                  setTargetIds((prev) => prev.filter((id) => id !== tid))
+                  updateWorkspaceState((prev) => ({
+                    ...prev,
+                    targetIds: prev.targetIds.filter((id) => id !== tid),
+                  }))
                 }
               />
             );
@@ -603,7 +650,9 @@ export function BreedingWorkspace() {
             <SegmentedControl
               options={MAX_DEPTH_OPTIONS}
               value={maxDepth}
-              onChange={(v) => setMaxDepth(v)}
+              onChange={(v) =>
+                updateWorkspaceState((prev) => ({ ...prev, maxDepth: v }))
+              }
               ariaLabel="최대 교배 단계"
             />
           </div>
@@ -615,7 +664,9 @@ export function BreedingWorkspace() {
             <SegmentedControl
               options={DEPTH_SLACK_OPTIONS}
               value={depthSlack}
-              onChange={(v) => setDepthSlack(v)}
+              onChange={(v) =>
+                updateWorkspaceState((prev) => ({ ...prev, depthSlack: v }))
+              }
               ariaLabel="대안 경로 여유"
             />
           </div>
@@ -655,6 +706,50 @@ export function BreedingWorkspace() {
           </div>
         </div>
       </AccordionSection>
+
+      {recentHistory.length > 0 && (
+        <AccordionSection
+          title="최근 기록"
+          countText={`${recentHistory.length}건`}
+          defaultOpen={false}
+          actionLabel="전체 삭제"
+          onAction={clearRecentCombinations}
+        >
+          <div className="space-y-1 pt-1">
+            {recentHistory.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--surface-raised)] transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => restoreCombination(entry)}
+                  className="flex-1 min-w-0 text-left cursor-pointer"
+                >
+                  <div className="text-[12px] font-medium text-[var(--ink-primary)] truncate">
+                    {formatPalNames(entry.originIds)} → {formatPalNames(entry.targetIds)}
+                  </div>
+                  {entry.bestSteps !== null && (
+                    <div className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                      {entry.savedSteps > 0
+                        ? `${entry.bestSteps}단계 (-${entry.savedSteps})`
+                        : `${entry.bestSteps}단계`}
+                    </div>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRecentCombination(entry.id)}
+                  aria-label="최근 기록 삭제"
+                  className="p-1 rounded-[var(--radius-xs)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-panel)] cursor-pointer shrink-0"
+                >
+                  <CloseIcon size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </AccordionSection>
+      )}
 
       <Button
         variant="primary"
@@ -862,6 +957,68 @@ export function BreedingWorkspace() {
               <div className="p-4">
                 {isCalculating ? (
                   <GraphSkeleton />
+                ) : originIds.length === 0 && targetIds.length === 0 ? (
+                  <div className="py-14 flex flex-col items-center justify-center gap-4 text-center">
+                    <p className="text-[14px] text-[var(--ink-secondary)]">
+                      출발 팰과 목표 팰을 선택하면 최적 교배 경로와 공통 중간 팰을 계산합니다.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <Button
+                        variant="primary"
+                        size="md"
+                        data-testid="add-origin-btn"
+                        onClick={() => setPickerTarget("origins")}
+                        disabled={!ready}
+                      >
+                        출발 팰 선택
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        onClick={() => setPickerTarget("targets")}
+                        disabled={!ready}
+                      >
+                        목표 팰 선택
+                      </Button>
+                    </div>
+                    {recentHistory.length > 0 && (
+                      <div className="w-full max-w-[520px] pt-4 border-t border-[var(--border-subtle)] text-left space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+                            최근 계산한 조합
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={clearRecentCombinations}
+                          >
+                            전체 삭제
+                          </Button>
+                        </div>
+                        <div className="space-y-1">
+                          {recentHistory.slice(0, 5).map((entry) => (
+                            <button
+                              key={`empty-${entry.id}`}
+                              type="button"
+                              onClick={() => restoreCombination(entry)}
+                              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--surface-base)] hover:bg-[var(--surface-raised)] border border-[var(--border-subtle)] text-left transition-colors cursor-pointer"
+                            >
+                              <span className="text-[13px] font-medium text-[var(--ink-primary)] truncate">
+                                {formatPalNames(entry.originIds)} → {formatPalNames(entry.targetIds)}
+                              </span>
+                              {entry.bestSteps !== null && (
+                                <span className="shrink-0 font-mono tabular-nums text-[12px] text-[var(--accent-bridge)]">
+                                  {entry.savedSteps > 0
+                                    ? `${entry.bestSteps}단계 (-${entry.savedSteps})`
+                                    : `${entry.bestSteps}단계`}
+                                </span>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ) : originIds.length === 0 ? (
                   <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
                     <p className="text-[14px] text-[var(--ink-secondary)]">
@@ -870,10 +1027,11 @@ export function BreedingWorkspace() {
                     <Button
                       variant="primary"
                       size="md"
+                      data-testid="add-origin-btn"
                       onClick={() => setPickerTarget("origins")}
                       disabled={!ready}
                     >
-                      + 출발 팰 추가
+                      출발 팰 선택
                     </Button>
                   </div>
                 ) : targetIds.length === 0 ? (
@@ -887,7 +1045,7 @@ export function BreedingWorkspace() {
                       onClick={() => setPickerTarget("targets")}
                       disabled={!ready}
                     >
-                      + 목표 팰 추가
+                      목표 팰 선택
                     </Button>
                   </div>
                 ) : activeTab === "hub-ranking" ? (
@@ -917,10 +1075,13 @@ export function BreedingWorkspace() {
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => {
-                          setMaxDepth("5");
-                          setExcludedPalIds([]);
-                        }}
+                        onClick={() =>
+                          updateWorkspaceState((prev) => ({
+                            ...prev,
+                            maxDepth: "5",
+                            excludedPalIds: [],
+                          }))
+                        }
                       >
                         조건 완화하기
                       </Button>
