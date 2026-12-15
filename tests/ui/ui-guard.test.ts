@@ -345,7 +345,7 @@ describe("workspace localStorage persistence and recent history", () => {
     expect(getHistorySnapshot()).toHaveLength(0);
     expect(store.has(HISTORY_STORAGE_KEY)).toBe(false);
 
-    // Target-only (origin-free reverse discovery) entries are also persisted
+    // Target-only (origin-free reverse discovery) entries are excluded from recent history
     recordRecentCombination({
       originIds: [],
       targetIds: ["Anubis", "CowPal"],
@@ -355,10 +355,7 @@ describe("workspace localStorage persistence and recent history", () => {
       bestSteps: null,
       savedSteps: 0,
     });
-    const targetOnly = getHistorySnapshot();
-    expect(targetOnly).toHaveLength(1);
-    expect(targetOnly[0]?.originIds).toEqual([]);
-    expect(targetOnly[0]?.targetIds).toEqual(["Anubis", "CowPal"]);
+    expect(getHistorySnapshot()).toHaveLength(0);
   });
 
   it("saves, deduplicates by name, restores, and deletes custom target presets", () => {

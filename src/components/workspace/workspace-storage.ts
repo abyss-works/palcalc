@@ -184,7 +184,7 @@ export function sanitizeHistory(input: unknown): RecentCombinationEntry[] {
     const obj = raw as Record<string, unknown>;
     const originIds = sanitizeIdList(obj.originIds);
     const targetIds = sanitizeIdList(obj.targetIds);
-    if (targetIds.length === 0) continue;
+    if (originIds.length === 0 || targetIds.length === 0) continue;
     const excludedPalIds = sanitizeIdList(obj.excludedPalIds);
     const maxDepth =
       typeof obj.maxDepth === "string" &&
@@ -465,7 +465,7 @@ export function updateWorkspaceState(
 export function recordRecentCombination(
   entry: Omit<RecentCombinationEntry, "id" | "savedAt">,
 ): void {
-  if (entry.targetIds.length === 0) return;
+  if (entry.originIds.length === 0 || entry.targetIds.length === 0) return;
   const id = buildCombinationKey(entry);
   const current = getHistorySnapshot();
   const existing = current[0];

@@ -716,32 +716,6 @@ export function BreedingWorkspace() {
     });
   }, [activeResult, originIds, targetIds, excludedPalIds, maxDepth, depthSlack]);
 
-  useEffect(() => {
-    if (
-      originIds.length > 0 ||
-      !activeAncestorResult ||
-      targetIds.length === 0
-    ) {
-      return;
-    }
-    recordRecentCombination({
-      originIds: [],
-      targetIds,
-      excludedPalIds,
-      maxDepth,
-      depthSlack,
-      bestSteps: null,
-      savedSteps: 0,
-    });
-  }, [
-    originIds.length,
-    activeAncestorResult,
-    targetIds,
-    excludedPalIds,
-    maxDepth,
-    depthSlack,
-  ]);
-
   const effectiveSingleTarget = useMemo(() => {
     if (
       selectedSingleTargetId &&
@@ -1485,10 +1459,7 @@ export function BreedingWorkspace() {
             </span>
             <div className="flex-1 min-w-0 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
               {recentHistory.map((entry) => {
-                const originLabel =
-                  entry.originIds.length === 0
-                    ? "역탐색"
-                    : formatCompactPalLabel(entry.originIds);
+                const originLabel = formatCompactPalLabel(entry.originIds);
                 const targetLabel = formatCompactPalLabel(entry.targetIds);
                 const firstTargetSp = speciesById.get(entry.targetIds[0] ?? "");
                 const isActive = entry.id === currentCombinationId;
