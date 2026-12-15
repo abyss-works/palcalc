@@ -66,6 +66,26 @@ export function runGoldenChecks(dataset: BreedingDataset): GoldenCheckResult {
     );
   }
 
+  // 3.5. Equidistant CombiRank tie-breaker (higher CombiDuplicatePriority wins)
+  assertOutcome(
+    "tiebreaker Kelpie_Fire + Mutant -> GhostBlackCat",
+    "Kelpie_Fire",
+    "Mutant",
+    "GhostBlackCat",
+  );
+  assertOutcome(
+    "tiebreaker SheepBall + ChickenPal -> Ganesha",
+    "SheepBall",
+    "ChickenPal",
+    "Ganesha",
+  );
+  assertOutcome(
+    "tiebreaker SheepBall + PinkCat -> DreamDemon",
+    "SheepBall",
+    "PinkCat",
+    "DreamDemon",
+  );
+
   // 4. Legendary self-breed-only flags
   for (const selfOnlyId of ["JetDragon", "IceHorse"]) {
     const sp = index.speciesById.get(selfOnlyId);

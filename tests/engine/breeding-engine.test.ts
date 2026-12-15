@@ -133,15 +133,31 @@ function createControlledFixture(): BreedingDataset {
 }
 
 describe("breeding rules (resolveChild)", () => {
-  it("breaks ties by lower combiRankOrder and excludes selfBreedOnly from standard pool", () => {
+  it("breaks ties by higher combiRankOrder (CombiDuplicatePriority) and excludes selfBreedOnly from standard pool", () => {
     const fixture = createControlledFixture();
     const index = createRuleIndex(fixture);
-    // floor((100 + 300 + 1) / 2) = 200. Legend has order 1 but selfBreedOnly=true -> excluded.
-    // MidLow (order 50) beats MidHigh (order 150).
+    // floor((100 + 300 + 1) / 2) = 200. Legend has selfBreedOnly=true -> excluded.
+    // MidHigh (priority 150) beats MidLow (priority 50).
     const outcomes = resolveChild("Alpha", "Beta", index);
     expect(outcomes).toHaveLength(1);
-    expect(outcomes[0]?.childId).toBe("MidLow");
+    expect(outcomes[0]?.childId).toBe("MidHigh");
     expect(outcomes[0]?.isSpecial).toBe(false);
+  });
+
+  it("matches official Palworld CombiDuplicatePriority tiebreakers on real Steam dataset", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    // Kelpie_Fire (2470) + Mutant (2010) -> avg 2240; GhostBlackCat (2250, prio 225000) beats GuardianDog (2230, prio 223000)
+    expect(resolveChild("Kelpie_Fire", "Mutant", index)[0]?.childId).toBe(
+      "GhostBlackCat",
+    );
+    // SheepBall (3050) + ChickenPal (3080) -> avg 3065; Ganesha (3070, prio 307000) beats CuteFox (3060, prio 306000)
+    expect(resolveChild("SheepBall", "ChickenPal", index)[0]?.childId).toBe(
+      "Ganesha",
+    );
+    // SheepBall (3050) + PinkCat (2760) -> avg 2905; DreamDemon (2910, prio 291000) beats Monkey (2900, prio 290000)
+    expect(resolveChild("SheepBall", "PinkCat", index)[0]?.childId).toBe(
+      "DreamDemon",
+    );
   });
 
   it("produces self-species when breeding identical parents, including selfBreedOnly", () => {

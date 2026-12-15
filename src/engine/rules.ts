@@ -29,7 +29,7 @@ export function createRuleIndex(dataset: BreedingDataset): RuleIndex {
 
   standardPool.sort((a, b) => {
     if (a.combiRank !== b.combiRank) return a.combiRank - b.combiRank;
-    return a.combiRankOrder - b.combiRankOrder;
+    return b.combiRankOrder - a.combiRankOrder;
   });
 
   const specialByPair = new Map<string, SpecialCombination[]>();
@@ -88,7 +88,7 @@ export function resolveChild(
       dist < bestDist ||
       (dist === bestDist &&
         best !== null &&
-        candidate.combiRankOrder < best.combiRankOrder)
+        candidate.combiRankOrder > best.combiRankOrder)
     ) {
       bestDist = dist;
       best = candidate;

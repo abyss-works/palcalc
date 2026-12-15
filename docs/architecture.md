@@ -76,7 +76,7 @@
 1. `parentA === parentB`이면 `parentA`를 반환합니다.
 2. 특수 교배 맵에서 `(parentA, parentB)`(성별 조건 포함)를 조회해 일치 시 해당 자식을 반환합니다.
 3. 일반 공식 `target = Math.floor((rankA + rankB + 1) / 2)`를 계산합니다.
-4. `selfBreedOnly === false`인 일반 교배 풀에서 `|combiRank - target|` 최소 종을 찾고, 동점 시 `combiRankOrder`가 작은 종을 반환합니다.
+4. `selfBreedOnly === false`인 일반 교배 풀에서 `|combiRank - target|` 최소 종을 찾고, 동점 시 `CombiDuplicatePriority`(`combiRankOrder`)가 높은 종을 반환합니다.
 
 ### 3.2 필터 적용과 도달 불가 분류
 
