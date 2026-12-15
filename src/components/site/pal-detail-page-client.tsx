@@ -476,8 +476,11 @@ export function PalDetailPageClient({
               )}
             </div>
           ) : activeTab === "incoming" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {filteredIncoming.slice(0, visibleCount).map((pair, idx) => {
+            (() => {
+              const visible = filteredIncoming.slice(0, visibleCount);
+              const specialList = visible.filter((p) => p.isSpecial);
+              const normalList = visible.filter((p) => !p.isSpecial);
+              const renderIncomingCard = (pair: DirectBreedingPair, idx: number) => {
                 const aName = speciesMap[pair.parentA]?.nameKo ?? pair.parentA;
                 const bName = speciesMap[pair.parentB]?.nameKo ?? pair.parentB;
                 const genderNote = formatGenderCondition(
@@ -488,7 +491,12 @@ export function PalDetailPageClient({
                 return (
                   <div
                     key={`${pair.parentA}-${pair.parentB}-${pair.genderRule}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--surface-rail)] border border-[var(--border-subtle)]"
+                    className={[
+                      "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] border",
+                      pair.isSpecial
+                        ? "bg-[var(--accent-bridge-tint)]/45 border-[var(--accent-bridge)]/60"
+                        : "bg-[var(--surface-rail)] border-[var(--border-subtle)]",
+                    ].join(" ")}
                   >
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       {renderPalChip(pair.parentA)}
@@ -509,11 +517,57 @@ export function PalDetailPageClient({
                     </div>
                   </div>
                 );
-              })}
-            </div>
+              };
+
+              if (specialList.length === 0) {
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {visible.map(renderIncomingCard)}
+                  </div>
+                );
+              }
+              return (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/60 text-[11px] font-bold text-[var(--accent-bridge-hover)]">
+                        특수 교배
+                      </span>
+                      <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                        {specialList.length}건
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {specialList.map(renderIncomingCard)}
+                    </div>
+                  </div>
+                  {normalList.length > 0 && (
+                    <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+                          일반 교배
+                        </span>
+                        <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                          {normalList.length}건
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {normalList.map(renderIncomingCard)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {filteredOutgoing.slice(0, visibleCount).map((rec, idx) => {
+            (() => {
+              const visible = filteredOutgoing.slice(0, visibleCount);
+              const specialList = visible.filter((r) => r.isSpecial);
+              const normalList = visible.filter((r) => !r.isSpecial);
+              const renderOutgoingCard = (
+                rec: DirectOffspringRecipe,
+                idx: number,
+              ) => {
                 const pName = speciesMap[rec.partnerId]?.nameKo ?? rec.partnerId;
                 const genderNote = formatGenderCondition(
                   rec.genderRule,
@@ -523,7 +577,12 @@ export function PalDetailPageClient({
                 return (
                   <div
                     key={`${rec.partnerId}-${rec.childId}-${rec.genderRule}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--surface-rail)] border border-[var(--border-subtle)]"
+                    className={[
+                      "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] border",
+                      rec.isSpecial
+                        ? "bg-[var(--accent-bridge-tint)]/45 border-[var(--accent-bridge)]/60"
+                        : "bg-[var(--surface-rail)] border-[var(--border-subtle)]",
+                    ].join(" ")}
                   >
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       {renderPalChip(rec.partnerId)}
@@ -544,8 +603,48 @@ export function PalDetailPageClient({
                     </div>
                   </div>
                 );
-              })}
-            </div>
+              };
+
+              if (specialList.length === 0) {
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {visible.map(renderOutgoingCard)}
+                  </div>
+                );
+              }
+              return (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/60 text-[11px] font-bold text-[var(--accent-bridge-hover)]">
+                        특수 교배
+                      </span>
+                      <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                        {specialList.length}건
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {specialList.map(renderOutgoingCard)}
+                    </div>
+                  </div>
+                  {normalList.length > 0 && (
+                    <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+                          일반 교배
+                        </span>
+                        <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                          {normalList.length}건
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {normalList.map(renderOutgoingCard)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           )}
 
           {activeListCount > visibleCount && (

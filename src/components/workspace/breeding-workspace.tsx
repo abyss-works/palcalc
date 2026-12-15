@@ -76,11 +76,11 @@ type PlanTab =
   | "single-route"
   | "checklist";
 type PickerTarget = "origins" | "targets" | "excluded" | "owned" | null;
-type PartnerSortKey = "recommended" | "dex-asc" | "rank-asc" | "rank-desc";
+type PartnerSortKey = "special-dex" | "recommended" | "rank-asc" | "rank-desc";
 
 const PARTNER_SORT_OPTIONS: ReadonlyArray<{ id: PartnerSortKey; label: string }> = [
-  { id: "recommended", label: "추천순" },
-  { id: "dex-asc", label: "도감번호순" },
+  { id: "special-dex", label: "특수 우선 도감순" },
+  { id: "recommended", label: "보유 우선" },
   { id: "rank-asc", label: "교배력 낮은순" },
   { id: "rank-desc", label: "교배력 높은순" },
 ];
@@ -482,7 +482,7 @@ export function BreedingWorkspace() {
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [passivePickerOpen, setPassivePickerOpen] = useState(false);
   const [inspectedPalId, setInspectedPalId] = useState<string | null>(null);
-  const [partnerSort, setPartnerSort] = useState<PartnerSortKey>("recommended");
+  const [partnerSort, setPartnerSort] = useState<PartnerSortKey>("special-dex");
   const [shareCopied, setShareCopied] = useState(false);
   const hydratedShareRef = useRef(false);
   const [selectedPartners, setSelectedPartners] = useState<
@@ -1821,7 +1821,11 @@ export function BreedingWorkspace() {
                       const xb = speciesById.get(x.parentB);
                       const ya = speciesById.get(y.parentA);
                       const yb = speciesById.get(y.parentB);
-                      if (partnerSort === "recommended") {
+                      if (partnerSort === "special-dex") {
+                        if (x.isSpecial !== y.isSpecial) {
+                          return x.isSpecial ? -1 : 1;
+                        }
+                      } else if (partnerSort === "recommended") {
                         const xOwned =
                           (ownedSet.has(x.parentA) ? 1 : 0) +
                           (ownedSet.has(x.parentB) ? 1 : 0);
@@ -1849,10 +1853,109 @@ export function BreedingWorkspace() {
                         const yMax = Math.max(rYa, rYb);
                         if (xMax !== yMax) return yMax - xMax;
                       }
-                      const dx = Math.max(xa?.dexNumber ?? 9999, xb?.dexNumber ?? 9999);
-                      const dy = Math.max(ya?.dexNumber ?? 9999, yb?.dexNumber ?? 9999);
-                      return dx - dy;
+                      const minX = Math.min(xa?.dexNumber ?? 9999, xb?.dexNumber ?? 9999);
+                      const minY = Math.min(ya?.dexNumber ?? 9999, yb?.dexNumber ?? 9999);
+                      if (minX !== minY) return minX - minY;
+                      const maxX = Math.max(xa?.dexNumber ?? 9999, xb?.dexNumber ?? 9999);
+                      const maxY = Math.max(ya?.dexNumber ?? 9999, yb?.dexNumber ?? 9999);
+                      if (maxX !== maxY) return maxX - maxY;
+                      return (
+                        x.parentA.localeCompare(y.parentA) ||
+                        x.parentB.localeCompare(y.parentB)
+                      );
                     });
+                    const visiblePairs = sortedPairs.slice(0, recipeLimit);
+                    const specialPairs = visiblePairs.filter((p) => p.isSpecial);
+                    const normalPairs = visiblePairs.filter((p) => !p.isSpecial);
+                    const renderPairCard = (pair: DirectBreedingPair) => {
+                      const spA = speciesById.get(pair.parentA);
+                      const spB = speciesById.get(pair.parentB);
+                      const currentRecipe =
+                        tributaryRecipes[recipeDrill.targetPalId];
+                      const isPicked =
+                        currentRecipe?.parentA === pair.parentA &&
+                        currentRecipe?.parentB === pair.parentB;
+                      const genderNote =
+                        pair.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
+                          ? "수+암"
+                          : pair.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
+                            ? "암+수"
+                            : null;
+                      return (
+                        <div
+                          key={`${pair.parentA}-${pair.parentB}-${pair.genderRule}`}
+                          className={[
+                            "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] border transition-colors",
+                            isPicked
+                              ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
+                              : pair.isSpecial
+                                ? "bg-[var(--accent-bridge-tint)]/55 border-[var(--accent-bridge)]/70 hover:bg-[var(--accent-bridge-tint)]"
+                                : "bg-[var(--surface-canvas)] border-[var(--border-subtle)] hover:bg-[var(--surface-raised)]",
+                          ].join(" ")}
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            {[
+                              { id: pair.parentA, sp: spA },
+                              { id: pair.parentB, sp: spB },
+                            ].map((item, idx) => (
+                              <div
+                                key={`${item.id}-${idx}`}
+                                className="inline-flex items-center gap-1.5 min-w-0"
+                              >
+                                {idx === 1 && (
+                                  <span className="text-[12px] font-bold text-[var(--ink-muted)]">
+                                    +
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => openDetailModal(item.id)}
+                                  onMouseEnter={(e) => {
+                                    if (item.sp) {
+                                      showHover(
+                                        item.sp,
+                                        e.currentTarget.getBoundingClientRect(),
+                                        true,
+                                      );
+                                    }
+                                  }}
+                                  onMouseLeave={hideHover}
+                                  className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-panel)] text-[12px] font-semibold text-[var(--ink-primary)] cursor-pointer min-w-0"
+                                >
+                                  <PalAvatar
+                                    nameKo={item.sp?.nameKo ?? item.id}
+                                    elements={item.sp?.elements ?? ["neutral"]}
+                                    iconUrl={item.sp?.iconUrl}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">
+                                    {item.sp?.nameKo ?? item.id}
+                                  </span>
+                                </button>
+                              </div>
+                            ))}
+                            {pair.isSpecial && (
+                              <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/70 text-[10px] font-bold text-[var(--accent-bridge-hover)] shrink-0">
+                                특수
+                              </span>
+                            )}
+                            {genderNote && (
+                              <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--surface-raised)] text-[10px] text-[var(--ink-secondary)] shrink-0">
+                                {genderNote}
+                              </span>
+                            )}
+                          </div>
+
+                          <Button
+                            variant={isPicked ? "primary" : "secondary"}
+                            size="sm"
+                            onClick={() => commitTributaryRecipe(pair)}
+                          >
+                            {isPicked ? "적용됨" : "선택"}
+                          </Button>
+                        </div>
+                      );
+                    };
                     const hasAttached = Boolean(
                       tributaryRecipes[recipeDrill.targetPalId],
                     );
@@ -1951,79 +2054,41 @@ export function BreedingWorkspace() {
                               <p className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
                                 조건에 맞는 조합이 없습니다.
                               </p>
+                            ) : specialPairs.length > 0 ? (
+                              <div className="space-y-3">
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/60 text-[11px] font-bold text-[var(--accent-bridge-hover)]">
+                                      특수 교배
+                                    </span>
+                                    <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                                      {specialPairs.length}개
+                                    </span>
+                                  </div>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                    {specialPairs.map(renderPairCard)}
+                                  </div>
+                                </div>
+
+                                {normalPairs.length > 0 && (
+                                  <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-[11px] font-semibold text-[var(--ink-secondary)]">
+                                        일반 교배
+                                      </span>
+                                      <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                                        {normalPairs.length}개
+                                      </span>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                      {normalPairs.map(renderPairCard)}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             ) : (
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-                                {sortedPairs.slice(0, recipeLimit).map((pair) => {
-                                  const spA = speciesById.get(pair.parentA);
-                                  const spB = speciesById.get(pair.parentB);
-                                  const currentRecipe =
-                                    tributaryRecipes[recipeDrill.targetPalId];
-                                  const isPicked =
-                                    currentRecipe?.parentA === pair.parentA &&
-                                    currentRecipe?.parentB === pair.parentB;
-                                  return (
-                                    <div
-                                      key={`${pair.parentA}-${pair.parentB}-${pair.genderRule}`}
-                                      className={[
-                                        "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[var(--radius-sm)] border transition-colors",
-                                        isPicked
-                                          ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
-                                          : "bg-[var(--surface-base)] border-[var(--border-subtle)] hover:bg-[var(--surface-raised)]",
-                                      ].join(" ")}
-                                    >
-                                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                                        {[
-                                          { id: pair.parentA, sp: spA },
-                                          { id: pair.parentB, sp: spB },
-                                        ].map((item, idx) => (
-                                          <div
-                                            key={`${item.id}-${idx}`}
-                                            className="inline-flex items-center gap-1.5 min-w-0"
-                                          >
-                                            {idx === 1 && (
-                                              <span className="text-[12px] font-bold text-[var(--ink-muted)]">
-                                                +
-                                              </span>
-                                            )}
-                                            <button
-                                              type="button"
-                                              onClick={() => openDetailModal(item.id)}
-                                              onMouseEnter={(e) => {
-                                                if (item.sp) {
-                                                  showHover(
-                                                    item.sp,
-                                                    e.currentTarget.getBoundingClientRect(),
-                                                    true,
-                                                  );
-                                                }
-                                              }}
-                                              onMouseLeave={hideHover}
-                                              className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-panel)] text-[12px] font-semibold text-[var(--ink-primary)] cursor-pointer min-w-0"
-                                            >
-                                              <PalAvatar
-                                                nameKo={item.sp?.nameKo ?? item.id}
-                                                elements={item.sp?.elements ?? ["neutral"]}
-                                                iconUrl={item.sp?.iconUrl}
-                                                size="sm"
-                                              />
-                                              <span className="truncate">
-                                                {item.sp?.nameKo ?? item.id}
-                                              </span>
-                                            </button>
-                                          </div>
-                                        ))}
-                                      </div>
-
-                                      <Button
-                                        variant={isPicked ? "primary" : "secondary"}
-                                        size="sm"
-                                        onClick={() => commitTributaryRecipe(pair)}
-                                      >
-                                        {isPicked ? "적용됨" : "선택"}
-                                      </Button>
-                                    </div>
-                                  );
-                                })}
+                                {visiblePairs.map(renderPairCard)}
                               </div>
                             )}
 
@@ -2154,7 +2219,11 @@ export function BreedingWorkspace() {
                     const sortedPartners = [...activeEdge.partners].sort((x, y) => {
                       const sx = speciesById.get(x.partnerId);
                       const sy = speciesById.get(y.partnerId);
-                      if (partnerSort === "recommended") {
+                      if (partnerSort === "special-dex") {
+                        if (x.isSpecial !== y.isSpecial) {
+                          return x.isSpecial ? -1 : 1;
+                        }
+                      } else if (partnerSort === "recommended") {
                         const xOwned = ownedSet.has(x.partnerId) ? 1 : 0;
                         const yOwned = ownedSet.has(y.partnerId) ? 1 : 0;
                         if (xOwned !== yOwned) return yOwned - xOwned;
@@ -2178,6 +2247,124 @@ export function BreedingWorkspace() {
                       if (dx !== dy) return dx - dy;
                       return x.partnerId.localeCompare(y.partnerId);
                     });
+                    const visiblePartners = sortedPartners.slice(0, 40);
+                    const specialPartners = visiblePartners.filter((p) => p.isSpecial);
+                    const normalPartners = visiblePartners.filter((p) => !p.isSpecial);
+                    const renderPartnerRow = (opt: (typeof visiblePartners)[number]) => {
+                      const sp = speciesById.get(opt.partnerId);
+                      const isOwnedPartner = ownedSet.has(opt.partnerId);
+                      const hasNegPassive = hasNegativeInnatePassive(sp);
+                      const genderLabel =
+                        opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
+                          ? "성별 지정(수+암)"
+                          : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
+                            ? "성별 지정(암+수)"
+                            : hasNegPassive
+                              ? "고유 패시브 주의"
+                              : opt.isSpecial
+                                ? "특수 교배"
+                                : sp
+                                  ? `교배력 ${sp.combiRank}`
+                                  : "";
+                      const isOriginPal = originIds.includes(opt.partnerId);
+                      const isSelectedPartner = chosenId === opt.partnerId;
+                      const hasSubRecipe = Boolean(
+                        tributaryRecipes[opt.partnerId],
+                      );
+                      const canDrill = !isOriginPal && !sp?.selfBreedOnly;
+                      return (
+                        <PalToken
+                          key={`${opt.partnerId}-${opt.genderRule}`}
+                          dexNo={sp?.dexNo ?? "#???"}
+                          nameKo={sp?.nameKo ?? opt.partnerId}
+                          elements={sp?.elements ?? ["neutral"]}
+                          iconUrl={sp?.iconUrl}
+                          density="row"
+                          selected={isSelectedPartner}
+                          roleVariant={opt.isSpecial ? "bridge" : "partner"}
+                          rightText={genderLabel}
+                          statusBadge={
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleOwned(opt.partnerId);
+                                }}
+                                className={[
+                                  "px-1.5 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
+                                  isOwnedPartner
+                                    ? "bg-[var(--status-ok-bg)] border-[var(--status-ok-border)] text-[var(--status-ok-ink)]"
+                                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
+                                ].join(" ")}
+                              >
+                                보유
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  selectPartnerForEdge(edgeKey, opt.partnerId);
+                                }}
+                                className={[
+                                  "px-2 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
+                                  isSelectedPartner
+                                    ? "bg-[var(--accent-signal)] border-[var(--accent-signal)] text-[var(--ink-inverse)]"
+                                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent-signal)]",
+                                ].join(" ")}
+                              >
+                                {isSelectedPartner ? "선택됨" : "선택"}
+                              </button>
+                              {canDrill && (
+                                <button
+                                  type="button"
+                                  aria-label={`${sp?.nameKo ?? opt.partnerId} 조합 고르기`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openRecipeDrill(
+                                      opt.partnerId,
+                                      edgeKey,
+                                      `${fromName} → ${toName}`,
+                                    );
+                                  }}
+                                  className={[
+                                    "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
+                                    hasSubRecipe
+                                      ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
+                                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] hover:border-[var(--accent-signal)]",
+                                  ].join(" ")}
+                                >
+                                  {hasSubRecipe ? "✓" : "+"}
+                                </button>
+                              )}
+                              {!isOriginPal && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExcluded(opt.partnerId);
+                                  }}
+                                  className="hidden sm:inline-flex px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+                                >
+                                  제외
+                                </button>
+                              )}
+                            </div>
+                          }
+                          onSelect={() => openDetailModal(opt.partnerId)}
+                          onMouseEnter={(e) => {
+                            if (sp) {
+                              showHover(
+                                sp,
+                                e.currentTarget.getBoundingClientRect(),
+                                true,
+                              );
+                            }
+                          }}
+                          onMouseLeave={hideHover}
+                        />
+                      );
+                    };
                     return (
                       <AccordionSection
                         title={`선택 구간 상대방 팰 (${fromName} → ${toName})`}
@@ -2207,126 +2394,43 @@ export function BreedingWorkspace() {
                             ))}
                           </select>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
-                          {sortedPartners.slice(0, 40).map((opt) => {
-                            const sp = speciesById.get(opt.partnerId);
-                            const isOwnedPartner = ownedSet.has(opt.partnerId);
-                            const hasNegPassive = hasNegativeInnatePassive(sp);
-                            const genderLabel =
-                              opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
-                                ? "성별 지정(수+암)"
-                                : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
-                                  ? "성별 지정(암+수)"
-                                  : hasNegPassive
-                                    ? "고유 패시브 주의"
-                                    : opt.isSpecial
-                                      ? "특수 조합"
-                                      : sp
-                                        ? `교배력 ${sp.combiRank}`
-                                        : "";
-                            const isOriginPal = originIds.includes(opt.partnerId);
-                            const isSelectedPartner = chosenId === opt.partnerId;
-                            const hasSubRecipe = Boolean(
-                              tributaryRecipes[opt.partnerId],
-                            );
-                            const canDrill = !isOriginPal && !sp?.selfBreedOnly;
-                            return (
-                              <PalToken
-                                key={`${opt.partnerId}-${opt.genderRule}`}
-                                dexNo={sp?.dexNo ?? "#???"}
-                                nameKo={sp?.nameKo ?? opt.partnerId}
-                                elements={sp?.elements ?? ["neutral"]}
-                                iconUrl={sp?.iconUrl}
-                                density="row"
-                                selected={isSelectedPartner}
-                                roleVariant={opt.isSpecial ? "bridge" : "partner"}
-                                rightText={genderLabel}
-                                statusBadge={
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleOwned(opt.partnerId);
-                                      }}
-                                      className={[
-                                        "px-1.5 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
-                                        isOwnedPartner
-                                          ? "bg-[var(--status-ok-bg)] border-[var(--status-ok-border)] text-[var(--status-ok-ink)]"
-                                          : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
-                                      ].join(" ")}
-                                    >
-                                      {isOwnedPartner ? "보유" : "보유"}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        selectPartnerForEdge(
-                                          edgeKey,
-                                          opt.partnerId,
-                                        );
-                                      }}
-                                      className={[
-                                        "px-2 py-0.5 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
-                                        isSelectedPartner
-                                          ? "bg-[var(--accent-signal)] border-[var(--accent-signal)] text-[var(--ink-inverse)]"
-                                          : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent-signal)]",
-                                      ].join(" ")}
-                                    >
-                                      {isSelectedPartner ? "선택됨" : "선택"}
-                                    </button>
-                                    {canDrill && (
-                                      <button
-                                        type="button"
-                                        aria-label={`${sp?.nameKo ?? opt.partnerId} 조합 고르기`}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          openRecipeDrill(
-                                            opt.partnerId,
-                                            edgeKey,
-                                            `${fromName} → ${toName}`,
-                                          );
-                                        }}
-                                        className={[
-                                          "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
-                                          hasSubRecipe
-                                            ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
-                                            : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] hover:border-[var(--accent-signal)]",
-                                        ].join(" ")}
-                                      >
-                                        {hasSubRecipe ? "✓" : "+"}
-                                      </button>
-                                    )}
-                                    {!isOriginPal && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          toggleExcluded(opt.partnerId);
-                                        }}
-                                        className="hidden sm:inline-flex px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
-                                      >
-                                        제외
-                                      </button>
-                                    )}
-                                  </div>
-                                }
-                                onSelect={() => openDetailModal(opt.partnerId)}
-                                onMouseEnter={(e) => {
-                                  if (sp) {
-                                    showHover(
-                                      sp,
-                                      e.currentTarget.getBoundingClientRect(),
-                                      true,
-                                    );
-                                  }
-                                }}
-                                onMouseLeave={hideHover}
-                              />
-                            );
-                          })}
-                        </div>
+                        {specialPartners.length > 0 ? (
+                          <div className="space-y-3 pt-1">
+                            <div className="space-y-1.5">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/60 text-[11px] font-bold text-[var(--accent-bridge-hover)]">
+                                  특수 교배
+                                </span>
+                                <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                                  {specialPartners.length}종
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                {specialPartners.map(renderPartnerRow)}
+                              </div>
+                            </div>
+
+                            {normalPartners.length > 0 && (
+                              <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[11px] font-semibold text-[var(--ink-secondary)]">
+                                    일반 교배
+                                  </span>
+                                  <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
+                                    {normalPartners.length}종
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
+                                  {normalPartners.map(renderPartnerRow)}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
+                            {visiblePartners.map(renderPartnerRow)}
+                          </div>
+                        )}
                         {activeEdge.partners.length > 40 && (
                           <p className="mt-2 text-[12px] text-[var(--ink-muted)]">
                             총 {activeEdge.partners.length}종 중 상위 40종을 표시 중입니다.

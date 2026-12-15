@@ -283,15 +283,16 @@ export function getDirectRecipesForPal(
 
   const pairs = Array.from(pairMap.values()).sort((x, y) => {
     if (x.isSpecial !== y.isSpecial) return x.isSpecial ? -1 : 1;
-    const dx = Math.max(
-      graph.speciesById.get(x.parentA)?.dexNumber ?? 9999,
-      graph.speciesById.get(x.parentB)?.dexNumber ?? 9999,
-    );
-    const dy = Math.max(
-      graph.speciesById.get(y.parentA)?.dexNumber ?? 9999,
-      graph.speciesById.get(y.parentB)?.dexNumber ?? 9999,
-    );
-    if (dx !== dy) return dx - dy;
+    const xA = graph.speciesById.get(x.parentA)?.dexNumber ?? 9999;
+    const xB = graph.speciesById.get(x.parentB)?.dexNumber ?? 9999;
+    const yA = graph.speciesById.get(y.parentA)?.dexNumber ?? 9999;
+    const yB = graph.speciesById.get(y.parentB)?.dexNumber ?? 9999;
+    const minX = Math.min(xA, xB);
+    const minY = Math.min(yA, yB);
+    if (minX !== minY) return minX - minY;
+    const maxX = Math.max(xA, xB);
+    const maxY = Math.max(yA, yB);
+    if (maxX !== maxY) return maxX - maxY;
     return x.parentA.localeCompare(y.parentA) || x.parentB.localeCompare(y.parentB);
   });
 
