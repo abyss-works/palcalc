@@ -25,6 +25,7 @@ export interface BreedingGraph {
   speciesById: ReadonlyMap<PalId, PalSpecies>;
   outEdges: ReadonlyMap<PalId, readonly TransitionEdge[]>;
   inEdges: ReadonlyMap<PalId, readonly TransitionEdge[]>;
+  selfEdges: ReadonlyMap<PalId, TransitionEdge>;
   totalPairsEvaluated: number;
   totalEdges: number;
 }
@@ -115,15 +116,25 @@ export interface EngineProgress {
 
 export interface MultiTargetRequest {
   originId: PalId;
+  originIds?: readonly PalId[];
   targetIds: readonly PalId[];
   constraints: BreedingConstraints;
   maxEnumeratedPaths?: number;
 }
 
+export interface ChainedTargetInfo {
+  viaTargetId: PalId;
+  segmentDepth: number;
+  totalDepth: number;
+}
+
 export interface MultiTargetResult {
   originId: PalId;
+  originIds: readonly PalId[];
   targetIds: readonly PalId[];
   reachableTargetIds: readonly PalId[];
+  bestOriginByTarget: Readonly<Record<PalId, PalId>>;
+  chainedTargets: Readonly<Record<PalId, ChainedTargetInfo>>;
   unreachable: readonly UnreachableTarget[];
   individualShortestDepths: Readonly<Record<PalId, number>>;
   baselineIndividualSum: number;

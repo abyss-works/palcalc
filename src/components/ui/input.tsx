@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef, type KeyboardEventHandler } from "react";
 import { CloseIcon, SearchIcon } from "./icons";
 
 export interface SearchInputProps {
@@ -12,6 +12,8 @@ export interface SearchInputProps {
   hint?: string;
   disabled?: boolean;
   hideLabel?: boolean;
+  autoFocus?: boolean;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 }
 
 export function SearchInput({
@@ -23,10 +25,19 @@ export function SearchInput({
   hint,
   disabled = false,
   hideLabel = false,
+  autoFocus = false,
+  onKeyDown,
 }: SearchInputProps) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
+
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus();
+    }
+  }, [autoFocus]);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -45,11 +56,14 @@ export function SearchInput({
           <SearchIcon size={14} />
         </span>
         <input
+          ref={inputRef}
           id={id}
           type="text"
           value={value}
           disabled={disabled}
+          autoFocus={autoFocus}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : hint ? hintId : undefined}

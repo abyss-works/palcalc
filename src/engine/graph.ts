@@ -14,6 +14,16 @@ export function buildBreedingGraph(dataset: BreedingDataset): BreedingGraph {
   const n = species.length;
 
   const edgePartners = new Map<string, Map<string, PartnerOption>>();
+  const selfPartnerMaps = new Map<PalId, Map<string, PartnerOption>>();
+  for (const sp of species) {
+    const pMap = new Map<string, PartnerOption>();
+    pMap.set(`${sp.id}\0ANY`, {
+      partnerId: sp.id,
+      isSpecial: false,
+      genderRule: "ANY",
+    });
+    selfPartnerMaps.set(sp.id, pMap);
+  }
   let totalPairsEvaluated = 0;
 
   const addTransition = (
@@ -21,7 +31,17 @@ export function buildBreedingGraph(dataset: BreedingDataset): BreedingGraph {
     to: PalId,
     partner: PartnerOption,
   ) => {
-    if (from === to) return;
+    if (from === to) {
+      const pMap = selfPartnerMaps.get(from);
+      if (pMap) {
+        const pk = `${partner.partnerId}\0${partner.genderRule}`;
+        const prev = pMap.get(pk);
+        if (!prev || (partner.isSpecial && !prev.isSpecial)) {
+          pMap.set(pk, partner);
+        }
+      }
+      return;
+    }
     const ek = `${from}\0${to}`;
     let pMap = edgePartners.get(ek);
     if (!pMap) {
@@ -94,11 +114,34 @@ export function buildBreedingGraph(dataset: BreedingDataset): BreedingGraph {
     totalEdges++;
   }
 
+  const selfEdges = new Map<PalId, TransitionEdge>();
+  for (const [id, pMap] of selfPartnerMaps.entries()) {
+    const partners = Array.from(pMap.values()).sort((x, y) => {
+      const xSelf = x.partnerId === id;
+      const ySelf = y.partnerId === id;
+      if (xSelf !== ySelf) return xSelf ? -1 : 1;
+      if (x.isSpecial !== y.isSpecial) return x.isSpecial ? -1 : 1;
+      const sx = index.speciesById.get(x.partnerId);
+      const sy = index.speciesById.get(y.partnerId);
+      if (sx && sy && sx.dexNumber !== sy.dexNumber) {
+        return sx.dexNumber - sy.dexNumber;
+      }
+      return x.partnerId.localeCompare(y.partnerId);
+    });
+    selfEdges.set(id, {
+      from: id,
+      to: id,
+      partners,
+      hasSpecial: partners.some((p) => p.isSpecial),
+    });
+  }
+
   return {
     dataset,
     speciesById: index.speciesById,
     outEdges,
     inEdges,
+    selfEdges,
     totalPairsEvaluated,
     totalEdges,
   };
@@ -149,11 +192,32 @@ export function applyConstraints(
     }
   }
 
+  const selfEdges = new Map<PalId, TransitionEdge>();
+  for (const [id, edge] of graph.selfEdges.entries()) {
+    if (excluded.has(id) && !protectedIds.has(id)) continue;
+    const partners = edge.partners.filter((p) => {
+      if (excluded.has(p.partnerId) && !protectedIds.has(p.partnerId)) return false;
+      if (allowedPartners && !allowedPartners.has(p.partnerId) && p.partnerId !== id) {
+        return false;
+      }
+      return true;
+    });
+    if (partners.length > 0) {
+      selfEdges.set(id, {
+        from: id,
+        to: id,
+        partners,
+        hasSpecial: partners.some((p) => p.isSpecial),
+      });
+    }
+  }
+
   return {
     dataset: graph.dataset,
     speciesById: graph.speciesById,
     outEdges,
     inEdges,
+    selfEdges,
     totalPairsEvaluated: graph.totalPairsEvaluated,
     totalEdges,
   };

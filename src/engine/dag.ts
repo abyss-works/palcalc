@@ -36,6 +36,42 @@ export function computeForwardDistances(
   return dist;
 }
 
+export function computeMultiOriginForwardDistances(
+  graph: BreedingGraph,
+  originIds: readonly PalId[],
+  maxDepth: number,
+): { dist: Map<PalId, number>; nearestOrigin: Map<PalId, PalId> } {
+  const dist = new Map<PalId, number>();
+  const nearestOrigin = new Map<PalId, PalId>();
+  const queue: PalId[] = [];
+
+  for (const oid of originIds) {
+    if (!graph.speciesById.has(oid) || dist.has(oid)) continue;
+    dist.set(oid, 0);
+    nearestOrigin.set(oid, oid);
+    queue.push(oid);
+  }
+
+  let head = 0;
+  while (head < queue.length) {
+    const u = queue[head++];
+    const d = dist.get(u)!;
+    const root = nearestOrigin.get(u)!;
+    if (d >= maxDepth) continue;
+    const edges = graph.outEdges.get(u);
+    if (!edges) continue;
+    for (const e of edges) {
+      if (!dist.has(e.to)) {
+        dist.set(e.to, d + 1);
+        nearestOrigin.set(e.to, root);
+        queue.push(e.to);
+      }
+    }
+  }
+
+  return { dist, nearestOrigin };
+}
+
 export function computeReverseDistances(
   graph: BreedingGraph,
   targetId: PalId,

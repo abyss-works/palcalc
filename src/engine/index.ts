@@ -3,6 +3,7 @@ export {
   buildTargetDag,
   classifyTargetReachability,
   computeForwardDistances,
+  computeMultiOriginForwardDistances,
   computeReverseDistances,
 } from "./dag";
 export { solveMultiTarget } from "./pareto";

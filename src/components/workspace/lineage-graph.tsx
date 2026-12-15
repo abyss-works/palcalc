@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   LineageEdgeButton,
   LineageNode,
@@ -11,6 +11,7 @@ import type { PalSpecies } from "@/data/schema";
 import type { PartnerOption } from "@/engine/types";
 
 export interface GraphNodeItem {
+  id?: string;
   palId: string;
   depth: number;
   role: LineageNodeRole;
@@ -22,6 +23,8 @@ export interface GraphEdgeItem {
   id: string;
   from: string;
   to: string;
+  fromNodeId?: string;
+  toNodeId?: string;
   partners: readonly PartnerOption[];
   hasSpecial: boolean;
   isBridgePath?: boolean;
@@ -34,6 +37,7 @@ export interface LineageGraphProps {
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string) => void;
   emptyMessage?: string;
+  emptyAction?: ReactNode;
 }
 
 const NODE_W = 196;
@@ -50,6 +54,7 @@ export function LineageGraph({
   selectedEdgeId,
   onSelectEdge,
   emptyMessage = "표시할 교배 경로가 없습니다.",
+  emptyAction,
 }: LineageGraphProps) {
   const layout = useMemo(() => {
     const byDepth = new Map<number, GraphNodeItem[]>();
@@ -80,7 +85,7 @@ export function LineageGraph({
       const x = PAD_X + colIdx * (NODE_W + COL_GAP);
       colNodes.forEach((node, rowIdx) => {
         const y = startY + rowIdx * (NODE_H + ROW_GAP);
-        positions.set(node.palId, { x, y });
+        positions.set(node.id ?? node.palId, { x, y });
       });
     });
 
@@ -89,15 +94,16 @@ export function LineageGraph({
 
   if (nodes.length === 0) {
     return (
-      <div className="py-12 text-center text-[13px] text-[var(--ink-muted)]">
-        {emptyMessage}
+      <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
+        <p className="text-[13px] text-[var(--ink-muted)]">{emptyMessage}</p>
+        {emptyAction}
       </div>
     );
   }
 
   return (
     <div className="w-full">
-      {/* Desktop / Tablet horizontal layered DAG */}
+      {/* Desktop / Tablet horizontal layered route graph */}
       <div className="hidden md:block overflow-x-auto pb-2">
         <div
           className="relative mx-auto"
@@ -113,8 +119,8 @@ export function LineageGraph({
             aria-hidden="true"
           >
             {edges.map((edge) => {
-              const fromPos = layout.positions.get(edge.from);
-              const toPos = layout.positions.get(edge.to);
+              const fromPos = layout.positions.get(edge.fromNodeId ?? edge.from);
+              const toPos = layout.positions.get(edge.toNodeId ?? edge.to);
               if (!fromPos || !toPos) return null;
 
               const x1 = fromPos.x + NODE_W;
@@ -146,8 +152,8 @@ export function LineageGraph({
 
           {/* Edge partner count pill buttons */}
           {edges.map((edge) => {
-            const fromPos = layout.positions.get(edge.from);
-            const toPos = layout.positions.get(edge.to);
+            const fromPos = layout.positions.get(edge.fromNodeId ?? edge.from);
+            const toPos = layout.positions.get(edge.toNodeId ?? edge.to);
             if (!fromPos || !toPos) return null;
 
             const mx = (fromPos.x + NODE_W + toPos.x) / 2;
@@ -171,25 +177,29 @@ export function LineageGraph({
 
           {/* LineageNode cards */}
           {nodes.map((node) => {
-            const pos = layout.positions.get(node.palId);
+            const nodeKey = node.id ?? node.palId;
+            const pos = layout.positions.get(nodeKey);
             const sp = speciesById.get(node.palId);
             if (!pos || !sp) return null;
 
             const linkedEdge = edges.find(
-              (e) => e.to === node.palId || e.from === node.palId,
+              (e) =>
+                (e.toNodeId ?? e.to) === nodeKey ||
+                (e.fromNodeId ?? e.from) === nodeKey,
             );
             const isSelected = Boolean(
               selectedEdgeId &&
                 edges.some(
                   (e) =>
                     e.id === selectedEdgeId &&
-                    (e.from === node.palId || e.to === node.palId),
+                    ((e.fromNodeId ?? e.from) === nodeKey ||
+                      (e.toNodeId ?? e.to) === nodeKey),
                 ),
             );
 
             return (
               <div
-                key={node.palId}
+                key={nodeKey}
                 className="absolute z-20"
                 style={{ left: pos.x, top: pos.y }}
               >

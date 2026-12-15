@@ -29,7 +29,7 @@ pnpm build
   - 브라우저 실행 경로: `src/app/`(페이지·UI) -> `src/workers/`(브라우저 계산 워커) -> `src/engine/`(순수 교배 그래프·탐색 알고리즘) -> `src/data/`(발행 스냅샷 로더·스키마).
 - `src/engine/`은 React, DOM, Next.js 런타임에 의존하지 않는 순수 TypeScript 모듈로 유지하고, SQLite·Drizzle 드라이버는 브라우저 번들에 포함하지 않습니다.
 - 교배 데이터는 1회성 하드코딩을 금지하고, 오프라인 수집 파이프라인과 정본 SQLite DB에서 검증·발행한 스냅샷을 단일 정본으로 사용합니다.
-- 규칙·계약·디자인 정본은 `docs/requirements.md`, `docs/architecture.md`, `DESIGN.md`를 유지합니다.
+- 규칙·계약·디자인·UX 정본은 `docs/requirements.md`, `docs/architecture.md`, `DESIGN.md`, `UI-UX.md`를 유지합니다.
 
 ## 디렉터리 경계
 

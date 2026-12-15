@@ -1,13 +1,15 @@
 import {
   buildTargetDag,
-  classifyTargetReachability,
   computeForwardDistances,
+  computeMultiOriginForwardDistances,
   computeReverseDistances,
 } from "./dag";
 import { applyConstraints } from "./graph";
 import type {
   BreedingGraph,
   BridgeHubCandidate,
+  ChainedTargetInfo,
+  DagNode,
   EngineProgress,
   IntegratedPlan,
   MultiTargetRequest,
@@ -37,13 +39,15 @@ function findEdge(
 function buildPlanFromEdgePairs(
   id: string,
   label: string,
-  originId: PalId,
+  originIds: readonly PalId[],
   targetIds: readonly PalId[],
   edgePairs: readonly [PalId, PalId][],
+  selfTargetIds: readonly PalId[],
   graph: BreedingGraph,
   baselineIndividualSum: number,
   individualShortestDepths: Readonly<Record<PalId, number>>,
 ): IntegratedPlan {
+  const originSet = new Set(originIds);
   const uniqueEdges = new Map<string, [PalId, PalId]>();
   for (const [u, v] of edgePairs) {
     if (u === v) continue;
@@ -57,8 +61,14 @@ function buildPlanFromEdgePairs(
     adj.set(u, list);
   }
 
-  const depth = new Map<PalId, number>([[originId, 0]]);
-  const queue: PalId[] = [originId];
+  const depth = new Map<PalId, number>();
+  const queue: PalId[] = [];
+  for (const oid of originIds) {
+    if (!depth.has(oid)) {
+      depth.set(oid, 0);
+      queue.push(oid);
+    }
+  }
   let head = 0;
   while (head < queue.length) {
     const u = queue[head++];
@@ -87,6 +97,19 @@ function buildPlanFromEdgePairs(
     });
   }
 
+  for (const st of selfTargetIds) {
+    const selfRaw = graph.selfEdges.get(st);
+    if (!selfRaw || selfRaw.partners.length === 0) continue;
+    edges.push({
+      from: st,
+      to: st,
+      depthFrom: 0,
+      depthTo: 1,
+      partners: selfRaw.partners,
+      hasSpecial: selfRaw.hasSpecial,
+    });
+  }
+
   edges.sort(
     (a, b) =>
       a.depthFrom - b.depthFrom ||
@@ -97,17 +120,18 @@ function buildPlanFromEdgePairs(
   const targetSet = new Set(targetIds);
   const bridgeIds: PalId[] = [];
   for (const [node, deg] of outCount.entries()) {
-    if (node !== originId && deg >= 2) {
+    if (!originSet.has(node) && deg >= 2) {
       bridgeIds.push(node);
-    } else if (node !== originId && deg >= 1 && targetSet.has(node)) {
+    } else if (!originSet.has(node) && deg >= 1 && targetSet.has(node)) {
       bridgeIds.push(node);
     }
   }
 
-  let maxDepthUsed = 0;
+  let maxDepthUsed = selfTargetIds.length > 0 ? 1 : 0;
   let detourCount = 0;
+  const selfSet = new Set(selfTargetIds);
   for (const t of targetIds) {
-    const dt = depth.get(t) ?? 0;
+    const dt = selfSet.has(t) ? 1 : (depth.get(t) ?? 0);
     if (dt > maxDepthUsed) maxDepthUsed = dt;
     if (dt > (individualShortestDepths[t] ?? dt)) detourCount++;
   }
@@ -127,12 +151,12 @@ function buildPlanFromEdgePairs(
 }
 
 /**
- * Exact Directed Steiner Arborescence DP (Dreyfus-Wagner) for small target counts (k <= 8).
- * Finds minimum-edge arborescence rooted at originId covering all targets.
+ * Exact Directed Steiner Forest DP (Dreyfus-Wagner + optimal multi-origin partition) for k <= 8.
+ * Finds minimum-edge forest rooted at originIds covering all targets.
  */
-function solveSteinerExact(
+function solveSteinerForest(
   graph: BreedingGraph,
-  originId: PalId,
+  originIds: readonly PalId[],
   targets: readonly PalId[],
   candidateNodes: readonly PalId[],
   restrictedOut?: ReadonlyMap<PalId, readonly PalId[]>,
@@ -145,8 +169,10 @@ function solveSteinerExact(
   const idxOf = new Map<PalId, number>();
   for (let i = 0; i < n; i++) idxOf.set(nodes[i], i);
 
-  const originIdx = idxOf.get(originId);
-  if (originIdx === undefined) return null;
+  const originIndices = originIds
+    .map((id) => idxOf.get(id))
+    .filter((x): x is number => x !== undefined);
+  if (originIndices.length === 0) return null;
 
   const targetIndices = targets.map((t) => idxOf.get(t));
   if (targetIndices.some((x) => x === undefined)) return null;
@@ -256,7 +282,39 @@ function solveSteinerExact(
   }
 
   const fullMask = totalMasks - 1;
-  if (dp[fullMask][originIdx] >= INF) return null;
+  // Optimal partition across multiple origins (0 cost between separate origins)
+  const forestDp = new Int32Array(totalMasks).fill(INF);
+  const forestRoot = new Int32Array(totalMasks).fill(-1);
+  const forestSplit = new Int32Array(totalMasks).fill(0);
+
+  for (let mask = 1; mask < totalMasks; mask++) {
+    let bestCost = INF;
+    let bestOrigin = -1;
+    for (const oIdx of originIndices) {
+      const c = dp[mask][oIdx];
+      if (c < bestCost) {
+        bestCost = c;
+        bestOrigin = oIdx;
+      }
+    }
+    forestDp[mask] = bestCost;
+    forestRoot[mask] = bestOrigin;
+
+    if (originIndices.length > 1) {
+      for (let sub = (mask - 1) & mask; sub > 0; sub = (sub - 1) & mask) {
+        const other = mask ^ sub;
+        if (sub > other) continue;
+        const cand = forestDp[sub] + forestDp[other];
+        if (cand < forestDp[mask]) {
+          forestDp[mask] = cand;
+          forestSplit[mask] = sub;
+          forestRoot[mask] = -1;
+        }
+      }
+    }
+  }
+
+  if (forestDp[fullMask] >= INF) return null;
 
   const edges: [PalId, PalId][] = [];
   const addShortestPath = (u: number, v: number) => {
@@ -271,21 +329,32 @@ function solveSteinerExact(
     }
   };
 
-  const reconstruct = (mask: number, v: number) => {
+  const reconstructTree = (mask: number, v: number) => {
     const kind = bpType[mask][v];
     const arg = bpArg[mask][v];
     if (kind === 1) {
       addShortestPath(v, arg);
     } else if (kind === 2) {
-      reconstruct(arg, v);
-      reconstruct(mask ^ arg, v);
+      reconstructTree(arg, v);
+      reconstructTree(mask ^ arg, v);
     } else if (kind === 3) {
       addShortestPath(v, arg);
-      reconstruct(mask, arg);
+      reconstructTree(mask, arg);
     }
   };
 
-  reconstruct(fullMask, originIdx);
+  const reconstructForest = (mask: number) => {
+    const split = forestSplit[mask];
+    if (split > 0) {
+      reconstructForest(split);
+      reconstructForest(mask ^ split);
+    } else {
+      const r = forestRoot[mask];
+      if (r >= 0) reconstructTree(mask, r);
+    }
+  };
+
+  reconstructForest(fullMask);
   return edges;
 }
 
@@ -333,9 +402,18 @@ export function solveMultiTarget(
   onProgress?: (progress: EngineProgress) => void,
 ): MultiTargetResult {
   const t0 = nowMs();
-  const { originId, constraints } = request;
+  const { constraints } = request;
+  const rawOrigins =
+    request.originIds && request.originIds.length > 0
+      ? request.originIds
+      : [request.originId];
+  const origins = Array.from(
+    new Set(rawOrigins.filter((id) => fullGraph.speciesById.has(id))),
+  );
+  const originId = origins[0] ?? request.originId;
+  const originSet = new Set(origins);
   const uniqueTargets = Array.from(new Set(request.targetIds));
-  const protectedIds = new Set<PalId>([originId, ...uniqueTargets]);
+  const protectedIds = new Set<PalId>([...origins, ...uniqueTargets]);
 
   onProgress?.({
     phase: "filtering",
@@ -346,11 +424,12 @@ export function solveMultiTarget(
   });
 
   const filteredGraph = applyConstraints(fullGraph, constraints, protectedIds);
-  const forwardDist = computeForwardDistances(
-    filteredGraph,
-    originId,
-    constraints.maxDepth,
-  );
+  const { dist: forwardDist, nearestOrigin } =
+    computeMultiOriginForwardDistances(
+      filteredGraph,
+      origins,
+      constraints.maxDepth,
+    );
 
   onProgress?.({
     phase: "shortest-path",
@@ -361,58 +440,283 @@ export function solveMultiTarget(
   });
 
   const reachableTargetIds: PalId[] = [];
+  const sameOriginTargets: PalId[] = [];
   const unreachable: UnreachableTarget[] = [];
   const individualShortestDepths: Record<PalId, number> = {};
+  const bestOriginByTarget: Record<PalId, PalId> = {};
   const targetDags: Record<PalId, TargetDagResult> = {};
   const reverseDists = new Map<PalId, Map<PalId, number>>();
 
   let baselineIndividualSum = 0;
 
   for (const tid of uniqueTargets) {
-    const reach = classifyTargetReachability(
-      fullGraph,
-      filteredGraph,
-      originId,
-      tid,
-      constraints.maxDepth,
-      forwardDist,
-    );
-    if (!reach.reachable) {
-      unreachable.push({ targetId: tid, reason: reach.reason });
+    // Same-species breeding when target is also one of the origins (1 step)
+    if (originSet.has(tid)) {
+      const selfEdge = filteredGraph.selfEdges.get(tid);
+      if (selfEdge && selfEdge.partners.length > 0 && constraints.maxDepth >= 1) {
+        reachableTargetIds.push(tid);
+        sameOriginTargets.push(tid);
+        individualShortestDepths[tid] = 1;
+        bestOriginByTarget[tid] = tid;
+        baselineIndividualSum += 1;
+        reverseDists.set(tid, new Map([[tid, 0]]));
+        targetDags[tid] = {
+          originId: tid,
+          targetId: tid,
+          reachable: true,
+          shortestDepth: 1,
+          maxIncludedDepth: 1,
+          nodes: [
+            { palId: tid, depth: 0 },
+            { palId: tid, depth: 1 },
+          ],
+          edges: [selfEdge],
+          samplePaths: [[tid, tid]],
+          totalPathsEstimate: selfEdge.partners.length,
+          truncated: false,
+        };
+      } else {
+        unreachable.push({ targetId: tid, reason: "FILTERED_OUT" });
+        targetDags[tid] = {
+          originId: tid,
+          targetId: tid,
+          reachable: false,
+          unreachableReason: "FILTERED_OUT",
+          shortestDepth: null,
+          maxIncludedDepth: null,
+          nodes: [],
+          edges: [],
+          samplePaths: [],
+          totalPathsEstimate: 0,
+          truncated: false,
+        };
+      }
+      continue;
+    }
+
+    const dFiltered = forwardDist.get(tid);
+    if (dFiltered !== undefined && dFiltered <= constraints.maxDepth) {
+      const bestOrig = nearestOrigin.get(tid) ?? originId;
+      reachableTargetIds.push(tid);
+      individualShortestDepths[tid] = dFiltered;
+      bestOriginByTarget[tid] = bestOrig;
+      baselineIndividualSum += dFiltered;
+      reverseDists.set(
+        tid,
+        computeReverseDistances(filteredGraph, tid, constraints.maxDepth),
+      );
       targetDags[tid] = buildTargetDag(
         filteredGraph,
         fullGraph,
-        originId,
+        bestOrig,
         tid,
         {
           maxDepth: constraints.maxDepth,
           depthSlack: constraints.depthSlack,
           maxEnumeratedPaths: request.maxEnumeratedPaths,
         },
-        forwardDist,
       );
       continue;
     }
 
-    reachableTargetIds.push(tid);
-    individualShortestDepths[tid] = reach.shortestDepth;
-    baselineIndividualSum += reach.shortestDepth;
-    reverseDists.set(
-      tid,
-      computeReverseDistances(filteredGraph, tid, constraints.maxDepth),
-    );
-    targetDags[tid] = buildTargetDag(
-      filteredGraph,
-      fullGraph,
+    // Unreachable directly from all origins within maxDepth -> classify reason
+    const targetSpecies = fullGraph.speciesById.get(tid);
+    if (targetSpecies?.selfBreedOnly) {
+      unreachable.push({ targetId: tid, reason: "SELF_BREED_ONLY" });
+    } else {
+      const { dist: unboundedFiltered } = computeMultiOriginForwardDistances(
+        filteredGraph,
+        origins,
+        10,
+      );
+      if (unboundedFiltered.has(tid)) {
+        unreachable.push({ targetId: tid, reason: "DEPTH_EXCEEDED" });
+      } else {
+        const { dist: unboundedFull } = computeMultiOriginForwardDistances(
+          fullGraph,
+          origins,
+          10,
+        );
+        unreachable.push({
+          targetId: tid,
+          reason: unboundedFull.has(tid) ? "FILTERED_OUT" : "SELF_BREED_ONLY",
+        });
+      }
+    }
+    const reason = unreachable[unreachable.length - 1]!.reason;
+    targetDags[tid] = {
       originId,
-      tid,
-      {
-        maxDepth: constraints.maxDepth,
-        depthSlack: constraints.depthSlack,
-        maxEnumeratedPaths: request.maxEnumeratedPaths,
-      },
-      forwardDist,
-    );
+      targetId: tid,
+      reachable: false,
+      unreachableReason: reason,
+      shortestDepth: null,
+      maxIncludedDepth: null,
+      nodes: [],
+      edges: [],
+      samplePaths: [],
+      totalPathsEstimate: 0,
+      truncated: false,
+    };
+  }
+
+  // 0.5 Iterative target chaining:
+  // If target B exceeded maxDepth from all origins, but another target C was already reached
+  // (so the player will own C), allow chaining A -> ... -> C -> ... -> B when d(C, B) <= maxDepth.
+  const chainedTargets: Record<PalId, ChainedTargetInfo> = {};
+  const acquiredDepth = new Map<PalId, number>();
+  for (const tid of reachableTargetIds) {
+    if (!originSet.has(tid)) {
+      acquiredDepth.set(tid, individualShortestDepths[tid]);
+    }
+  }
+  const forwardFromTarget = new Map<PalId, ReadonlyMap<PalId, number>>();
+
+  const mergeChainedDag = (
+    prefixDag: TargetDagResult,
+    segmentDag: TargetDagResult,
+    viaDepth: number,
+    targetId: PalId,
+    totalDepth: number,
+  ): TargetDagResult => {
+    const nodeDepthMap = new Map<PalId, number>();
+    for (const n of prefixDag.nodes) {
+      const prev = nodeDepthMap.get(n.palId);
+      if (prev === undefined || n.depth < prev) {
+        nodeDepthMap.set(n.palId, n.depth);
+      }
+    }
+    for (const n of segmentDag.nodes) {
+      const shifted = viaDepth + n.depth;
+      const prev = nodeDepthMap.get(n.palId);
+      if (prev === undefined || shifted < prev) {
+        nodeDepthMap.set(n.palId, shifted);
+      }
+    }
+    const nodes: DagNode[] = Array.from(nodeDepthMap.entries())
+      .map(([palId, depth]) => ({ palId, depth }))
+      .sort((a, b) => a.depth - b.depth || a.palId.localeCompare(b.palId));
+
+    const edgeMap = new Map<string, TransitionEdge>();
+    for (const e of prefixDag.edges) edgeMap.set(`${e.from}\0${e.to}`, e);
+    for (const e of segmentDag.edges) edgeMap.set(`${e.from}\0${e.to}`, e);
+
+    return {
+      originId,
+      targetId,
+      reachable: true,
+      shortestDepth: totalDepth,
+      maxIncludedDepth: totalDepth + constraints.depthSlack,
+      nodes,
+      edges: Array.from(edgeMap.values()),
+      samplePaths: segmentDag.samplePaths,
+      totalPathsEstimate: Math.max(
+        1,
+        prefixDag.totalPathsEstimate * segmentDag.totalPathsEstimate,
+      ),
+      truncated: prefixDag.truncated || segmentDag.truncated,
+    };
+  };
+
+  let unlockedInRound = true;
+  while (unlockedInRound && acquiredDepth.size > 0) {
+    unlockedInRound = false;
+    for (const acqId of acquiredDepth.keys()) {
+      if (!forwardFromTarget.has(acqId)) {
+        forwardFromTarget.set(
+          acqId,
+          computeForwardDistances(filteredGraph, acqId, constraints.maxDepth),
+        );
+      }
+    }
+
+    const newlyUnlocked: Array<{
+      targetId: PalId;
+      viaTargetId: PalId;
+      segmentDepth: number;
+      totalDepth: number;
+    }> = [];
+
+    for (const u of unreachable) {
+      if (u.reason !== "DEPTH_EXCEEDED") continue;
+      let bestVia: PalId | null = null;
+      let bestSeg = INF;
+      let bestTotal = INF;
+
+      for (const [viaId, viaDepth] of acquiredDepth.entries()) {
+        if (viaId === u.targetId) continue;
+        const seg = forwardFromTarget.get(viaId)?.get(u.targetId);
+        if (seg === undefined || seg > constraints.maxDepth) continue;
+        const total = viaDepth + seg;
+        if (
+          total < bestTotal ||
+          (total === bestTotal && seg < bestSeg) ||
+          (total === bestTotal &&
+            seg === bestSeg &&
+            bestVia !== null &&
+            viaId.localeCompare(bestVia) < 0)
+        ) {
+          bestVia = viaId;
+          bestSeg = seg;
+          bestTotal = total;
+        }
+      }
+
+      if (bestVia !== null) {
+        newlyUnlocked.push({
+          targetId: u.targetId,
+          viaTargetId: bestVia,
+          segmentDepth: bestSeg,
+          totalDepth: bestTotal,
+        });
+      }
+    }
+
+    if (newlyUnlocked.length > 0) {
+      unlockedInRound = true;
+      const unlockedSet = new Set(newlyUnlocked.map((x) => x.targetId));
+      for (let i = unreachable.length - 1; i >= 0; i--) {
+        if (unlockedSet.has(unreachable[i].targetId)) {
+          unreachable.splice(i, 1);
+        }
+      }
+
+      for (const item of newlyUnlocked) {
+        reachableTargetIds.push(item.targetId);
+        individualShortestDepths[item.targetId] = item.totalDepth;
+        bestOriginByTarget[item.targetId] =
+          bestOriginByTarget[item.viaTargetId] ?? originId;
+        baselineIndividualSum += item.totalDepth;
+        acquiredDepth.set(item.targetId, item.totalDepth);
+        chainedTargets[item.targetId] = {
+          viaTargetId: item.viaTargetId,
+          segmentDepth: item.segmentDepth,
+          totalDepth: item.totalDepth,
+        };
+        reverseDists.set(
+          item.targetId,
+          computeReverseDistances(filteredGraph, item.targetId, constraints.maxDepth),
+        );
+        const segDag = buildTargetDag(
+          filteredGraph,
+          fullGraph,
+          item.viaTargetId,
+          item.targetId,
+          {
+            maxDepth: constraints.maxDepth,
+            depthSlack: constraints.depthSlack,
+            maxEnumeratedPaths: request.maxEnumeratedPaths,
+          },
+          forwardFromTarget.get(item.viaTargetId),
+        );
+        targetDags[item.targetId] = mergeChainedDag(
+          targetDags[item.viaTargetId],
+          segDag,
+          acquiredDepth.get(item.viaTargetId)!,
+          item.targetId,
+          item.totalDepth,
+        );
+      }
+    }
   }
 
   onProgress?.({
@@ -424,22 +728,25 @@ export function solveMultiTarget(
   });
 
   // 1. Common bridge hub ranking
-  const nonTrivialTargets = reachableTargetIds.filter((t) => t !== originId);
+  const crossTargets = reachableTargetIds.filter((t) => !originSet.has(t));
   const bridgeHubs: BridgeHubCandidate[] = [];
 
-  if (nonTrivialTargets.length >= 2) {
+  if (crossTargets.length >= 2) {
     for (const [midId, dAM] of forwardDist.entries()) {
-      if (midId === originId || dAM === 0 || dAM >= constraints.maxDepth) continue;
+      if (originSet.has(midId) || dAM === 0 || dAM > constraints.maxDepth) continue;
       const covered: PalId[] = [];
       let sumMB = 0;
       let sumIndivCovered = 0;
       let detourCount = 0;
 
-      for (const tid of nonTrivialTargets) {
+      for (const tid of crossTargets) {
         const dMB = reverseDists.get(tid)?.get(midId);
         if (dMB === undefined) continue;
         const indiv = individualShortestDepths[tid];
-        const limit = Math.min(constraints.maxDepth, indiv + constraints.depthSlack);
+        const isChained = Boolean(chainedTargets[tid]);
+        const limit = isChained
+          ? indiv + constraints.depthSlack
+          : Math.min(constraints.maxDepth, indiv + constraints.depthSlack);
         if (dAM + dMB <= limit) {
           covered.push(tid);
           sumMB += dMB;
@@ -451,13 +758,13 @@ export function solveMultiTarget(
       if (covered.length >= 2) {
         const totalCoveredSteps = dAM + sumMB;
         const savedSteps = Math.max(0, sumIndivCovered - totalCoveredSteps);
-        const uncoveredSum = nonTrivialTargets
+        const uncoveredSum = crossTargets
           .filter((t) => !covered.includes(t))
           .reduce((acc, t) => acc + individualShortestDepths[t], 0);
         bridgeHubs.push({
           bridgeId: midId,
           coveredTargetIds: covered,
-          totalReachableTargets: nonTrivialTargets.length,
+          totalReachableTargets: crossTargets.length,
           depthFromOrigin: dAM,
           depthSumToTargets: sumMB,
           totalPlanSteps: totalCoveredSteps + uncoveredSum,
@@ -477,73 +784,144 @@ export function solveMultiTarget(
     );
   }
 
-  // 2. Integrated Plans (Exact Steiner DP for k <= 8, Heuristic for k > 8)
-  const solverMode: SolverMode = nonTrivialTargets.length <= 8 ? "exact" : "heuristic";
+  // 2. Integrated Plans (Exact Steiner Forest DP for k <= 8, Heuristic for k > 8)
+  const solverMode: SolverMode = crossTargets.length <= 8 ? "exact" : "heuristic";
   const minStepsPlans: IntegratedPlan[] = [];
   let preserveShortestPlan: IntegratedPlan | null = null;
 
-  if (nonTrivialTargets.length > 0) {
-    // Candidate node pool: union of all bounded target DAGs (compact & exact for bounded depth!)
-    const candidateSet = new Set<PalId>([originId]);
+  if (crossTargets.length === 0 && sameOriginTargets.length > 0) {
+    const selfOnlyPlan = buildPlanFromEdgePairs(
+      "plan-1",
+      "경로 1",
+      origins,
+      reachableTargetIds,
+      [],
+      sameOriginTargets,
+      filteredGraph,
+      baselineIndividualSum,
+      individualShortestDepths,
+    );
+    minStepsPlans.push(selfOnlyPlan);
+    preserveShortestPlan = buildPlanFromEdgePairs(
+      "plan-preserve-shortest",
+      "개별 최단안",
+      origins,
+      reachableTargetIds,
+      [],
+      sameOriginTargets,
+      filteredGraph,
+      baselineIndividualSum,
+      individualShortestDepths,
+    );
+  } else if (crossTargets.length > 0) {
+    // Candidate node pool: all origins + union of all bounded target DAGs
+    const candidateSet = new Set<PalId>(origins);
     const shortestOnlyOut = new Map<PalId, Set<PalId>>();
 
-    for (const tid of nonTrivialTargets) {
+    for (const tid of crossTargets) {
       const dag = targetDags[tid];
       for (const n of dag.nodes) candidateSet.add(n.palId);
-      const dMin = individualShortestDepths[tid];
+      const chain = chainedTargets[tid];
       const rDist = reverseDists.get(tid)!;
-      for (const e of dag.edges) {
-        const dA = forwardDist.get(e.from);
-        const dB = rDist.get(e.to);
-        if (dA !== undefined && dB !== undefined && dA + 1 + dB === dMin) {
-          let s = shortestOnlyOut.get(e.from);
-          if (!s) {
-            s = new Set();
-            shortestOnlyOut.set(e.from, s);
+      if (chain) {
+        const viaForward = forwardFromTarget.get(chain.viaTargetId);
+        for (const e of dag.edges) {
+          const dFromVia = viaForward?.get(e.from);
+          const dToB = rDist.get(e.to);
+          if (
+            dFromVia !== undefined &&
+            dToB !== undefined &&
+            dFromVia + 1 + dToB === chain.segmentDepth
+          ) {
+            let s = shortestOnlyOut.get(e.from);
+            if (!s) {
+              s = new Set();
+              shortestOnlyOut.set(e.from, s);
+            }
+            s.add(e.to);
           }
-          s.add(e.to);
+        }
+      } else {
+        const dMin = individualShortestDepths[tid];
+        for (const e of dag.edges) {
+          const dA = forwardDist.get(e.from);
+          const dB = rDist.get(e.to);
+          if (dA !== undefined && dB !== undefined && dA + 1 + dB === dMin) {
+            let s = shortestOnlyOut.get(e.from);
+            if (!s) {
+              s = new Set();
+              shortestOnlyOut.set(e.from, s);
+            }
+            s.add(e.to);
+          }
         }
       }
     }
 
     const candidateNodes = Array.from(candidateSet);
+    const crossTargetSet = new Set(crossTargets);
 
     if (solverMode === "exact") {
-      const primaryEdges = solveSteinerExact(
+      const primaryEdges = solveSteinerForest(
         filteredGraph,
-        originId,
-        nonTrivialTargets,
+        origins,
+        crossTargets,
         candidateNodes,
       );
       if (primaryEdges) {
         const plan1 = buildPlanFromEdgePairs(
           "plan-1",
-          "최소 단계 통합안 #1",
-          originId,
-          nonTrivialTargets,
+          "경로 1",
+          origins,
+          reachableTargetIds,
           primaryEdges,
+          sameOriginTargets,
           filteredGraph,
           baselineIndividualSum,
           individualShortestDepths,
         );
         minStepsPlans.push(plan1);
 
-        // Generate up to 2 alternative Pareto plans by banning primary bridge(s)
+        // Generate an alternative route by avoiding primary bridge (or disabling outgoing relay from a target)
         if (plan1.bridgeIds.length > 0) {
-          const altNodes = candidateNodes.filter((id) => id !== plan1.bridgeIds[0]);
-          const altEdges = solveSteinerExact(
-            filteredGraph,
-            originId,
-            nonTrivialTargets,
-            altNodes,
-          );
+          const primaryBridge = plan1.bridgeIds[0];
+          let altEdges: [PalId, PalId][] | null = null;
+          if (!crossTargetSet.has(primaryBridge)) {
+            const altNodes = candidateNodes.filter((id) => id !== primaryBridge);
+            altEdges = solveSteinerForest(
+              filteredGraph,
+              origins,
+              crossTargets,
+              altNodes,
+            );
+          } else {
+            const noRelayOut = new Map<PalId, PalId[]>();
+            for (const u of candidateNodes) {
+              if (u === primaryBridge) {
+                noRelayOut.set(u, []);
+              } else {
+                const outs = (filteredGraph.outEdges.get(u) ?? [])
+                  .filter((e) => candidateSet.has(e.to))
+                  .map((e) => e.to);
+                noRelayOut.set(u, outs);
+              }
+            }
+            altEdges = solveSteinerForest(
+              filteredGraph,
+              origins,
+              crossTargets,
+              candidateNodes,
+              noRelayOut,
+            );
+          }
           if (altEdges) {
             const plan2 = buildPlanFromEdgePairs(
               "plan-2",
-              "대안 통합안 #2",
-              originId,
-              nonTrivialTargets,
+              "경로 2",
+              origins,
+              reachableTargetIds,
               altEdges,
+              sameOriginTargets,
               filteredGraph,
               baselineIndividualSum,
               individualShortestDepths,
@@ -558,35 +936,37 @@ export function solveMultiTarget(
       for (const [u, s] of shortestOnlyOut.entries()) {
         restrictedMap.set(u, Array.from(s));
       }
-      const shortestPreservedEdges = solveSteinerExact(
+      const shortestPreservedEdges = solveSteinerForest(
         filteredGraph,
-        originId,
-        nonTrivialTargets,
+        origins,
+        crossTargets,
         candidateNodes,
         restrictedMap,
       );
       if (shortestPreservedEdges) {
         preserveShortestPlan = buildPlanFromEdgePairs(
           "plan-preserve-shortest",
-          "개별 최단 보존안",
-          originId,
-          nonTrivialTargets,
+          "개별 최단안",
+          origins,
+          reachableTargetIds,
           shortestPreservedEdges,
+          sameOriginTargets,
           filteredGraph,
           baselineIndividualSum,
           individualShortestDepths,
         );
       }
     } else {
-      // Heuristic for k > 8: pick top bridge hub if it saves steps + direct shortest paths for rest
+      // Heuristic for k > 8: pick top bridge hub if it saves steps + direct/chained shortest paths for rest
       const edgePairs: [PalId, PalId][] = [];
       const topHub = bridgeHubs[0];
       const covered = new Set<PalId>();
       if (topHub && topHub.savedSteps > 0) {
+        const hubOrig = nearestOrigin.get(topHub.bridgeId) ?? originId;
         edgePairs.push(
           ...shortestPathEdges(
             filteredGraph,
-            originId,
+            hubOrig,
             topHub.bridgeId,
             constraints.maxDepth,
           ),
@@ -603,20 +983,34 @@ export function solveMultiTarget(
           covered.add(tid);
         }
       }
-      for (const tid of nonTrivialTargets) {
+      for (const tid of crossTargets) {
         if (!covered.has(tid)) {
-          edgePairs.push(
-            ...shortestPathEdges(filteredGraph, originId, tid, constraints.maxDepth),
-          );
+          const chain = chainedTargets[tid];
+          if (chain) {
+            edgePairs.push(
+              ...shortestPathEdges(
+                filteredGraph,
+                chain.viaTargetId,
+                tid,
+                constraints.maxDepth,
+              ),
+            );
+          } else {
+            const bestOrig = bestOriginByTarget[tid] ?? originId;
+            edgePairs.push(
+              ...shortestPathEdges(filteredGraph, bestOrig, tid, constraints.maxDepth),
+            );
+          }
         }
       }
       minStepsPlans.push(
         buildPlanFromEdgePairs(
           "plan-heuristic-1",
-          "허브 기반 통합안 (근사)",
-          originId,
-          nonTrivialTargets,
+          "추천 통합안",
+          origins,
+          reachableTargetIds,
           edgePairs,
+          sameOriginTargets,
           filteredGraph,
           baselineIndividualSum,
           individualShortestDepths,
@@ -624,17 +1018,31 @@ export function solveMultiTarget(
       );
 
       const directEdges: [PalId, PalId][] = [];
-      for (const tid of nonTrivialTargets) {
-        directEdges.push(
-          ...shortestPathEdges(filteredGraph, originId, tid, constraints.maxDepth),
-        );
+      for (const tid of crossTargets) {
+        const chain = chainedTargets[tid];
+        if (chain) {
+          directEdges.push(
+            ...shortestPathEdges(
+              filteredGraph,
+              chain.viaTargetId,
+              tid,
+              constraints.maxDepth,
+            ),
+          );
+        } else {
+          const bestOrig = bestOriginByTarget[tid] ?? originId;
+          directEdges.push(
+            ...shortestPathEdges(filteredGraph, bestOrig, tid, constraints.maxDepth),
+          );
+        }
       }
       preserveShortestPlan = buildPlanFromEdgePairs(
         "plan-preserve-shortest",
-        "개별 최단 보존안",
-        originId,
-        nonTrivialTargets,
+        "개별 최단안",
+        origins,
+        reachableTargetIds,
         directEdges,
+        sameOriginTargets,
         filteredGraph,
         baselineIndividualSum,
         individualShortestDepths,
@@ -653,8 +1061,11 @@ export function solveMultiTarget(
 
   return {
     originId,
+    originIds: origins,
     targetIds: uniqueTargets,
     reachableTargetIds,
+    bestOriginByTarget,
+    chainedTargets,
     unreachable,
     individualShortestDepths,
     baselineIndividualSum,

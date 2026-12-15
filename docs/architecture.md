@@ -93,8 +93,8 @@
 
 ### 3.4 1:N 공통 다리 파레토 탐색 (`solveMultiTarget`)
 
-1. **개별 최단 기준선 계산**: 도달 가능한 모든 `Bi`에 대해 `d_min(A, Bi)`와 `sum_min = sum(d_min(A, Bi))`를 산출합니다.
-2. **공통 다리 허브 랭킹**: `A`에서 `maxBridgeDepth` 이내 도달 가능한 모든 중간 종 `M`에 대해, 각 `Bi`까지의 최단 거리 `d(M, Bi)`를 계산합니다.
+1. **개별 최단 기준선 및 보유 목표 경유 연쇄 탐색**: 도달 가능한 모든 `Bi`에 대해 `d_min(A, Bi)`를 산출합니다. 출발 팰 `A`에서 직접 `maxDepth`를 초과(`DEPTH_EXCEEDED`)한 목표라도, 이미 도달한 다른 목표 `C`를 보유한 것으로 간주해 `d(C, Bi) <= maxDepth`이면 `A -> ... -> C -> ... -> Bi` 연쇄 도달(`chainedTargets`)로 포함합니다(`SELF_BREED_ONLY`·`FILTERED_OUT` 제외).
+2. **공통 다리 허브 랭킹**: `A`에서 `maxDepth` 이내 도달 가능한 모든 중간 종 `M`에 대해, 각 `Bi`까지의 최단 거리 `d(M, Bi)`를 계산합니다.
    - `coveredTargets`: `d(A, M) + d(M, Bi) <= min(maxDepth, d_min(A, Bi) + depthSlack)`인 타겟 집합.
    - `savedSteps`: `sum_{Bi in covered} d_min(A, Bi) - (d(A, M) + sum_{Bi in covered} d(M, Bi))`.
    - `coveredTargets.length >= 2`이고 `savedSteps > 0`인 후보를 우선 정렬하되, 절감 단계가 0이어도 공통 분기가 생기는 후보를 구분 표시합니다.

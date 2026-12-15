@@ -21,6 +21,7 @@ export interface UseBreedingWorkerReturn {
   diagnostic: DiagnosticState;
   solve: (request: MultiTargetRequest) => void;
   cancel: () => void;
+  clearResult: () => void;
   retryInit: () => void;
 }
 
@@ -282,6 +283,22 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     }));
   }, []);
 
+  const clearResult = useCallback(() => {
+    const curr = reqSeqRef.current;
+    reqSeqRef.current = curr + 1;
+    lastRequestRef.current = null;
+    workerRef.current?.postMessage({ type: "CANCEL", requestId: curr });
+    setResult(null);
+    setDiagnostic((prev) => ({
+      ...prev,
+      status: "idle",
+      phase: "idle",
+      progressPercent: 0,
+      unreachable: [],
+      error: undefined,
+    }));
+  }, []);
+
   const retryInit = useCallback(() => {
     if (ready && lastRequestRef.current) {
       solve(lastRequestRef.current);
@@ -298,6 +315,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     diagnostic,
     solve,
     cancel,
+    clearResult,
     retryInit,
   };
 }

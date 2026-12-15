@@ -274,4 +274,100 @@ describe("1:N Pareto solver on real Steam dataset", () => {
     expect(result.minStepsPlans.length).toBeGreaterThanOrEqual(1);
     expect(result.elapsedMs).toBeLessThan(2000);
   });
+
+  it("chains through already-acquired targets when direct depth exceeds maxDepth", () => {
+    const chainDataset: BreedingDataset = {
+      version: "chain-fixture",
+      sourceKind: "fixture",
+      sourceAdapter: "test",
+      sourceRef: "chain",
+      generatedAt: "2026-01-01T00:00:00Z",
+      sha256: "chain",
+      species: [
+        { id: "Origin", dexNo: "001", dexNumber: 1, dexSuffix: "", nameKo: "출발", nameEn: "Origin", elements: ["neutral"], combiRank: 100, combiRankOrder: 1, selfBreedOnly: false, uniqueOnly: false },
+        { id: "Helper1", dexNo: "002", dexNumber: 2, dexSuffix: "", nameKo: "헬퍼1", nameEn: "Helper1", elements: ["neutral"], combiRank: 900, combiRankOrder: 2, selfBreedOnly: true, uniqueOnly: false },
+        { id: "Mid1", dexNo: "003", dexNumber: 3, dexSuffix: "", nameKo: "중간1", nameEn: "Mid1", elements: ["fire"], combiRank: 500, combiRankOrder: 3, selfBreedOnly: false, uniqueOnly: true },
+        { id: "TargetC", dexNo: "004", dexNumber: 4, dexSuffix: "", nameKo: "목표C", nameEn: "TargetC", elements: ["water"], combiRank: 600, combiRankOrder: 4, selfBreedOnly: false, uniqueOnly: true },
+        { id: "Mid2", dexNo: "005", dexNumber: 5, dexSuffix: "", nameKo: "중간2", nameEn: "Mid2", elements: ["grass"], combiRank: 700, combiRankOrder: 5, selfBreedOnly: false, uniqueOnly: true },
+        { id: "TargetB", dexNo: "006", dexNumber: 6, dexSuffix: "", nameKo: "목표B", nameEn: "TargetB", elements: ["dragon"], combiRank: 800, combiRankOrder: 6, selfBreedOnly: false, uniqueOnly: true },
+        { id: "SelfOnly", dexNo: "007", dexNumber: 7, dexSuffix: "", nameKo: "동종전용", nameEn: "SelfOnly", elements: ["ice"], combiRank: 50, combiRankOrder: 7, selfBreedOnly: true, uniqueOnly: false },
+      ],
+      specialCombinations: [
+        { parentA: "Origin", parentB: "Helper1", child: "Mid1", genderRule: "ANY" },
+        { parentA: "Mid1", parentB: "Helper1", child: "TargetC", genderRule: "ANY" },
+        { parentA: "TargetC", parentB: "Helper1", child: "Mid2", genderRule: "ANY" },
+        { parentA: "Mid2", parentB: "Helper1", child: "TargetB", genderRule: "ANY" },
+      ],
+    };
+    const chainGraph = buildBreedingGraph(chainDataset);
+
+    // Without TargetC, TargetB is 4 steps away -> DEPTH_EXCEEDED at maxDepth=2
+    const alone = solveMultiTarget(chainGraph, {
+      originId: "Origin",
+      targetIds: ["TargetB"],
+      constraints: { maxDepth: 2, depthSlack: 0, excludedPalIds: [] },
+    });
+    expect(alone.reachableTargetIds).toHaveLength(0);
+    expect(alone.unreachable).toEqual([
+      { targetId: "TargetB", reason: "DEPTH_EXCEEDED" },
+    ]);
+
+    // With TargetC selected, TargetC unlocks TargetB via chaining (2 + 2 = 4 steps)
+    const chained = solveMultiTarget(chainGraph, {
+      originId: "Origin",
+      targetIds: ["TargetB", "TargetC", "SelfOnly"],
+      constraints: { maxDepth: 2, depthSlack: 0, excludedPalIds: [] },
+    });
+    expect(chained.reachableTargetIds).toEqual(
+      expect.arrayContaining(["TargetC", "TargetB"]),
+    );
+    expect(chained.unreachable).toEqual([
+      { targetId: "SelfOnly", reason: "SELF_BREED_ONLY" },
+    ]);
+    expect(chained.chainedTargets["TargetB"]).toEqual({
+      viaTargetId: "TargetC",
+      segmentDepth: 2,
+      totalDepth: 4,
+    });
+    expect(chained.targetDags["TargetB"]?.reachable).toBe(true);
+    expect(chained.minStepsPlans[0]?.coveredTargetIds).toEqual(
+      expect.arrayContaining(["TargetC", "TargetB"]),
+    );
+    expect(chained.minStepsPlans[0]?.totalSteps).toBe(4);
+  });
+
+  it("supports multiple origins and finds optimal multi-origin forest", () => {
+    const result = solveMultiTarget(REAL_GRAPH, {
+      originId: "JetDragon",
+      originIds: ["JetDragon", "SheepBall"],
+      targetIds: ["Anubis", "PinkCat"],
+      constraints: { maxDepth: 3, depthSlack: 0, excludedPalIds: [] },
+    });
+
+    expect(result.originIds).toEqual(["JetDragon", "SheepBall"]);
+    expect(result.reachableTargetIds).toEqual(
+      expect.arrayContaining(["Anubis", "PinkCat"]),
+    );
+    expect(result.minStepsPlans.length).toBeGreaterThanOrEqual(1);
+    // JetDragon -> Anubis (1 step) and SheepBall -> PinkCat (1 step) = 2 steps total
+    expect(result.minStepsPlans[0]!.totalSteps).toBeLessThanOrEqual(2);
+  });
+
+  it("supports same-species breeding when origin and target are the same Pal", () => {
+    const result = solveMultiTarget(REAL_GRAPH, {
+      originId: "Anubis",
+      originIds: ["Anubis"],
+      targetIds: ["Anubis"],
+      constraints: { maxDepth: 3, depthSlack: 0, excludedPalIds: [] },
+    });
+
+    expect(result.reachableTargetIds).toEqual(["Anubis"]);
+    expect(result.unreachable).toHaveLength(0);
+    expect(result.individualShortestDepths["Anubis"]).toBe(1);
+    expect(result.minStepsPlans).toHaveLength(1);
+    const selfEdge = result.minStepsPlans[0]!.edges[0];
+    expect(selfEdge?.from).toBe("Anubis");
+    expect(selfEdge?.to).toBe("Anubis");
+    expect(selfEdge?.partners.some((p) => p.partnerId === "Anubis")).toBe(true);
+  });
 });

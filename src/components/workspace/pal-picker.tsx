@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CloseIcon, PalToken, SearchInput } from "@/components/ui";
+import { useEffect, useMemo, useState } from "react";
+import { Button, CloseIcon, PalToken, SearchInput } from "@/components/ui";
 import type { PalSpecies } from "@/data/schema";
 import { PAL_ELEMENTS, type PalElementId } from "@/design-system/tokens";
 
@@ -27,6 +27,17 @@ export function PalPicker({
   const [query, setQuery] = useState("");
   const [elementFilter, setElementFilter] = useState<PalElementId | "all">("all");
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const disabledSet = useMemo(() => new Set(disabledIds), [disabledIds]);
 
@@ -46,6 +57,11 @@ export function PalPicker({
       );
     });
   }, [species, disabledSet, elementFilter, query]);
+
+  const resetFilters = () => {
+    setQuery("");
+    setElementFilter("all");
+  };
 
   return (
     <div
@@ -81,7 +97,24 @@ export function PalPicker({
             label="팰 검색"
             value={query}
             onChange={setQuery}
-            placeholder="한글명 · 영문명 · 도감번호(#100) 검색..."
+            placeholder="팰 이름 또는 도감번호 검색"
+            autoFocus
+            hint={
+              filtered.length === 1
+                ? "Enter 키로 바로 선택할 수 있습니다."
+                : undefined
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && filtered.length === 1) {
+                e.preventDefault();
+                onSelect(filtered[0]!.id);
+                if (mode === "single") {
+                  onClose();
+                } else {
+                  setQuery("");
+                }
+              }
+            }}
           />
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -89,7 +122,7 @@ export function PalPicker({
               type="button"
               onClick={() => setElementFilter("all")}
               className={[
-                "shrink-0 px-2.5 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer",
+                "shrink-0 px-2.5 py-1.5 rounded-[var(--radius-xs)] text-[13px] font-medium transition-colors cursor-pointer",
                 elementFilter === "all"
                   ? "bg-[var(--accent-signal)] text-[var(--ink-inverse)] font-semibold"
                   : "bg-[var(--surface-input)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
@@ -105,7 +138,7 @@ export function PalPicker({
                   type="button"
                   onClick={() => setElementFilter(active ? "all" : el.id)}
                   className={[
-                    "shrink-0 px-2 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer border",
+                    "shrink-0 px-2.5 py-1.5 rounded-[var(--radius-xs)] text-[13px] font-medium transition-colors cursor-pointer border",
                     active
                       ? "bg-[var(--surface-raised)] text-[var(--ink-primary)] border-[var(--accent-signal)]"
                       : "bg-[var(--surface-input)] text-[var(--ink-secondary)] border-transparent hover:text-[var(--ink-primary)]",
@@ -120,8 +153,13 @@ export function PalPicker({
 
         <div className="flex-1 overflow-y-auto p-3">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-[13px] text-[var(--ink-muted)]">
-              조건에 일치하는 팰이 없습니다. 검색어나 속성 필터를 조정해 주세요.
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
+              <p className="text-[13px] text-[var(--ink-muted)]">
+                조건에 맞는 팰이 없습니다.
+              </p>
+              <Button variant="secondary" size="sm" onClick={resetFilters}>
+                필터 초기화
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
@@ -134,16 +172,15 @@ export function PalPicker({
                     nameKo={sp.nameKo}
                     elements={sp.elements}
                     iconUrl={sp.iconUrl}
-                    combiRank={sp.combiRank}
                     density="row"
                     roleVariant={isSelected ? "origin" : "target"}
                     selected={isSelected}
                     rightText={
                       sp.selfBreedOnly
-                        ? "동종전용"
+                        ? "동종 전용"
                         : isSelected
                           ? "선택됨"
-                          : `R${sp.combiRank}`
+                          : ""
                     }
                     onSelect={() => {
                       onSelect(sp.id);

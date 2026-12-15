@@ -10,7 +10,6 @@ import {
   GraphSkeleton,
   MetricChip,
   PalAvatar,
-  PalSphereMark,
   PalToken,
   RefreshIcon,
   SegmentedControl,
@@ -23,6 +22,7 @@ import {
 import type { PalSpecies } from "@/data/schema";
 import type {
   BridgeHubCandidate,
+  ChainedTargetInfo,
   IntegratedPlan,
   TargetDagResult,
 } from "@/engine/types";
@@ -33,13 +33,14 @@ import {
   type GraphNodeItem,
 } from "./lineage-graph";
 import { PalPicker } from "./pal-picker";
+import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
 
 type DepthSlack = "0" | "1" | "2";
 type MaxDepthOption = "2" | "3" | "4" | "5";
-type PlanTab = "min-steps" | "preserve-shortest" | "hub-ranking" | "single-dag";
-type PickerTarget = "origin" | "targets" | "excluded" | null;
+type PlanTab = "min-steps" | "preserve-shortest" | "hub-ranking" | "single-route";
+type PickerTarget = "origins" | "targets" | "excluded" | null;
 
-const DEFAULT_ORIGIN = "SheepBall";
+const DEFAULT_ORIGINS = ["SheepBall"];
 const DEFAULT_TARGETS = ["Anubis", "Umihebi", "KingBahamut"];
 
 const DEPTH_SLACK_OPTIONS: readonly SegmentedOption<DepthSlack>[] = [
@@ -57,38 +58,46 @@ const MAX_DEPTH_OPTIONS: readonly SegmentedOption<MaxDepthOption>[] = [
 
 const UNREACHABLE_LABELS: Record<string, string> = {
   SELF_BREED_ONLY: "동종 전용",
-  FILTERED_OUT: "필터 제외",
-  DEPTH_EXCEEDED: "깊이 초과",
+  FILTERED_OUT: "제외됨",
+  DEPTH_EXCEEDED: "단계 초과",
 };
 
 function buildPlanGraph(
   plan: IntegratedPlan,
-  originId: string,
+  originIds: readonly string[],
   targetIds: readonly string[],
+  chainedTargets: Readonly<Record<string, ChainedTargetInfo>>,
   speciesById: ReadonlyMap<string, PalSpecies>,
 ): { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] } {
+  const originSet = new Set(originIds);
   const targetSet = new Set(targetIds);
   const bridgeSet = new Set(plan.bridgeIds);
-  const depthByPal = new Map<string, number>([[originId, 0]]);
+  const nodeMap = new Map<string, { palId: string; depth: number; isSelfTarget?: boolean }>();
   const outCount = new Map<string, number>();
 
   for (const edge of plan.edges) {
-    if (!depthByPal.has(edge.from)) {
-      depthByPal.set(edge.from, edge.depthFrom);
+    const fromKey = `${edge.from}@${edge.depthFrom}`;
+    const toKey = `${edge.to}@${edge.depthTo}`;
+    if (!nodeMap.has(fromKey)) {
+      nodeMap.set(fromKey, { palId: edge.from, depth: edge.depthFrom });
     }
-    const prev = depthByPal.get(edge.to);
-    if (prev === undefined || edge.depthTo < prev) {
-      depthByPal.set(edge.to, edge.depthTo);
+    if (!nodeMap.has(toKey)) {
+      nodeMap.set(toKey, {
+        palId: edge.to,
+        depth: edge.depthTo,
+        isSelfTarget: edge.from === edge.to,
+      });
     }
-    outCount.set(edge.from, (outCount.get(edge.from) ?? 0) + 1);
+    outCount.set(fromKey, (outCount.get(fromKey) ?? 0) + 1);
   }
 
   const nodes: GraphNodeItem[] = [];
-  for (const [palId, depth] of depthByPal.entries()) {
-    const sp = speciesById.get(palId);
-    const isOrigin = palId === originId;
+  for (const [nodeKey, info] of nodeMap.entries()) {
+    const { palId, depth, isSelfTarget } = info;
+    const isOrigin = depth === 0 && originSet.has(palId);
     const isBridge = !isOrigin && bridgeSet.has(palId);
     const isTarget = !isOrigin && targetSet.has(palId);
+    const chain = chainedTargets[palId];
 
     const role = isOrigin
       ? "origin"
@@ -98,17 +107,26 @@ function buildPlanGraph(
           ? "target"
           : "intermediate";
 
-    let subtitle = sp ? `Rank ${sp.combiRank}` : "";
+    let subtitle = "중간 팰";
     if (isOrigin) {
-      subtitle = "출발 팰 (고정)";
+      subtitle = "출발 팰";
+    } else if (isSelfTarget) {
+      subtitle = "동종 교배 1단계";
+    } else if (isBridge && isTarget) {
+      subtitle = "목표 및 경유 팰";
     } else if (isBridge) {
-      const branches = outCount.get(palId) ?? 0;
-      subtitle = `공통 다리 · ${branches}갈래 분기`;
+      const branches = outCount.get(nodeKey) ?? 0;
+      subtitle = `${branches}갈래 공통 분기`;
+    } else if (isTarget && chain) {
+      const viaName =
+        speciesById.get(chain.viaTargetId)?.nameKo ?? chain.viaTargetId;
+      subtitle = `${viaName} 경유 ${depth}단계`;
     } else if (isTarget) {
-      subtitle = `목적지 · ${depth}단계 도달`;
+      subtitle = `${depth}단계 도달`;
     }
 
     nodes.push({
+      id: nodeKey,
       palId,
       depth,
       role,
@@ -119,9 +137,11 @@ function buildPlanGraph(
   }
 
   const edges: GraphEdgeItem[] = plan.edges.map((e) => ({
-    id: `${e.from}->${e.to}`,
+    id: `${e.from}@${e.depthFrom}->${e.to}@${e.depthTo}`,
     from: e.from,
     to: e.to,
+    fromNodeId: `${e.from}@${e.depthFrom}`,
+    toNodeId: `${e.to}@${e.depthTo}`,
     partners: e.partners,
     hasSpecial: e.hasSpecial,
     isBridgePath: bridgeSet.has(e.from) || bridgeSet.has(e.to),
@@ -130,27 +150,47 @@ function buildPlanGraph(
   return { nodes, edges };
 }
 
-function buildSingleDagGraph(
-  dag: TargetDagResult,
+function buildSingleRouteGraph(
+  route: TargetDagResult,
+  chained: ChainedTargetInfo | undefined,
   speciesById: ReadonlyMap<string, PalSpecies>,
 ): { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] } {
-  const nodes: GraphNodeItem[] = dag.nodes.map((n) => {
-    const sp = speciesById.get(n.palId);
-    const role =
-      n.palId === dag.originId
-        ? "origin"
-        : n.palId === dag.targetId
-          ? "target"
+  const isSelfRoute = route.originId === route.targetId;
+  const depthOfPal = new Map<string, number>();
+  for (const n of route.nodes) {
+    if (!depthOfPal.has(n.palId) || n.depth < depthOfPal.get(n.palId)!) {
+      depthOfPal.set(n.palId, n.depth);
+    }
+  }
+
+  const nodes: GraphNodeItem[] = route.nodes.map((n) => {
+    const isOrigin = n.depth === 0 && n.palId === route.originId;
+    const isTarget =
+      (isSelfRoute ? n.depth > 0 : true) && n.palId === route.targetId;
+    const role = isOrigin
+      ? "origin"
+      : isTarget
+        ? "target"
+        : chained && n.palId === chained.viaTargetId
+          ? "bridge"
           : "intermediate";
+    const viaName = chained
+      ? (speciesById.get(chained.viaTargetId)?.nameKo ?? chained.viaTargetId)
+      : "";
     const subtitle =
       role === "origin"
         ? "출발 팰"
-        : role === "target"
-          ? `목적지 · 최단 ${dag.shortestDepth ?? n.depth}단계`
-          : sp
-            ? `중간 팰 · Rank ${sp.combiRank}`
+        : role === "bridge"
+          ? "보유 경유 팰"
+          : role === "target"
+            ? isSelfRoute
+              ? "동종 교배 1단계"
+              : chained
+                ? `${viaName} 경유 ${route.shortestDepth ?? n.depth}단계`
+                : `최단 ${route.shortestDepth ?? n.depth}단계`
             : "중간 팰";
     return {
+      id: `${n.palId}@${n.depth}`,
       palId: n.palId,
       depth: n.depth,
       role,
@@ -158,23 +198,29 @@ function buildSingleDagGraph(
     };
   });
 
-  const edges: GraphEdgeItem[] = dag.edges.map((e) => ({
-    id: `${e.from}->${e.to}`,
-    from: e.from,
-    to: e.to,
-    partners: e.partners,
-    hasSpecial: e.hasSpecial,
-    isBridgePath: e.hasSpecial,
-  }));
+  const edges: GraphEdgeItem[] = route.edges.map((e) => {
+    const fromDepth = isSelfRoute && e.from === e.to ? 0 : (depthOfPal.get(e.from) ?? 0);
+    const toDepth = isSelfRoute && e.from === e.to ? 1 : (depthOfPal.get(e.to) ?? 1);
+    return {
+      id: `${e.from}@${fromDepth}->${e.to}@${toDepth}`,
+      from: e.from,
+      to: e.to,
+      fromNodeId: `${e.from}@${fromDepth}`,
+      toNodeId: `${e.to}@${toDepth}`,
+      partners: e.partners,
+      hasSpecial: e.hasSpecial,
+      isBridgePath: e.hasSpecial,
+    };
+  });
 
   return { nodes, edges };
 }
 
 export function BreedingWorkspace() {
-  const { ready, species, result, diagnostic, solve, retryInit } =
+  const { ready, species, result, diagnostic, solve, clearResult, retryInit } =
     useBreedingWorker();
 
-  const [originId, setOriginId] = useState<string>(DEFAULT_ORIGIN);
+  const [originIds, setOriginIds] = useState<string[]>(DEFAULT_ORIGINS);
   const [targetIds, setTargetIds] = useState<string[]>(DEFAULT_TARGETS);
   const [excludedPalIds, setExcludedPalIds] = useState<string[]>([]);
   const [depthSlack, setDepthSlack] = useState<DepthSlack>("1");
@@ -195,9 +241,14 @@ export function BreedingWorkspace() {
   }, [species]);
 
   const triggerSolve = useCallback(() => {
-    if (!ready || !originId || targetIds.length === 0) return;
+    if (!ready) return;
+    if (originIds.length === 0 || targetIds.length === 0) {
+      clearResult();
+      return;
+    }
     solve({
-      originId,
+      originId: originIds[0]!,
+      originIds,
       targetIds,
       constraints: {
         maxDepth: Number(maxDepth),
@@ -205,63 +256,89 @@ export function BreedingWorkspace() {
         excludedPalIds,
       },
     });
-  }, [ready, originId, targetIds, maxDepth, depthSlack, excludedPalIds, solve]);
+  }, [
+    ready,
+    originIds,
+    targetIds,
+    maxDepth,
+    depthSlack,
+    excludedPalIds,
+    solve,
+    clearResult,
+  ]);
 
   useEffect(() => {
     triggerSolve();
   }, [triggerSolve]);
 
-  const originSpecies = speciesById.get(originId);
+  const activeResult = useMemo(
+    () =>
+      isResultMatchingInputs(result, originIds, targetIds) ? result : null,
+    [result, originIds, targetIds],
+  );
+
+  const targetSummary = useMemo(
+    () => getTargetSummary(targetIds, activeResult),
+    [targetIds, activeResult],
+  );
 
   const unreachableMap = useMemo(() => {
     const map = new Map<string, string>();
-    for (const u of result?.unreachable ?? []) {
+    for (const u of activeResult?.unreachable ?? []) {
       map.set(u.targetId, u.reason);
     }
     return map;
-  }, [result]);
+  }, [activeResult]);
 
   const activeMinPlan =
-    result?.minStepsPlans[selectedPlanIdx] ?? result?.minStepsPlans[0] ?? null;
-  const preservePlan = result?.preserveShortestPlan ?? null;
+    activeResult?.minStepsPlans[selectedPlanIdx] ??
+    activeResult?.minStepsPlans[0] ??
+    null;
+  const preservePlan = activeResult?.preserveShortestPlan ?? null;
 
   const effectiveSingleTarget = useMemo(() => {
     if (
       selectedSingleTargetId &&
-      result?.targetDags[selectedSingleTargetId]
+      activeResult?.targetDags[selectedSingleTargetId]
     ) {
       return selectedSingleTargetId;
     }
-    return result?.reachableTargetIds[0] ?? targetIds[0] ?? "";
-  }, [selectedSingleTargetId, result, targetIds]);
+    return activeResult?.reachableTargetIds[0] ?? targetIds[0] ?? "";
+  }, [selectedSingleTargetId, activeResult, targetIds]);
 
   const activeGraph = useMemo(() => {
-    if (!result) return { nodes: [], edges: [] };
+    if (!activeResult) return { nodes: [], edges: [] };
     if (activeTab === "min-steps" && activeMinPlan) {
       return buildPlanGraph(
         activeMinPlan,
-        result.originId,
-        result.reachableTargetIds,
+        activeResult.originIds,
+        activeResult.reachableTargetIds,
+        activeResult.chainedTargets,
         speciesById,
       );
     }
     if (activeTab === "preserve-shortest" && preservePlan) {
       return buildPlanGraph(
         preservePlan,
-        result.originId,
-        result.reachableTargetIds,
+        activeResult.originIds,
+        activeResult.reachableTargetIds,
+        activeResult.chainedTargets,
         speciesById,
       );
     }
-    if (activeTab === "single-dag" && effectiveSingleTarget) {
-      const dag = result.targetDags[effectiveSingleTarget];
-      if (dag && dag.reachable) {
-        return buildSingleDagGraph(dag, speciesById);
+    if (activeTab === "single-route" && effectiveSingleTarget) {
+      const route = activeResult.targetDags[effectiveSingleTarget];
+      if (route && route.reachable) {
+        return buildSingleRouteGraph(
+          route,
+          activeResult.chainedTargets[effectiveSingleTarget],
+          speciesById,
+        );
       }
     }
     return { nodes: [], edges: [] };
   }, [
-    result,
+    activeResult,
     activeTab,
     activeMinPlan,
     preservePlan,
@@ -282,33 +359,32 @@ export function BreedingWorkspace() {
     () => [
       {
         id: "min-steps",
-        label: "총 교배 최소안",
-        badge: activeMinPlan ? `${activeMinPlan.totalSteps}단계` : "-",
+        label: "최소 교배안",
+        badge: activeMinPlan ? `${activeMinPlan.totalSteps}단계` : undefined,
       },
       {
         id: "preserve-shortest",
-        label: "개별 최단 보존안",
-        badge: preservePlan ? `${preservePlan.totalSteps}단계` : "-",
+        label: "개별 최단안",
+        badge: preservePlan ? `${preservePlan.totalSteps}단계` : undefined,
       },
       {
         id: "hub-ranking",
-        label: "공통 다리 허브",
-        badge: result ? `${result.bridgeHubs.length}건` : "0건",
+        label: "공통 중간 팰",
+        badge: activeResult ? `${activeResult.bridgeHubs.length}종` : undefined,
       },
       {
-        id: "single-dag",
-        label: "1:1 전체 경로",
-        badge: "DAG",
+        id: "single-route",
+        label: "개별 경로",
       },
     ],
-    [activeMinPlan, preservePlan, result],
+    [activeMinPlan, preservePlan, activeResult],
   );
 
   const hubColumns: readonly DataTableColumn<BridgeHubCandidate>[] = useMemo(
     () => [
       {
         key: "bridge",
-        header: "공통 다리 팰",
+        header: "중간 팰",
         render: (row) => {
           const sp = speciesById.get(row.bridgeId);
           return (
@@ -333,7 +409,7 @@ export function BreedingWorkspace() {
       },
       {
         key: "coverage",
-        header: "커버 타겟",
+        header: "포함 목표",
         align: "right",
         mono: true,
         render: (row) =>
@@ -341,14 +417,14 @@ export function BreedingWorkspace() {
       },
       {
         key: "originDepth",
-        header: "출발→다리",
+        header: "출발 단계",
         align: "right",
         mono: true,
         render: (row) => `${row.depthFromOrigin}단계`,
       },
       {
         key: "totalSteps",
-        header: "통합 단계",
+        header: "총 단계",
         align: "right",
         mono: true,
         render: (row) => `${row.totalPlanSteps}단계`,
@@ -374,6 +450,15 @@ export function BreedingWorkspace() {
     [speciesById],
   );
 
+  const toggleOrigin = (palId: string) => {
+    setOriginIds((prev) =>
+      prev.includes(palId)
+        ? prev.filter((id) => id !== palId)
+        : [...prev, palId],
+    );
+    setSelectedEdgeId(null);
+  };
+
   const toggleTarget = (palId: string) => {
     setTargetIds((prev) =>
       prev.includes(palId)
@@ -390,46 +475,61 @@ export function BreedingWorkspace() {
     );
   };
 
-  const isCalculating = diagnostic.status === "running" || !ready;
+  const isCalculating =
+    !ready ||
+    (originIds.length > 0 &&
+      targetIds.length > 0 &&
+      diagnostic.status === "running");
 
   const railContent = (
     <div className="space-y-4">
-      {/* 1. Origin A */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[13px] font-bold text-[var(--ink-primary)]">
-            출발 팰 (A)
-          </h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setPickerTarget("origin")}
-            disabled={!ready}
-          >
-            변경
-          </Button>
-        </div>
-        {originSpecies ? (
-          <PalToken
-            dexNo={originSpecies.dexNo}
-            nameKo={originSpecies.nameKo}
-            elements={originSpecies.elements}
-            iconUrl={originSpecies.iconUrl}
-            combiRank={originSpecies.combiRank}
-            roleVariant="origin"
-            density="card"
-            rightText={`R${originSpecies.combiRank}`}
-            onSelect={() => setPickerTarget("origin")}
-          />
-        ) : (
-          <div className="h-[54px] rounded-[var(--radius-sm)] bg-[var(--surface-input)] animate-pulse" />
-        )}
-      </section>
-
-      {/* 2. Multi-Targets B1..Bn */}
       <AccordionSection
-        title="목적지 팰 (B1..Bn)"
-        countText={`${result?.reachableTargetIds.length ?? 0}/${targetIds.length}`}
+        title="출발 팰"
+        countText={`${originIds.length}종`}
+        defaultOpen
+        actionLabel="+ 추가"
+        onAction={() => {
+          if (ready) setPickerTarget("origins");
+        }}
+      >
+        <div className="space-y-1">
+          {originIds.map((oid) => {
+            const sp = speciesById.get(oid);
+            return (
+              <PalToken
+                key={oid}
+                dexNo={sp?.dexNo ?? "#???"}
+                nameKo={sp?.nameKo ?? oid}
+                elements={sp?.elements ?? ["neutral"]}
+                iconUrl={sp?.iconUrl}
+                combiRank={sp?.combiRank}
+                roleVariant="origin"
+                density="row"
+                onRemove={() =>
+                  setOriginIds((prev) => prev.filter((id) => id !== oid))
+                }
+              />
+            );
+          })}
+          {originIds.length === 0 && (
+            <div className="pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => setPickerTarget("origins")}
+                disabled={!ready}
+              >
+                + 출발 팰 추가
+              </Button>
+            </div>
+          )}
+        </div>
+      </AccordionSection>
+
+      <AccordionSection
+        title="목표 팰"
+        countText={targetSummary.countText}
         defaultOpen
         actionLabel="+ 추가"
         onAction={() => {
@@ -440,7 +540,18 @@ export function BreedingWorkspace() {
           {targetIds.map((tid) => {
             const sp = speciesById.get(tid);
             const reason = unreachableMap.get(tid);
-            const depth = result?.individualShortestDepths[tid];
+            const depth = activeResult?.individualShortestDepths[tid];
+            const chain = activeResult?.chainedTargets[tid];
+            const viaName = chain
+              ? (speciesById.get(chain.viaTargetId)?.nameKo ?? chain.viaTargetId)
+              : "";
+            const rightLabel = reason
+              ? (UNREACHABLE_LABELS[reason] ?? reason)
+              : chain
+                ? `${viaName} 경유 ${chain.totalDepth}단계`
+                : depth !== undefined
+                  ? `최단 ${depth}단계`
+                  : "";
             return (
               <PalToken
                 key={tid}
@@ -450,17 +561,11 @@ export function BreedingWorkspace() {
                 iconUrl={sp?.iconUrl}
                 density="row"
                 roleVariant={reason ? "unreachable" : "target"}
-                rightText={
-                  reason
-                    ? UNREACHABLE_LABELS[reason] ?? reason
-                    : depth !== undefined
-                      ? `최단 ${depth}단계`
-                      : "대기"
-                }
+                rightText={rightLabel}
                 onSelect={() => {
-                  if (!reason) {
+                  if (!reason && activeResult) {
                     setSelectedSingleTargetId(tid);
-                    setActiveTab("single-dag");
+                    setActiveTab("single-route");
                   }
                 }}
                 onRemove={() =>
@@ -470,48 +575,55 @@ export function BreedingWorkspace() {
             );
           })}
           {targetIds.length === 0 && (
-            <p className="py-3 text-[12px] text-[var(--ink-muted)] text-center">
-              목적지 팰을 1종 이상 추가해 주세요.
-            </p>
+            <div className="pt-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => setPickerTarget("targets")}
+                disabled={!ready}
+              >
+                + 목표 팰 추가
+              </Button>
+            </div>
           )}
         </div>
       </AccordionSection>
 
-      {/* 3. Practical Constraints */}
       <AccordionSection
-        title="탐색 제약"
+        title="교배 조건"
         countText={`최대 ${maxDepth}단계`}
         defaultOpen
       >
         <div className="space-y-3 pt-1">
           <div className="space-y-1.5">
             <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
-              최대 교배 깊이
+              최대 교배 단계
             </div>
             <SegmentedControl
               options={MAX_DEPTH_OPTIONS}
               value={maxDepth}
               onChange={(v) => setMaxDepth(v)}
-              ariaLabel="최대 교배 깊이"
+              ariaLabel="최대 교배 단계"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
-              1:1 대안 경로 여유
+              대안 경로 여유
             </div>
             <SegmentedControl
               options={DEPTH_SLACK_OPTIONS}
               value={depthSlack}
               onChange={(v) => setDepthSlack(v)}
-              ariaLabel="대안 경로 깊이 여유"
+              ariaLabel="대안 경로 여유"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                경로 제외 팰 ({excludedPalIds.length})
+                제외할 팰 ({excludedPalIds.length})
               </span>
               <Button
                 variant="ghost"
@@ -537,7 +649,7 @@ export function BreedingWorkspace() {
               </div>
             ) : (
               <p className="text-[12px] text-[var(--ink-muted)]">
-                제외된 중간·파트너 팰 없음
+                제외된 팰 없음
               </p>
             )}
           </div>
@@ -550,11 +662,11 @@ export function BreedingWorkspace() {
         className="w-full"
         data-testid="recalculate-btn"
         onClick={triggerSolve}
-        disabled={!ready || targetIds.length === 0}
+        disabled={!ready || originIds.length === 0 || targetIds.length === 0}
       >
         <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
           <RefreshIcon size={15} />
-          <span>교배 트리 재계산</span>
+          <span>교배 경로 다시 계산</span>
         </span>
       </Button>
     </div>
@@ -562,16 +674,14 @@ export function BreedingWorkspace() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-base)] text-[var(--ink-primary)]">
-      {/* Clean Public Header */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-[var(--surface-base)]/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-subtle)] bg-[var(--surface-base)]/95 backdrop-blur-sm">
         <div className="max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <PalSphereMark size={20} />
-            <h1 className="text-[16px] font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <h1 className="text-[18px] font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
               PalCalc
             </h1>
             <span className="hidden sm:inline text-[13px] text-[var(--ink-muted)] truncate">
-              팰월드 교배 트리 계산기
+              팰월드 교배 계산기
             </span>
           </div>
 
@@ -589,26 +699,22 @@ export function BreedingWorkspace() {
         </div>
       </header>
 
-      <div className="max-w-[1440px] mx-auto px-4 py-4">
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
-          {/* Mobile collapsible rail */}
+      <div className="max-w-[1440px] mx-auto px-4 py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">
           {mobileRailOpen && (
             <aside className="lg:hidden p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
               {railContent}
             </aside>
           )}
 
-          {/* Desktop left control rail */}
-          <aside className="hidden lg:block sticky top-[72px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
+          <aside className="hidden lg:block sticky top-[84px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
             {railContent}
           </aside>
 
-          {/* Main Workspace */}
           <main
             data-testid="lineage-workspace"
-            className="min-w-0 space-y-3"
+            className="min-w-0 space-y-4"
           >
-            {/* Inline UX Feedback: Loading / Error / Unreachable */}
             {isCalculating && (
               <div
                 role="status"
@@ -642,14 +748,14 @@ export function BreedingWorkspace() {
               </div>
             )}
 
-            {!isCalculating && result && result.unreachable.length > 0 && (
+            {!isCalculating && activeResult && activeResult.unreachable.length > 0 && (
               <div
                 role="status"
                 className="flex items-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] text-[12px] text-[var(--ink-secondary)]"
               >
                 <StatusIcon status="warn" size={15} />
                 <span>
-                  {result.unreachable
+                  {activeResult.unreachable
                     .map((u) => {
                       const sp = speciesById.get(u.targetId);
                       const label = UNREACHABLE_LABELS[u.reason] ?? u.reason;
@@ -661,7 +767,6 @@ export function BreedingWorkspace() {
               </div>
             )}
 
-            {/* Pareto Tabs + Summary KPIs */}
             <section className="rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] overflow-hidden">
               <div className="px-4 pt-3 pb-2 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <Tabs
@@ -671,19 +776,19 @@ export function BreedingWorkspace() {
                     setActiveTab(id);
                     setSelectedEdgeId(null);
                   }}
-                  ariaLabel="파레토 교배안 비교"
+                  ariaLabel="교배 경로 보기 방식"
                 />
 
-                {result && (
+                {activeResult && (
                   <div className="flex flex-wrap items-center gap-2">
                     <MetricChip
-                      label="개별 최단 합"
-                      value={`${result.baselineIndividualSum}단계`}
+                      label="개별 교배 합"
+                      value={`${activeResult.baselineIndividualSum}단계`}
                       tone="neutral"
                     />
                     {activeMinPlan && (
                       <MetricChip
-                        label="통합 최적"
+                        label="최소 교배안"
                         value={
                           activeMinPlan.savedSteps > 0
                             ? `${activeMinPlan.totalSteps}단계 (-${activeMinPlan.savedSteps})`
@@ -696,15 +801,14 @@ export function BreedingWorkspace() {
                 )}
               </div>
 
-              {/* Plan alternatives bar for min-steps */}
               {activeTab === "min-steps" &&
-                result &&
-                result.minStepsPlans.length > 1 && (
+                activeResult &&
+                activeResult.minStepsPlans.length > 1 && (
                   <div className="px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--surface-base)] flex flex-wrap items-center gap-2">
                     <span className="text-[12px] text-[var(--ink-secondary)]">
-                      파레토 대안:
+                      다른 경로:
                     </span>
-                    {result.minStepsPlans.map((plan, idx) => (
+                    {activeResult.minStepsPlans.map((plan, idx) => (
                       <button
                         key={plan.id}
                         type="button"
@@ -713,7 +817,7 @@ export function BreedingWorkspace() {
                           setSelectedEdgeId(null);
                         }}
                         className={[
-                          "px-2.5 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer border",
+                          "px-2.5 py-1.5 rounded-[var(--radius-xs)] text-[13px] font-medium transition-colors cursor-pointer border",
                           idx === selectedPlanIdx
                             ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
                             : "bg-[var(--surface-input)] border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
@@ -725,13 +829,12 @@ export function BreedingWorkspace() {
                   </div>
                 )}
 
-              {/* Target selector for 1:1 DAG tab */}
-              {activeTab === "single-dag" && result && (
+              {activeTab === "single-route" && activeResult && (
                 <div className="px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--surface-base)] flex flex-wrap items-center gap-2">
                   <span className="text-[12px] text-[var(--ink-secondary)]">
-                    대상 목적지:
+                    대상 목표 팰:
                   </span>
-                  {result.reachableTargetIds.map((tid) => {
+                  {activeResult.reachableTargetIds.map((tid) => {
                     const sp = speciesById.get(tid);
                     const active = tid === effectiveSingleTarget;
                     return (
@@ -743,37 +846,63 @@ export function BreedingWorkspace() {
                           setSelectedEdgeId(null);
                         }}
                         className={[
-                          "px-2.5 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer border",
+                          "px-2.5 py-1.5 rounded-[var(--radius-xs)] text-[13px] font-medium transition-colors cursor-pointer border",
                           active
                             ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
                             : "bg-[var(--surface-input)] border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
                         ].join(" ")}
                       >
-                        {sp?.nameKo ?? tid} (최단{" "}
-                        {result.individualShortestDepths[tid]}단계)
+                        {sp?.nameKo ?? tid} ({activeResult.individualShortestDepths[tid]}단계)
                       </button>
                     );
                   })}
                 </div>
               )}
 
-              {/* Graph or Hub Table Body */}
               <div className="p-4">
                 {isCalculating ? (
                   <GraphSkeleton />
+                ) : originIds.length === 0 ? (
+                  <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
+                    <p className="text-[14px] text-[var(--ink-secondary)]">
+                      출발 팰을 1종 이상 선택하면 교배 경로를 계산합니다.
+                    </p>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setPickerTarget("origins")}
+                      disabled={!ready}
+                    >
+                      + 출발 팰 추가
+                    </Button>
+                  </div>
+                ) : targetIds.length === 0 ? (
+                  <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
+                    <p className="text-[14px] text-[var(--ink-secondary)]">
+                      목표 팰을 선택하면 교배 경로와 공통 중간 팰을 계산합니다.
+                    </p>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setPickerTarget("targets")}
+                      disabled={!ready}
+                    >
+                      + 목표 팰 추가
+                    </Button>
+                  </div>
                 ) : activeTab === "hub-ranking" ? (
-                  result && result.bridgeHubs.length > 0 ? (
+                  activeResult && activeResult.bridgeHubs.length > 0 ? (
                     <DataTable<BridgeHubCandidate>
-                      caption="공통 다리 허브 비교"
+                      caption="공통 중간 팰 비교"
                       columns={hubColumns}
-                      rows={result.bridgeHubs.slice(0, 15)}
+                      rows={activeResult.bridgeHubs.slice(0, 15)}
                       rowKey={(r) => r.bridgeId}
-                      highlightedKey={result.bridgeHubs[0]?.bridgeId}
-                      emptyTitle="공통 다리 후보가 없습니다."
+                      highlightedKey={activeResult.bridgeHubs[0]?.bridgeId}
+                      emptyTitle="공통 중간 팰 후보가 없습니다."
                     />
                   ) : (
                     <div className="py-10 text-center text-[13px] text-[var(--ink-muted)]">
-                      현재 목적지 조합에서 2종 이상을 묶어 절감하는 공통 다리 허브가 없습니다.
+                      현재 목표 조합에서 2종 이상을 묶어 단계를 줄이는 공통 중간 팰이 없습니다.
                     </div>
                   )
                 ) : (
@@ -783,17 +912,24 @@ export function BreedingWorkspace() {
                     speciesById={speciesById}
                     selectedEdgeId={activeEdge?.id ?? null}
                     onSelectEdge={(id) => setSelectedEdgeId(id)}
-                    emptyMessage={
-                      targetIds.length === 0
-                        ? "좌측에서 목적지 팰을 1종 이상 선택해 주세요."
-                        : "현재 제약 조건으로 도달 가능한 교배 경로가 없습니다."
+                    emptyMessage="현재 교배 조건으로 도달할 수 있는 경로가 없습니다."
+                    emptyAction={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setMaxDepth("5");
+                          setExcludedPalIds([]);
+                        }}
+                      >
+                        조건 완화하기
+                      </Button>
                     }
                   />
                 )}
               </div>
             </section>
 
-            {/* Bottom Edge Partner Candidate Drilldown (2-column compact borderless rows) */}
             {activeTab !== "hub-ranking" && activeEdge && (
               <section className="p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
                 <AccordionSection
@@ -806,12 +942,14 @@ export function BreedingWorkspace() {
                       const sp = speciesById.get(opt.partnerId);
                       const genderLabel =
                         opt.genderRule === "PARENT_A_MALE_PARENT_B_FEMALE"
-                          ? "성별지정(수+암)"
+                          ? "성별 지정(수+암)"
                           : opt.genderRule === "PARENT_A_FEMALE_PARENT_B_MALE"
-                            ? "성별지정(암+수)"
+                            ? "성별 지정(암+수)"
                             : opt.isSpecial
-                              ? "특수조합"
-                              : `R${sp?.combiRank ?? "-"}`;
+                              ? "특수 조합"
+                              : sp
+                                ? `교배력 ${sp.combiRank}`
+                                : "";
                       return (
                         <PalToken
                           key={`${opt.partnerId}-${opt.genderRule}`}
@@ -838,26 +976,21 @@ export function BreedingWorkspace() {
         </div>
       </div>
 
-      {/* Modal Pal Picker */}
-      {pickerTarget === "origin" && (
+      {pickerTarget === "origins" && (
         <PalPicker
-          title="출발 팰 (A) 선택"
+          title="출발 팰 선택"
           species={species}
-          selectedIds={[originId]}
-          mode="single"
-          onSelect={(id) => {
-            setOriginId(id);
-            setSelectedEdgeId(null);
-          }}
+          selectedIds={originIds}
+          mode="multi"
+          onSelect={toggleOrigin}
           onClose={() => setPickerTarget(null)}
         />
       )}
       {pickerTarget === "targets" && (
         <PalPicker
-          title="목적지 팰 (B1..Bn) 추가·제거"
+          title="목표 팰 선택"
           species={species}
           selectedIds={targetIds}
-          disabledIds={[originId]}
           mode="multi"
           onSelect={toggleTarget}
           onClose={() => setPickerTarget(null)}
@@ -865,10 +998,10 @@ export function BreedingWorkspace() {
       )}
       {pickerTarget === "excluded" && (
         <PalPicker
-          title="경로 제외 팰 선택"
+          title="제외할 팰 선택"
           species={species}
           selectedIds={excludedPalIds}
-          disabledIds={[originId]}
+          disabledIds={originIds}
           mode="multi"
           onSelect={toggleExcluded}
           onClose={() => setPickerTarget(null)}

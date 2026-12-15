@@ -100,12 +100,12 @@ export function PalToken({
             </span>
             {combiRank !== undefined ? (
               <span className="font-mono tabular-nums text-[var(--ink-muted)]">
-                · Rank {combiRank}
+                교배력 {combiRank}
               </span>
             ) : null}
             {metaText ? (
               <span className="font-mono tabular-nums text-[var(--ink-muted)] truncate">
-                · {metaText}
+                {metaText}
               </span>
             ) : null}
           </div>
