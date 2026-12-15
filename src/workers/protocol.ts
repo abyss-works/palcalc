@@ -1,5 +1,7 @@
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
+  AlternativeIntermediatesRequest,
+  AlternativeIntermediatesResult,
   CommonAncestorRequest,
   CommonAncestorResult,
   DirectRecipeResult,
@@ -22,6 +24,11 @@ export type WorkerRequest =
       type: "GET_TARGET_ROUTES";
       requestId: number;
       payload: TargetRoutesRequest;
+    }
+  | {
+      type: "GET_ALT_INTERMEDIATES";
+      requestId: number;
+      payload: AlternativeIntermediatesRequest;
     }
   | { type: "GET_DIRECT_RECIPES"; requestId: number; childId: string }
   | { type: "CANCEL"; requestId: number };
@@ -60,6 +67,11 @@ export type WorkerResponse =
       type: "TARGET_ROUTES";
       requestId: number;
       result: TargetRoutesResult;
+    }
+  | {
+      type: "ALT_INTERMEDIATES";
+      requestId: number;
+      result: AlternativeIntermediatesResult;
     }
   | {
       type: "DIRECT_RECIPES";

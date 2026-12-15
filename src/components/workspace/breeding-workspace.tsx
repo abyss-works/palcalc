@@ -24,11 +24,15 @@ import {
 } from "@/components/ui";
 import type { GenderRule, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
+  AlternativeIntermediateOption,
+  AlternativeIntermediatesResult,
   BridgeHubCandidate,
   ChainedTargetInfo,
   DirectBreedingPair,
   DirectRecipeResult,
   IntegratedPlan,
+  PlanEdge,
+  TargetRouteEdgeSummary,
   TargetRouteOption,
 } from "@/engine/types";
 import { useBreedingWorker } from "@/workers/use-breeding-worker";
@@ -119,12 +123,152 @@ interface RecipeDrillState {
   contextLabel: string;
 }
 
+interface IntermediateOverride {
+  newPalId: string;
+  incomingEdges: readonly TargetRouteEdgeSummary[];
+  outgoingEdges: readonly TargetRouteEdgeSummary[];
+}
+
+let altSwapSeqCounter = 0;
+
+interface IntermediateSwapState {
+  planId: string;
+  originalNodeKey: string;
+  currentPalId: string;
+  parentIds: readonly string[];
+  childIds: readonly string[];
+  altCount: number;
+}
+
+function applyIntermediateOverrides(
+  plan: IntegratedPlan,
+  combinationId: string,
+  overrides: Readonly<Record<string, IntermediateOverride>>,
+  originIds: readonly string[],
+  targetIds: readonly string[],
+  baselineIndividualSum: number,
+): {
+  plan: IntegratedPlan;
+  originalKeyByCurrentKey: Record<string, string>;
+} {
+  const prefix = `${combinationId}|${plan.id}|`;
+  const activeOverrides = new Map<string, IntermediateOverride>();
+  for (const [k, ov] of Object.entries(overrides)) {
+    if (k.startsWith(prefix)) {
+      activeOverrides.set(k.slice(prefix.length), ov);
+    }
+  }
+
+  const originalKeyByCurrentKey: Record<string, string> = {};
+  if (activeOverrides.size === 0) {
+    return { plan, originalKeyByCurrentKey };
+  }
+
+  const nextEdges: PlanEdge[] = [];
+  for (const edge of plan.edges) {
+    const fromKey = `${edge.from}@${edge.depthFrom}`;
+    const toKey = `${edge.to}@${edge.depthTo}`;
+    const fromOv = activeOverrides.get(fromKey);
+    const toOv = activeOverrides.get(toKey);
+
+    if (fromOv && toOv) {
+      nextEdges.push(edge);
+      continue;
+    }
+
+    if (toOv) {
+      const matched = toOv.incomingEdges.find((ie) => ie.from === edge.from);
+      if (matched) {
+        originalKeyByCurrentKey[`${toOv.newPalId}@${edge.depthTo}`] = toKey;
+        nextEdges.push({
+          from: edge.from,
+          to: toOv.newPalId,
+          depthFrom: edge.depthFrom,
+          depthTo: edge.depthTo,
+          partners: matched.partners,
+          hasSpecial: matched.hasSpecial,
+        });
+        continue;
+      }
+    }
+
+    if (fromOv) {
+      const matched = fromOv.outgoingEdges.find((oe) => oe.to === edge.to);
+      if (matched) {
+        originalKeyByCurrentKey[`${fromOv.newPalId}@${edge.depthFrom}`] = fromKey;
+        nextEdges.push({
+          from: fromOv.newPalId,
+          to: edge.to,
+          depthFrom: edge.depthFrom,
+          depthTo: edge.depthTo,
+          partners: matched.partners,
+          hasSpecial: matched.hasSpecial,
+        });
+        continue;
+      }
+    }
+
+    nextEdges.push(edge);
+  }
+
+  const dedupedMap = new Map<string, PlanEdge>();
+  for (const e of nextEdges) {
+    const key = `${e.from}@${e.depthFrom}->${e.to}@${e.depthTo}`;
+    if (!dedupedMap.has(key)) dedupedMap.set(key, e);
+  }
+  const dedupedEdges = Array.from(dedupedMap.values()).sort(
+    (a, b) =>
+      a.depthFrom - b.depthFrom ||
+      a.from.localeCompare(b.from) ||
+      a.to.localeCompare(b.to),
+  );
+
+  const originSet = new Set(originIds);
+  const targetSet = new Set(targetIds);
+  const outCount = new Map<string, number>();
+  for (const e of dedupedEdges) {
+    if (e.from === e.to) continue;
+    outCount.set(e.from, (outCount.get(e.from) ?? 0) + 1);
+  }
+  const bridgeIds: string[] = [];
+  for (const [node, deg] of outCount.entries()) {
+    if (!originSet.has(node) && (deg >= 2 || (deg >= 1 && targetSet.has(node)))) {
+      bridgeIds.push(node);
+    }
+  }
+
+  const swappableNodeCounts: Record<string, number> = {
+    ...(plan.swappableNodeCounts ?? {}),
+  };
+  for (const [currKey, origKey] of Object.entries(originalKeyByCurrentKey)) {
+    const origCount = plan.swappableNodeCounts?.[origKey];
+    if (origCount !== undefined) {
+      delete swappableNodeCounts[origKey];
+      swappableNodeCounts[currKey] = origCount;
+    }
+  }
+
+  const totalSteps = dedupedEdges.length;
+  return {
+    plan: {
+      ...plan,
+      edges: dedupedEdges,
+      totalSteps,
+      savedSteps: Math.max(0, baselineIndividualSum - totalSteps),
+      bridgeIds,
+      swappableNodeCounts,
+    },
+    originalKeyByCurrentKey,
+  };
+}
+
 function buildPlanGraph(
   plan: IntegratedPlan,
   originIds: readonly string[],
   targetIds: readonly string[],
   chainedTargets: Readonly<Record<string, ChainedTargetInfo>>,
   speciesById: ReadonlyMap<string, PalSpecies>,
+  originalKeyByCurrentKey?: Readonly<Record<string, string>>,
 ): {
   nodes: GraphNodeItem[];
   edges: GraphEdgeItem[];
@@ -185,6 +329,12 @@ function buildPlanGraph(
       subtitle = `${depth}단계 도달`;
     }
 
+    const swapCount = plan.swappableNodeCounts?.[nodeKey];
+    const swapKey =
+      swapCount && swapCount >= 2
+        ? (originalKeyByCurrentKey?.[nodeKey] ?? nodeKey)
+        : undefined;
+
     nodes.push({
       id: nodeKey,
       palId,
@@ -193,6 +343,9 @@ function buildPlanGraph(
       subtitle,
       savingsBadge:
         isBridge && plan.savedSteps > 0 ? `-${plan.savedSteps}단계` : undefined,
+      swapKey,
+      swapLabel:
+        swapCount && swapCount >= 2 ? `경유 변경 ${swapCount}` : undefined,
     });
   }
 
@@ -450,6 +603,7 @@ export function BreedingWorkspace() {
     clearAncestors,
     getTargetRoutes,
     clearTargetRoutes,
+    getAlternativeIntermediates,
     getDirectRecipes,
     clearResult,
     retryInit,
@@ -496,6 +650,15 @@ export function BreedingWorkspace() {
   >({});
   const [recipeSearchQuery, setRecipeSearchQuery] = useState("");
   const [recipeLimit, setRecipeLimit] = useState(24);
+  const [intermediateOverrides, setIntermediateOverrides] = useState<
+    Record<string, IntermediateOverride>
+  >({});
+  const [intermediateSwap, setIntermediateSwap] =
+    useState<IntermediateSwapState | null>(null);
+  const [altIntermediatesResult, setAltIntermediatesResult] =
+    useState<AlternativeIntermediatesResult | null>(null);
+  const [altIntermediatesLoading, setAltIntermediatesLoading] = useState(false);
+  const [swapSearchQuery, setSwapSearchQuery] = useState("");
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const { hovered, showHover, hideHover } = usePalHover();
 
@@ -696,11 +859,179 @@ export function BreedingWorkspace() {
     return map;
   }, [activeResult]);
 
-  const activeMinPlan =
+  const currentCombinationId = useMemo(
+    () =>
+      buildCombinationKey({
+        originIds,
+        targetIds,
+        excludedPalIds,
+        maxDepth,
+        depthSlack,
+      }),
+    [originIds, targetIds, excludedPalIds, maxDepth, depthSlack],
+  );
+
+  const rawActiveMinPlan =
     activeResult?.minStepsPlans[selectedPlanIdx] ??
     activeResult?.minStepsPlans[0] ??
     null;
-  const preservePlan = activeResult?.preserveShortestPlan ?? null;
+  const rawPreservePlan = activeResult?.preserveShortestPlan ?? null;
+
+  const effectiveMinPlanData = useMemo(() => {
+    if (!rawActiveMinPlan || !activeResult) return null;
+    return applyIntermediateOverrides(
+      rawActiveMinPlan,
+      currentCombinationId,
+      intermediateOverrides,
+      activeResult.originIds,
+      activeResult.reachableTargetIds,
+      activeResult.baselineIndividualSum,
+    );
+  }, [rawActiveMinPlan, activeResult, currentCombinationId, intermediateOverrides]);
+
+  const effectivePreservePlanData = useMemo(() => {
+    if (!rawPreservePlan || !activeResult) return null;
+    return applyIntermediateOverrides(
+      rawPreservePlan,
+      currentCombinationId,
+      intermediateOverrides,
+      activeResult.originIds,
+      activeResult.reachableTargetIds,
+      activeResult.baselineIndividualSum,
+    );
+  }, [rawPreservePlan, activeResult, currentCombinationId, intermediateOverrides]);
+
+  const activeMinPlan = effectiveMinPlanData?.plan ?? null;
+  const preservePlan = effectivePreservePlanData?.plan ?? null;
+
+  const openIntermediateSwap = useCallback(
+    (planId: string, originalNodeKey: string) => {
+      const planData =
+        activeTab === "preserve-shortest"
+          ? effectivePreservePlanData
+          : effectiveMinPlanData;
+      if (!planData || !ready) return;
+
+      let currentNodeKey = originalNodeKey;
+      for (const [currK, origK] of Object.entries(
+        planData.originalKeyByCurrentKey,
+      )) {
+        if (origK === originalNodeKey) {
+          currentNodeKey = currK;
+          break;
+        }
+      }
+
+      const currentPalId = currentNodeKey.split("@")[0] ?? "";
+      const parentSet = new Set<string>();
+      const childSet = new Set<string>();
+      for (const e of planData.plan.edges) {
+        if (`${e.to}@${e.depthTo}` === currentNodeKey) parentSet.add(e.from);
+        if (`${e.from}@${e.depthFrom}` === currentNodeKey) childSet.add(e.to);
+      }
+      const parentIds = Array.from(parentSet);
+      const childIds = Array.from(childSet);
+      if (parentIds.length === 0 || childIds.length === 0) return;
+
+      const altCount = planData.plan.swappableNodeCounts?.[currentNodeKey] ?? 2;
+      hideHover();
+      setRecipeDrill(null);
+      setSwapSearchQuery("");
+      setIntermediateSwap({
+        planId,
+        originalNodeKey,
+        currentPalId,
+        parentIds,
+        childIds,
+        altCount,
+      });
+      setAltIntermediatesLoading(true);
+      setAltIntermediatesResult(null);
+
+      const reqId = ++altSwapSeqCounter;
+      void getAlternativeIntermediates({
+        parentIds,
+        childIds,
+        currentPalId,
+        constraints: {
+          maxDepth: Number(maxDepth),
+          depthSlack: Number(depthSlack),
+          excludedPalIds,
+          allowedPartnerIds,
+        },
+        ownedPalIds,
+      }).then((res) => {
+        if (altSwapSeqCounter !== reqId) return;
+        setAltIntermediatesResult(res);
+        setAltIntermediatesLoading(false);
+      });
+    },
+    [
+      activeTab,
+      effectiveMinPlanData,
+      effectivePreservePlanData,
+      ready,
+      hideHover,
+      getAlternativeIntermediates,
+      maxDepth,
+      depthSlack,
+      excludedPalIds,
+      allowedPartnerIds,
+      ownedPalIds,
+    ],
+  );
+
+  const commitIntermediateSwap = useCallback(
+    (option: AlternativeIntermediateOption) => {
+      if (!intermediateSwap) return;
+      const { planId, originalNodeKey, childIds } = intermediateSwap;
+      const origPalId = originalNodeKey.split("@")[0] ?? "";
+      const origDepth = Number(originalNodeKey.split("@")[1] ?? "1");
+      const storeKey = `${currentCombinationId}|${planId}|${originalNodeKey}`;
+
+      setIntermediateOverrides((prev) => {
+        if (option.palId === origPalId) {
+          if (!prev[storeKey]) return prev;
+          const next = { ...prev };
+          delete next[storeKey];
+          return next;
+        }
+        return {
+          ...prev,
+          [storeKey]: {
+            newPalId: option.palId,
+            incomingEdges: option.incomingEdges,
+            outgoingEdges: option.outgoingEdges,
+          },
+        };
+      });
+
+      setIntermediateSwap(null);
+      setSwapSearchQuery("");
+      if (childIds[0]) {
+        setSelectedEdgeId(
+          `${option.palId}@${origDepth}->${childIds[0]}@${origDepth + 1}`,
+        );
+      } else {
+        setSelectedEdgeId(null);
+      }
+    },
+    [intermediateSwap, currentCombinationId],
+  );
+
+  const resetIntermediateSwap = useCallback(() => {
+    if (!intermediateSwap) return;
+    const storeKey = `${currentCombinationId}|${intermediateSwap.planId}|${intermediateSwap.originalNodeKey}`;
+    setIntermediateOverrides((prev) => {
+      if (!prev[storeKey]) return prev;
+      const next = { ...prev };
+      delete next[storeKey];
+      return next;
+    });
+    setIntermediateSwap(null);
+    setSwapSearchQuery("");
+    setSelectedEdgeId(null);
+  }, [intermediateSwap, currentCombinationId]);
 
   useEffect(() => {
     if (!activeResult || activeResult.reachableTargetIds.length === 0) return;
@@ -837,21 +1168,23 @@ export function BreedingWorkspace() {
       nodes: [],
       edges: [],
     };
-    if (activeTab === "min-steps" && activeMinPlan) {
+    if (activeTab === "min-steps" && effectiveMinPlanData) {
       base = buildPlanGraph(
-        activeMinPlan,
+        effectiveMinPlanData.plan,
         activeResult.originIds,
         activeResult.reachableTargetIds,
         activeResult.chainedTargets,
         speciesById,
+        effectiveMinPlanData.originalKeyByCurrentKey,
       );
-    } else if (activeTab === "preserve-shortest" && preservePlan) {
+    } else if (activeTab === "preserve-shortest" && effectivePreservePlanData) {
       base = buildPlanGraph(
-        preservePlan,
+        effectivePreservePlanData.plan,
         activeResult.originIds,
         activeResult.reachableTargetIds,
         activeResult.chainedTargets,
         speciesById,
+        effectivePreservePlanData.originalKeyByCurrentKey,
       );
     } else if (activeTab === "single-route" && selectedSingleRoute) {
       base = buildLinearRouteGraph(
@@ -873,8 +1206,8 @@ export function BreedingWorkspace() {
   }, [
     activeResult,
     activeTab,
-    activeMinPlan,
-    preservePlan,
+    effectiveMinPlanData,
+    effectivePreservePlanData,
     selectedSingleRoute,
     effectiveSingleTarget,
     selectedPartners,
@@ -1081,6 +1414,7 @@ export function BreedingWorkspace() {
     setSelectedPlanIdx(0);
     setSelectedEdgeId(null);
     setRecipeDrill(null);
+    setIntermediateSwap(null);
     setSingleRouteSteps(null);
     setSingleRouteId(null);
     setSelectedSingleTargetId("");
@@ -1093,18 +1427,6 @@ export function BreedingWorkspace() {
       return ids.length === 1 ? first : `${first} 외 ${ids.length - 1}종`;
     },
     [speciesById],
-  );
-
-  const currentCombinationId = useMemo(
-    () =>
-      buildCombinationKey({
-        originIds,
-        targetIds,
-        excludedPalIds,
-        maxDepth,
-        depthSlack,
-      }),
-    [originIds, targetIds, excludedPalIds, maxDepth, depthSlack],
   );
 
   const isCalculating =
@@ -1673,6 +1995,7 @@ export function BreedingWorkspace() {
                   onChange={(id) => {
                     setActiveTab(id);
                     setSelectedEdgeId(null);
+                    setIntermediateSwap(null);
                   }}
                   ariaLabel="교배 경로 보기 방식"
                 />
@@ -1722,6 +2045,7 @@ export function BreedingWorkspace() {
                         onClick={() => {
                           setSelectedPlanIdx(idx);
                           setSelectedEdgeId(null);
+                          setIntermediateSwap(null);
                         }}
                         className={[
                           "px-2.5 py-1.5 rounded-[var(--radius-xs)] text-[13px] font-medium transition-colors cursor-pointer border",
@@ -1954,6 +2278,14 @@ export function BreedingWorkspace() {
                     onSelectEdge={(id) => {
                       setSelectedEdgeId(id);
                       setRecipeDrill(null);
+                      setIntermediateSwap(null);
+                    }}
+                    onSwapNode={(swapKey) => {
+                      const planId =
+                        activeTab === "preserve-shortest"
+                          ? preservePlan?.id
+                          : activeMinPlan?.id;
+                      if (planId) openIntermediateSwap(planId, swapKey);
                     }}
                     onInspectPal={openDetailModal}
                     onHoverPal={(sp, rect) => showHover(sp, rect, true)}
@@ -1981,9 +2313,194 @@ export function BreedingWorkspace() {
 
             {activeTab !== "hub-ranking" &&
               activeTab !== "checklist" &&
-              (recipeDrill || activeEdge) && (
+              (intermediateSwap || recipeDrill || activeEdge) && (
               <section className="p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
-                {recipeDrill ? (
+                {intermediateSwap ? (
+                  (() => {
+                    const parentLabel = intermediateSwap.parentIds
+                      .map((id) => speciesById.get(id)?.nameKo ?? id)
+                      .join(", ");
+                    const childLabel = intermediateSwap.childIds
+                      .map((id) => speciesById.get(id)?.nameKo ?? id)
+                      .join(", ");
+                    const origPalId =
+                      intermediateSwap.originalNodeKey.split("@")[0] ?? "";
+                    const isOverridden =
+                      intermediateSwap.currentPalId !== origPalId;
+                    const q = swapSearchQuery.trim().toLowerCase();
+                    const allOptions = altIntermediatesResult?.options ?? [];
+                    const filteredOptions = allOptions.filter((opt) => {
+                      if (!q) return true;
+                      const sp = speciesById.get(opt.palId);
+                      return (
+                        sp?.nameKo.toLowerCase().includes(q) ||
+                        sp?.nameEn.toLowerCase().includes(q) ||
+                        sp?.dexNo.toLowerCase().includes(q)
+                      );
+                    });
+
+                    const formatHopHint = (e: TargetRouteEdgeSummary) => {
+                      const fromKo = speciesById.get(e.from)?.nameKo ?? e.from;
+                      const toKo = speciesById.get(e.to)?.nameKo ?? e.to;
+                      const pInfo =
+                        e.partners.length === 1
+                          ? (speciesById.get(e.partners[0]!.partnerId)?.nameKo ??
+                              e.partners[0]!.partnerId)
+                          : `${e.partners.length}종`;
+                      return `${fromKo} → ${toKo} (${pInfo})`;
+                    };
+
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setIntermediateSwap(null)}
+                            >
+                              ← 돌아가기
+                            </Button>
+                            <h3 className="text-[14px] font-bold text-[var(--ink-primary)] truncate">
+                              경유 팰 변경 ({parentLabel} → {childLabel})
+                            </h3>
+                            <span className="font-mono tabular-nums text-[12px] text-[var(--ink-muted)]">
+                              {allOptions.length > 0
+                                ? `${filteredOptions.length}종`
+                                : `${intermediateSwap.altCount}종`}
+                            </span>
+                          </div>
+                          {isOverridden && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={resetIntermediateSwap}
+                            >
+                              원래대로
+                            </Button>
+                          )}
+                        </div>
+
+                        {altIntermediatesLoading ? (
+                          <div className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
+                            경유 팰 후보를 불러오고 있습니다...
+                          </div>
+                        ) : (
+                          <>
+                            {allOptions.length > 4 && (
+                              <SearchInput
+                                label="경유 팰 검색"
+                                value={swapSearchQuery}
+                                onChange={setSwapSearchQuery}
+                                placeholder="경유할 팰 이름 검색"
+                                autoFocus
+                              />
+                            )}
+                            {filteredOptions.length === 0 ? (
+                              <p className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
+                                조건에 맞는 경유 팰이 없습니다.
+                              </p>
+                            ) : (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                {filteredOptions.map((opt) => {
+                                  const sp = speciesById.get(opt.palId);
+                                  const isPicked = opt.isCurrent;
+                                  const hopSummary = [
+                                    ...opt.incomingEdges.map(formatHopHint),
+                                    ...opt.outgoingEdges.map(formatHopHint),
+                                  ].join(" / ");
+                                  return (
+                                    <div
+                                      key={opt.palId}
+                                      role="button"
+                                      tabIndex={0}
+                                      onClick={() => commitIntermediateSwap(opt)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                          e.preventDefault();
+                                          commitIntermediateSwap(opt);
+                                        }
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        if (sp) {
+                                          showHover(
+                                            sp,
+                                            e.currentTarget.getBoundingClientRect(),
+                                            true,
+                                          );
+                                        }
+                                      }}
+                                      onMouseLeave={hideHover}
+                                      className={[
+                                        "flex items-center justify-between gap-2 px-3 py-2 rounded-[var(--radius-sm)] border transition-colors cursor-pointer",
+                                        isPicked
+                                          ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
+                                          : "bg-[var(--surface-canvas)] border-[var(--border-subtle)] hover:bg-[var(--surface-raised)] hover:border-[var(--border-strong)]",
+                                      ].join(" ")}
+                                    >
+                                      <div className="min-w-0 space-y-0.5">
+                                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                          <PalAvatar
+                                            nameKo={sp?.nameKo ?? opt.palId}
+                                            elements={sp?.elements ?? ["neutral"]}
+                                            iconUrl={sp?.iconUrl}
+                                            size="sm"
+                                          />
+                                          <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
+                                            {sp?.dexNo ?? "#???"}
+                                          </span>
+                                          <span className="text-[13px] font-bold text-[var(--ink-primary)] truncate">
+                                            {sp?.nameKo ?? opt.palId}
+                                          </span>
+                                          {opt.isOwned && (
+                                            <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--status-ok-bg)] border border-[var(--status-ok-border)] text-[10px] font-semibold text-[var(--status-ok-ink)] shrink-0">
+                                              보유
+                                            </span>
+                                          )}
+                                          {opt.hasSpecial && (
+                                            <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-bridge-tint)] border border-[var(--accent-bridge)]/70 text-[10px] font-bold text-[var(--accent-bridge-hover)] shrink-0">
+                                              특수
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="text-[11px] text-[var(--ink-muted)] truncate">
+                                          {hopSummary}
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            openDetailModal(opt.palId);
+                                          }}
+                                          className="px-2 py-1 rounded-[var(--radius-xs)] border bg-[var(--surface-input)] border-[var(--border-subtle)] text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                        >
+                                          상세
+                                        </button>
+                                        <Button
+                                          variant={isPicked ? "primary" : "secondary"}
+                                          size="sm"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            commitIntermediateSwap(opt);
+                                          }}
+                                        >
+                                          {isPicked ? "적용됨" : "선택"}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()
+                ) : recipeDrill ? (
                   (() => {
                     const drillPal = speciesById.get(recipeDrill.targetPalId);
                     const drillName = drillPal?.nameKo ?? recipeDrill.targetPalId;
@@ -2556,6 +3073,39 @@ export function BreedingWorkspace() {
                         />
                       );
                     };
+                    const swappableNodeOnEdge =
+                      activeTab === "min-steps" ||
+                      activeTab === "preserve-shortest"
+                        ? (() => {
+                            const planData =
+                              activeTab === "preserve-shortest"
+                                ? effectivePreservePlanData
+                                : effectiveMinPlanData;
+                            if (!planData) return null;
+                            const candidates = [
+                              activeEdge.fromNodeId,
+                              activeEdge.toNodeId,
+                            ].filter((k): k is string => Boolean(k));
+                            for (const nodeKey of candidates) {
+                              const cnt =
+                                planData.plan.swappableNodeCounts?.[nodeKey];
+                              if (cnt && cnt >= 2) {
+                                const origKey =
+                                  planData.originalKeyByCurrentKey[nodeKey] ??
+                                  nodeKey;
+                                const palId = nodeKey.split("@")[0] ?? "";
+                                return {
+                                  planId: planData.plan.id,
+                                  origKey,
+                                  palName:
+                                    speciesById.get(palId)?.nameKo ?? palId,
+                                  count: cnt,
+                                };
+                              }
+                            }
+                            return null;
+                          })()
+                        : null;
                     return (
                       <AccordionSection
                         title={`선택 구간 상대방 팰 (${fromName} → ${toName})`}
@@ -2566,10 +3116,26 @@ export function BreedingWorkspace() {
                         }
                         defaultOpen
                       >
-                        <div className="flex items-center justify-between gap-2 pb-2">
-                          <span className="text-[11px] text-[var(--ink-muted)]">
-                            상대방 팰 정렬
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] text-[var(--ink-muted)]">
+                              상대방 팰 정렬
+                            </span>
+                            {swappableNodeOnEdge && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() =>
+                                  openIntermediateSwap(
+                                    swappableNodeOnEdge.planId,
+                                    swappableNodeOnEdge.origKey,
+                                  )
+                                }
+                              >
+                                {swappableNodeOnEdge.palName} 경유 변경 ({swappableNodeOnEdge.count}종)
+                              </Button>
+                            )}
+                          </div>
                           <select
                             aria-label="상대방 팰 정렬 기준"
                             value={partnerSort}

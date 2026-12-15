@@ -6,10 +6,13 @@ import { fetchPublishedDataset } from "@/data/loader";
 import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
+  findAlternativeIntermediates,
   findCommonAncestors,
   findTargetRoutes,
   getDirectRecipesForPal,
   solveMultiTarget,
+  type AlternativeIntermediatesRequest,
+  type AlternativeIntermediatesResult,
   type BreedingGraph,
   type CommonAncestorRequest,
   type CommonAncestorResult,
@@ -37,6 +40,9 @@ export interface UseBreedingWorkerReturn {
   clearAncestors: () => void;
   getTargetRoutes: (request: TargetRoutesRequest) => void;
   clearTargetRoutes: () => void;
+  getAlternativeIntermediates: (
+    request: AlternativeIntermediatesRequest,
+  ) => Promise<AlternativeIntermediatesResult | null>;
   getDirectRecipes: (childId: string) => Promise<DirectRecipeResult | null>;
   cancel: () => void;
   clearResult: () => void;
@@ -65,6 +71,10 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const recipeSeqRef = useRef(0);
   const pendingRecipesRef = useRef<
     Map<number, (result: DirectRecipeResult | null) => void>
+  >(new Map());
+  const altSeqRef = useRef(0);
+  const pendingAltRef = useRef<
+    Map<number, (result: AlternativeIntermediatesResult | null) => void>
   >(new Map());
   const speciesMapRef = useRef<Map<string, PalSpecies>>(new Map());
   const lastRequestRef = useRef<MultiTargetRequest | null>(null);
@@ -99,6 +109,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   useEffect(() => {
     let cancelled = false;
     const pendingRecipes = pendingRecipesRef.current;
+    const pendingAlt = pendingAltRef.current;
 
     const initFallback = async (reason?: string) => {
       try {
@@ -240,6 +251,15 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           return;
         }
 
+        if (msg.type === "ALT_INTERMEDIATES") {
+          const resolve = pendingAlt.get(msg.requestId);
+          if (resolve) {
+            pendingAlt.delete(msg.requestId);
+            resolve(msg.result);
+          }
+          return;
+        }
+
         if (msg.type === "ERROR") {
           if (msg.requestId !== undefined && msg.requestId !== reqSeqRef.current) {
             return;
@@ -271,6 +291,10 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
         resolve(null);
       }
       pendingRecipes.clear();
+      for (const resolve of pendingAlt.values()) {
+        resolve(null);
+      }
+      pendingAlt.clear();
       workerRef.current?.terminate();
       workerRef.current = null;
     };
@@ -404,6 +428,30 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     [],
   );
 
+  const getAlternativeIntermediates = useCallback(
+    (
+      request: AlternativeIntermediatesRequest,
+    ): Promise<AlternativeIntermediatesResult | null> => {
+      if (usingFallbackRef.current && fallbackGraphRef.current) {
+        return Promise.resolve(
+          findAlternativeIntermediates(fallbackGraphRef.current, request),
+        );
+      }
+      const worker = workerRef.current;
+      if (!worker) return Promise.resolve(null);
+      const reqId = ++altSeqRef.current;
+      return new Promise<AlternativeIntermediatesResult | null>((resolve) => {
+        pendingAltRef.current.set(reqId, resolve);
+        worker.postMessage({
+          type: "GET_ALT_INTERMEDIATES",
+          requestId: reqId,
+          payload: request,
+        });
+      });
+    },
+    [],
+  );
+
   const cancel = useCallback(() => {
     const curr = reqSeqRef.current;
     reqSeqRef.current = curr + 1;
@@ -456,6 +504,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     clearAncestors,
     getTargetRoutes,
     clearTargetRoutes,
+    getAlternativeIntermediates,
     getDirectRecipes,
     cancel,
     clearResult,

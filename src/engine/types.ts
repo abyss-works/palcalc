@@ -96,6 +96,7 @@ export interface IntegratedPlan {
   bridgeIds: readonly PalId[];
   coveredTargetIds: readonly PalId[];
   edges: readonly PlanEdge[];
+  swappableNodeCounts?: Readonly<Record<string, number>>;
 }
 
 export type SolverMode = "exact" | "heuristic";
@@ -261,5 +262,33 @@ export interface TargetRoutesResult {
   maxDepthSearched: number;
   shortestDepth: number | null;
   buckets: readonly TargetRouteDepthBucket[];
+  elapsedMs: number;
+}
+
+export interface AlternativeIntermediateOption {
+  palId: PalId;
+  isCurrent: boolean;
+  incomingEdges: readonly TargetRouteEdgeSummary[];
+  outgoingEdges: readonly TargetRouteEdgeSummary[];
+  isOwned: boolean;
+  ownedPartnerHopCount: number;
+  minPartnerCount: number;
+  totalPartnerCount: number;
+  hasSpecial: boolean;
+}
+
+export interface AlternativeIntermediatesRequest {
+  parentIds: readonly PalId[];
+  childIds: readonly PalId[];
+  currentPalId: PalId;
+  constraints: BreedingConstraints;
+  ownedPalIds?: readonly PalId[];
+}
+
+export interface AlternativeIntermediatesResult {
+  parentIds: readonly PalId[];
+  childIds: readonly PalId[];
+  currentPalId: PalId;
+  options: readonly AlternativeIntermediateOption[];
   elapsedMs: number;
 }

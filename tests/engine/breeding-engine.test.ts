@@ -12,6 +12,7 @@ import {
   classifyTargetReachability,
   computeForwardDistances,
   createRuleIndex,
+  findAlternativeIntermediates,
   findCommonAncestors,
   findTargetRoutes,
   getDirectChildRecipesFromPal,
@@ -357,6 +358,51 @@ describe("stratified single-target routes (findTargetRoutes)", () => {
     expect(selfRoute.shortestDepth).toBe(1);
     expect(selfRoute.buckets[0]?.routes[0]?.isSelfBreed).toBe(true);
     expect(selfRoute.buckets[0]?.routes[0]?.palIds).toEqual(["Anubis", "Anubis"]);
+  });
+
+  it("finds alternative intermediates for ChickenPal_Gold -> SweetsSheep_Ground and annotates swappable counts", () => {
+    const alts = findAlternativeIntermediates(REAL_GRAPH, {
+      parentIds: ["ChickenPal_Gold"],
+      childIds: ["SweetsSheep_Ground"],
+      currentPalId: "SmallArmadillo",
+      constraints: { maxDepth: 4, depthSlack: 1, excludedPalIds: [] },
+      ownedPalIds: ["SweetsSheep"],
+    });
+
+    expect(alts.options.map((o) => o.palId)).toEqual([
+      "SweetsSheep",
+      "SmallArmadillo",
+    ]);
+    const candy = alts.options[0]!;
+    expect(candy.isOwned).toBe(true);
+    expect(candy.isCurrent).toBe(false);
+    expect(candy.incomingEdges[0]?.from).toBe("ChickenPal_Gold");
+    expect(candy.incomingEdges[0]?.to).toBe("SweetsSheep");
+    expect(candy.incomingEdges[0]?.partners.length).toBeGreaterThanOrEqual(1);
+    expect(candy.outgoingEdges[0]?.from).toBe("SweetsSheep");
+    expect(candy.outgoingEdges[0]?.to).toBe("SweetsSheep_Ground");
+    expect(
+      candy.outgoingEdges[0]?.partners.some((p) => p.partnerId === "SmallArmadillo"),
+    ).toBe(true);
+
+    const solved = solveMultiTarget(REAL_GRAPH, {
+      originId: "ChickenPal_Gold",
+      targetIds: ["SweetsSheep_Ground", "WhiteMoth_Neutral"],
+      constraints: { maxDepth: 4, depthSlack: 1, excludedPalIds: [] },
+    });
+    const best = solved.minStepsPlans[0]!;
+    expect(best.swappableNodeCounts).toBeDefined();
+    const swapEntries = Object.entries(best.swappableNodeCounts ?? {});
+    expect(
+      swapEntries.some(
+        ([k, count]) =>
+          (k.startsWith("SmallArmadillo@") || k.startsWith("SweetsSheep@")) &&
+          count === 2,
+      ),
+    ).toBe(true);
+    expect(
+      swapEntries.some(([k]) => k.startsWith("WhiteMoth@")),
+    ).toBe(false);
   });
 });
 

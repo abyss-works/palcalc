@@ -16,9 +16,11 @@ export interface LineageNodeProps {
   depthLabel: string;
   savingsBadge?: string;
   subtitle: string;
+  swapLabel?: string;
   selected?: boolean;
   onClick?: () => void;
-  onMouseEnter?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onSwap?: () => void;
+  onMouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
   onMouseLeave?: () => void;
 }
 
@@ -31,8 +33,10 @@ export function LineageNode({
   depthLabel,
   savingsBadge,
   subtitle,
+  swapLabel,
   selected = false,
   onClick,
+  onSwap,
   onMouseEnter,
   onMouseLeave,
 }: LineageNodeProps) {
@@ -44,9 +48,16 @@ export function LineageNode({
   }[role];
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={[
@@ -80,10 +91,24 @@ export function LineageNode({
       <div className="text-[14px] font-bold text-[var(--ink-primary)] truncate">
         {nameKo}
       </div>
-      <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)] truncate">
-        {subtitle}
+      <div className="mt-0.5 flex items-center justify-between gap-1.5">
+        <div className="text-[11px] text-[var(--ink-secondary)] truncate">
+          {subtitle}
+        </div>
+        {swapLabel && onSwap && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSwap();
+            }}
+            className="shrink-0 px-1.5 py-0.5 rounded-[var(--radius-xs)] border border-[var(--accent-signal)]/60 bg-[var(--accent-signal-tint)] text-[10px] font-semibold text-[var(--accent-signal-hover)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] transition-colors cursor-pointer"
+          >
+            {swapLabel}
+          </button>
+        )}
       </div>
-    </button>
+    </div>
   );
 }
 

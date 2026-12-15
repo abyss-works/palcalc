@@ -3,6 +3,7 @@
 import { fetchPublishedDataset } from "@/data/loader";
 import {
   buildBreedingGraph,
+  findAlternativeIntermediates,
   findCommonAncestors,
   findTargetRoutes,
   getDirectRecipesForPal,
@@ -62,6 +63,13 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (!cachedGraph) return;
     const result = getDirectRecipesForPal(cachedGraph, msg.childId);
     post({ type: "DIRECT_RECIPES", requestId: msg.requestId, result });
+    return;
+  }
+
+  if (msg.type === "GET_ALT_INTERMEDIATES") {
+    if (!cachedGraph) return;
+    const result = findAlternativeIntermediates(cachedGraph, msg.payload);
+    post({ type: "ALT_INTERMEDIATES", requestId: msg.requestId, result });
     return;
   }
 

@@ -5,6 +5,7 @@ import {
   computeReverseDistances,
 } from "./dag";
 import { applyConstraints } from "./graph";
+import { computePlanSwappableCounts } from "./routes";
 import type {
   BreedingGraph,
   BridgeHubCandidate,
@@ -1065,6 +1066,27 @@ export function solveMultiTarget(
     }
   }
 
+  const annotatedMinPlans: IntegratedPlan[] = minStepsPlans.map((plan) => ({
+    ...plan,
+    swappableNodeCounts: computePlanSwappableCounts(
+      filteredGraph,
+      plan,
+      origins,
+      reachableTargetIds,
+    ),
+  }));
+  const annotatedPreservePlan: IntegratedPlan | null = preserveShortestPlan
+    ? {
+        ...preserveShortestPlan,
+        swappableNodeCounts: computePlanSwappableCounts(
+          filteredGraph,
+          preserveShortestPlan,
+          origins,
+          reachableTargetIds,
+        ),
+      }
+    : null;
+
   const elapsedMs = Math.max(1, Math.round(nowMs() - t0));
   onProgress?.({
     phase: "ready",
@@ -1085,8 +1107,8 @@ export function solveMultiTarget(
     individualShortestDepths,
     baselineIndividualSum,
     solverMode,
-    minStepsPlans,
-    preserveShortestPlan,
+    minStepsPlans: annotatedMinPlans,
+    preserveShortestPlan: annotatedPreservePlan,
     bridgeHubs: bridgeHubs.slice(0, 20),
     targetDags,
     exploredNodes: forwardDist.size,

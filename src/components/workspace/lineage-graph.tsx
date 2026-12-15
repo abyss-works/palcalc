@@ -18,6 +18,8 @@ export interface GraphNodeItem {
   subtitle: string;
   savingsBadge?: string;
   depthLabelOverride?: string;
+  swapKey?: string;
+  swapLabel?: string;
 }
 
 export interface GraphEdgeItem {
@@ -45,6 +47,7 @@ export interface LineageGraphProps {
   speciesById: ReadonlyMap<string, PalSpecies>;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string) => void;
+  onSwapNode?: (swapKey: string) => void;
   onInspectPal?: (palId: string) => void;
   onHoverPal?: (pal: PalSpecies, rect: DOMRect) => void;
   onLeavePal?: () => void;
@@ -66,6 +69,7 @@ export function LineageGraph({
   speciesById,
   selectedEdgeId,
   onSelectEdge,
+  onSwapNode,
   onInspectPal,
   onHoverPal,
   onLeavePal,
@@ -279,7 +283,13 @@ export function LineageGraph({
                   }
                   savingsBadge={node.savingsBadge}
                   subtitle={node.subtitle}
+                  swapLabel={node.swapLabel}
                   selected={isSelected}
+                  onSwap={
+                    node.swapKey && onSwapNode
+                      ? () => onSwapNode(node.swapKey!)
+                      : undefined
+                  }
                   onMouseEnter={(e) => {
                     onHoverPal?.(sp, e.currentTarget.getBoundingClientRect());
                   }}

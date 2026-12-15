@@ -91,6 +91,7 @@
 
 - `buildTargetDag`(`src/engine/dag.ts`): 정방향 BFS(`distFromA[v]`)와 역방향 BFS(`distToB[v]`)로 상한 깊이 `L = min(maxDepth, distFromA[B] + depthSlack)` 내 종 전이 DAG를 구성하며, 목표 노드의 열 깊이가 모든 유입 중간 노드보다 엄격히 크도록 보정해 동일 열 역방향 간선을 방지합니다.
 - `findTargetRoutes`(`src/engine/routes.ts`): `개별 경로` 탭에서 사용하는 온디맨드 단계별 경로 탐색기입니다. `1단계`부터 `maxDepth`까지 정확한 단계 수 버킷(`TargetRouteDepthBucket`)으로 단순 경로를 분류하고, `1단계`·`2단계`는 전수 수집, `3단계` 이상은 보유 팰·검색 필터·특수 교배·파트너 수 우선 휴리스틱 기반 유계 DFS로 수 밀리초 내 상위 경로를 반환합니다. Web Worker의 `GET_TARGET_ROUTES` / `TARGET_ROUTES` 프로토콜로 호출합니다.
+- `findAlternativeIntermediates` / `computePlanSwappableCounts`(`src/engine/routes.ts`): 통합 계획(`최소 교배안`, `개별 최단안`)의 각 중간 노드(`P -> M -> C1..Ck`)에 대해 동일 부모와 자식 집합을 1단계씩 연결하는 모든 대안 중간 팰 `M'` 후보를 산출합니다. 계획 생성 시 교체 가능 노드 수(`swappableNodeCounts`)를 계산해 두고, 사용자가 교체를 요청할 때 Web Worker의 `GET_ALT_INTERMEDIATES` / `ALT_INTERMEDIATES` 프로토콜로 후보와 양쪽 구간 파트너 목록을 반환합니다.
 
 ### 3.4 1:N 공통 다리 파레토 탐색 (`solveMultiTarget`)
 
