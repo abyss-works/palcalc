@@ -3,8 +3,8 @@
   "sourceKind": "published",
   "sourceAdapter": "pak",
   "sourceRef": "Pal-Windows.pak (steam-27199634)",
-  "generatedAt": "2026-12-15T08:01:13.067Z",
-  "sha256": "64196f7d2470c3ad50e1b9867ff7f85310f3dd7cb97382d28e51625686cc5d4c",
+  "generatedAt": "2026-12-15T12:10:22.407Z",
+  "sha256": "dbbcb75190e5da2e0940aaeb9aee732471289325d349d83ffb9f4c85f0948acf",
   "species": [
     {
       "id": "SheepBall",
@@ -1327,8 +1327,8 @@
       "dexNo": "#038",
       "dexNumber": 38,
       "dexSuffix": "",
-      "nameKo": "WindChimes",
-      "nameEn": "WindChimes",
+      "nameKo": "건다리",
+      "nameEn": "Hangyu",
       "elements": [
         "ground"
       ],
@@ -1352,8 +1352,8 @@
       "dexNo": "#038B",
       "dexNumber": 38,
       "dexSuffix": "B",
-      "nameKo": "WindChimes_Ice",
-      "nameEn": "WindChimes_Ice",
+      "nameKo": "유령건다리",
+      "nameEn": "Hangyu Cryst",
       "elements": [
         "ice"
       ],

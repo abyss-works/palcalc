@@ -92,6 +92,23 @@ function getText(row?: RawTextRow): string {
   return (row?.TextData?.LocalizedString || row?.TextData?.SourceString || "").trim();
 }
 
+function buildLowerLookup<T>(record: Record<string, T>): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const [k, v] of Object.entries(record)) {
+    const lower = k.toLowerCase();
+    if (!map.has(lower)) map.set(lower, v);
+  }
+  return map;
+}
+
+function lookupInsensitive<T>(
+  record: Record<string, T>,
+  lowerMap: ReadonlyMap<string, T>,
+  key: string,
+): T | undefined {
+  return record[key] ?? lowerMap.get(key.toLowerCase());
+}
+
 function cleanRichText(
   raw: string,
   palNames: ReadonlyMap<string, string>,
@@ -101,10 +118,10 @@ function cleanRichText(
 ): string {
   if (!raw) return "";
   let s = raw.replace(/\r\n/g, "\n");
-  s = s.replace(/<characterName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => palNames.get(id) ?? id);
-  s = s.replace(/<itemName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => itemNames.get(id) ?? id);
-  s = s.replace(/<mapObjectName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => mapObjNames.get(id) ?? id);
-  s = s.replace(/<uiCommon\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => uiCommon.get(id) ?? "");
+  s = s.replace(/<characterName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => palNames.get(id.toLowerCase()) ?? id);
+  s = s.replace(/<itemName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => itemNames.get(id.toLowerCase()) ?? id);
+  s = s.replace(/<mapObjectName\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => mapObjNames.get(id.toLowerCase()) ?? id);
+  s = s.replace(/<uiCommon\s+id=\|([^|]+)\|[^>]*\/>/gi, (_, id: string) => uiCommon.get(id.toLowerCase()) ?? "");
   s = s.replace(/<img[^>]*\/>/gi, "");
   s = s.replace(/<\/?[A-Za-z0-9_]+(?:\s+[^>]*)?>/g, "");
   s = s.replace(/<\/>/g, "");
@@ -244,7 +261,7 @@ function publishPalDetails(
   const palNameMap = new Map<string, string>();
   const speciesIdByLower = new Map<string, string>();
   for (const sp of species) {
-    palNameMap.set(sp.id, sp.nameKo);
+    palNameMap.set(sp.id.toLowerCase(), sp.nameKo);
     speciesIdByLower.set(sp.id.toLowerCase(), sp.id);
   }
 
@@ -252,21 +269,24 @@ function publishPalDetails(
   for (const [k, v] of Object.entries(itemNamesRaw)) {
     const id = k.startsWith("ITEM_NAME_") ? k.slice("ITEM_NAME_".length) : k;
     const t = getText(v);
-    if (t) itemNameMap.set(id, t);
+    if (t) itemNameMap.set(id.toLowerCase(), t);
   }
 
   const mapObjNameMap = new Map<string, string>();
   for (const [k, v] of Object.entries(mapObjNamesRaw)) {
     const id = k.startsWith("MAPOBJECT_NAME_") ? k.slice("MAPOBJECT_NAME_".length) : k;
     const t = getText(v);
-    if (t) mapObjNameMap.set(id, t);
+    if (t) mapObjNameMap.set(id.toLowerCase(), t);
   }
 
   const uiCommonMap = new Map<string, string>();
   for (const [k, v] of Object.entries(uiCommonRaw)) {
     const t = getText(v);
-    if (t) uiCommonMap.set(k, t);
+    if (t) uiCommonMap.set(k.toLowerCase(), t);
   }
+
+  const longDescLower = buildLowerLookup(longDescRaw);
+  const partnerDescLower = buildLowerLookup(partnerDescRaw);
 
   // Index spawner placements by SpawnerName
   const placementLayersBySpawner = new Map<string, string[]>();
@@ -389,14 +409,22 @@ function publishPalDetails(
       regionSet.add("필드 보스");
     }
 
-    const rawDesc = getText(longDescRaw[`PAL_LONG_DESC_${sp.id}`]);
+    const rawDesc = getText(
+      lookupInsensitive(longDescRaw, longDescLower, `PAL_LONG_DESC_${sp.id}`),
+    );
     const partnerDescKey =
       mp?.OverridePartnerSkillDescTextID && mp.OverridePartnerSkillDescTextID !== "None"
         ? mp.OverridePartnerSkillDescTextID
         : `PAL_FIRST_SPAWN_DESC_${sp.id}`;
     const rawPartnerDesc =
-      getText(partnerDescRaw[partnerDescKey]) ||
-      getText(partnerDescRaw[`PAL_FIRST_SPAWN_DESC_${sp.id}`]);
+      getText(lookupInsensitive(partnerDescRaw, partnerDescLower, partnerDescKey)) ||
+      getText(
+        lookupInsensitive(
+          partnerDescRaw,
+          partnerDescLower,
+          `PAL_FIRST_SPAWN_DESC_${sp.id}`,
+        ),
+      );
 
     details[sp.id] = {
       descriptionKo: cleanRichText(rawDesc, palNameMap, itemNameMap, mapObjNameMap, uiCommonMap),

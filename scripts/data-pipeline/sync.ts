@@ -147,6 +147,23 @@ function extractNameText(row?: RawNameRow): string | undefined {
   return str?.trim() || undefined;
 }
 
+function buildLowerLookup<T>(record: Record<string, T>): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const [k, v] of Object.entries(record)) {
+    const lower = k.toLowerCase();
+    if (!map.has(lower)) map.set(lower, v);
+  }
+  return map;
+}
+
+function lookupInsensitive<T>(
+  record: Record<string, T>,
+  lowerMap: ReadonlyMap<string, T>,
+  key: string,
+): T | undefined {
+  return record[key] ?? lowerMap.get(key.toLowerCase());
+}
+
 async function main() {
   const startedAt = new Date().toISOString();
   const source = parseArg("--source") ?? "pak";
@@ -210,6 +227,12 @@ async function main() {
         string
       >)
     : {};
+
+  // UE5 DataTable FName keys are case-insensitive (e.g. PAL_NAME_Windchimes vs WindChimes)
+  const koNamesLower = buildLowerLookup(koNames);
+  const enNamesLower = buildLowerLookup(enNames);
+  const skillKoNamesLower = buildLowerLookup(skillKoNames);
+  const skillEnNamesLower = buildLowerLookup(skillEnNames);
 
   // Build lookup of icon stems (case-insensitive)
   const iconByLower = new Map<string, string>();
@@ -299,12 +322,12 @@ async function main() {
         : `PAL_NAME_${id}`;
 
     const nameKo =
-      extractNameText(koNames[nameKey]) ??
-      extractNameText(koNames[`PAL_NAME_${id}`]) ??
+      extractNameText(lookupInsensitive(koNames, koNamesLower, nameKey)) ??
+      extractNameText(lookupInsensitive(koNames, koNamesLower, `PAL_NAME_${id}`)) ??
       id;
     const nameEn =
-      extractNameText(enNames[nameKey]) ??
-      extractNameText(enNames[`PAL_NAME_${id}`]) ??
+      extractNameText(lookupInsensitive(enNames, enNamesLower, nameKey)) ??
+      extractNameText(lookupInsensitive(enNames, enNamesLower, `PAL_NAME_${id}`)) ??
       id;
 
     const isSelfOnly =
@@ -356,8 +379,8 @@ async function main() {
         ? row.OverridePartnerSkillNameTextID
         : `PARTNERSKILL_${id}`;
     const rawPartnerKo =
-      extractNameText(skillKoNames[partnerKey]) ??
-      extractNameText(skillKoNames[`PARTNERSKILL_${id}`]);
+      extractNameText(lookupInsensitive(skillKoNames, skillKoNamesLower, partnerKey)) ??
+      extractNameText(lookupInsensitive(skillKoNames, skillKoNamesLower, `PARTNERSKILL_${id}`));
     const partnerSkillNameKo =
       rawPartnerKo && rawPartnerKo !== "ko_Text" ? rawPartnerKo : undefined;
 
@@ -392,7 +415,9 @@ async function main() {
     }
     const nameKo = extractNameText(row);
     if (!nameKo || nameKo === "ko_Text" || nameKo === "en Text") continue;
-    const nameEn = extractNameText(skillEnNames[key]) ?? skillId;
+    const nameEn =
+      extractNameText(lookupInsensitive(skillEnNames, skillEnNamesLower, key)) ??
+      skillId;
     passiveSkillList.push({
       id: skillId,
       nameKo,

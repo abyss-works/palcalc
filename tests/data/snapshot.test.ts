@@ -37,6 +37,19 @@ describe("published breeding snapshot", () => {
     );
     expect(missingNames).toHaveLength(0);
 
+    const untranslatedKo = dataset.species.filter(
+      (sp) => !/[가-힣]/.test(sp.nameKo),
+    );
+    expect(
+      untranslatedKo.map((sp) => `${sp.dexNo} ${sp.id}`),
+    ).toEqual([]);
+
+    const speciesById = new Map(dataset.species.map((sp) => [sp.id, sp]));
+    expect(speciesById.get("WindChimes")?.nameKo).toBe("건다리");
+    expect(speciesById.get("WindChimes")?.nameEn).toBe("Hangyu");
+    expect(speciesById.get("WindChimes_Ice")?.nameKo).toBe("유령건다리");
+    expect(speciesById.get("WindChimes_Ice")?.nameEn).toBe("Hangyu Cryst");
+
     const withIcons = dataset.species.filter((sp) => Boolean(sp.iconUrl));
     expect(withIcons.length).toBe(dataset.species.length);
 
@@ -82,6 +95,8 @@ describe("published breeding snapshot", () => {
     expect(Object.keys(details.details).length).toBe(dataset.species.length);
     expect(details.details["CowPal"]?.habitat.dayCells.length).toBeGreaterThan(0);
     expect(details.details["JetDragon"]?.habitat.bossSpawns.length).toBeGreaterThan(0);
+    expect(details.details["WindChimes"]?.descriptionKo).toMatch(/[가-힣]/);
+    expect(details.details["WindChimes_Ice"]?.descriptionKo).toMatch(/[가-힣]/);
     expect(fs.existsSync(WORLD_MAP_PATH)).toBe(true);
     expect(fs.statSync(WORLD_MAP_PATH).size).toBeGreaterThan(10000);
   });
