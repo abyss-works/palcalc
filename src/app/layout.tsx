@@ -4,12 +4,33 @@ import "@fontsource/noto-sans-kr/500.css";
 import "@fontsource/noto-sans-kr/700.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
+import { SiteShell } from "@/components/site/site-shell";
 import "./globals.css";
 
+const SITE_DESCRIPTION =
+  "출발 팰에서 여러 목표 팰까지 다단계 교배 경로와 공통 중간 팰을 찾아주는 팰월드 교배 계산기와 팰 도감입니다.";
+
 export const metadata: Metadata = {
-  title: "palcalc — 팰월드 1:N 교배 트리 & 공통 다리 계산기",
-  description:
-    "단일 출발 팰에서 복수 목적지 팰까지 다단계 교배 트리 전체 탐색과 공통 중간 다리(브릿지 팰) 최적화를 제공하는 팰월드 교배 계산기입니다.",
+  ...(process.env.NEXT_PUBLIC_SITE_URL
+    ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) }
+    : {}),
+  title: {
+    default: "PalCalc | 팰월드 교배 계산기",
+    template: "%s | PalCalc",
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "PalCalc",
+    title: "PalCalc | 팰월드 교배 계산기",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: "PalCalc | 팰월드 교배 계산기",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
@@ -19,7 +40,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <SiteShell>{children}</SiteShell>
+      </body>
     </html>
   );
 }

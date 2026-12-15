@@ -12,6 +12,7 @@ import {
   classifyTargetReachability,
   computeForwardDistances,
   createRuleIndex,
+  getDirectChildRecipesFromPal,
   getDirectRecipesForPal,
   resolveChild,
   solveMultiTarget,
@@ -409,5 +410,22 @@ describe("1:N Pareto solver on real Steam dataset", () => {
     expect(jet.pairs).toHaveLength(1);
     expect(jet.pairs[0]?.parentA).toBe("JetDragon");
     expect(jet.pairs[0]?.parentB).toBe("JetDragon");
+  });
+
+  it("returns valid deduplicated outgoing recipes with specials first via getDirectChildRecipesFromPal", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    const iceHorseRecipes = getDirectChildRecipesFromPal(REAL_GRAPH, "IceHorse");
+    expect(iceHorseRecipes.length).toBeGreaterThan(10);
+    expect(iceHorseRecipes[0]?.isSpecial).toBe(true);
+    expect(iceHorseRecipes[0]?.childId).toBe("IceHorse_Dark");
+
+    const seen = new Set<string>();
+    for (const rec of iceHorseRecipes.slice(0, 20)) {
+      const key = `${rec.partnerId}\0${rec.childId}\0${rec.genderRule}`;
+      expect(seen.has(key)).toBe(false);
+      seen.add(key);
+      const out = resolveChild("IceHorse", rec.partnerId, index);
+      expect(out.some((o) => o.childId === rec.childId)).toBe(true);
+    }
   });
 });

@@ -127,8 +127,12 @@
 - 정적 검증: `pnpm typecheck`, `pnpm lint`, `pnpm build`.
 - 화면·디자인 검증: Impeccable 기계 감지기(`detect`) 및 실제 브라우저 렌더링 상태(빈 상태, 로딩 진행, 결과 비교, 도달 불가·오류 상태) 확인.
 
-## 6. 컨테이너 패키징 및 헬스체크
+## 6. 공개 사이트 라우팅, 컨테이너 패키징 및 헬스체크
 
+- 공개 App Router 구조(`src/app/`):
+  - 공통 셸(`src/components/site/site-shell.tsx`, `site-header.tsx`, `site-footer.tsx`)이 `src/app/layout.tsx`에 결합되어 모든 공개 경로에 홈 링크 워드마크(`PalCalc`)와 4개 주 메뉴(`/` 교배 계산기, `/pals` 팰 도감, `/combinations` 특수 교배표, `/guide` 사용 안내)를 제공합니다.
+  - 서버 전용 스냅샷 로더(`src/server/published-dataset.ts`, `server-only`)가 `public/data/` 발행 JSON과 `BreedingGraph`를 메모리 캐시로 읽어 `/pals`, `/pals/[id]`, `/combinations`, `/guide`를 서버에서 렌더링합니다.
+  - `src/app/icon.svg`, `src/app/not-found.tsx`, `src/app/error.tsx`로 파비콘, 404, 런타임 오류 복구 경계를 제공합니다.
 - `next.config.ts`는 `output: "standalone"`과 `images: { unoptimized: true }`를 사용하여 발행 스냅샷(`public/data/`)과 포트레이트 아이콘(`public/assets/pals/`)을 포함한 자기완결 런타임 이미지를 구성합니다.
 - `Dockerfile`은 `node:22-alpine` 멀티스테이지 빌드로 비루트(`nextjs`) 사용자 환경에서 포트 `3000`으로 서버를 구동합니다.
 - `GET /api/health`(`src/app/api/health/route.ts`)는 `public/data/manifest.json`의 버전·종 수·특수 조합 수·아이콘 수·SHA-256을 포함한 상태 JSON을 반환합니다.

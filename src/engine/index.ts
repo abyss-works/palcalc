@@ -1,6 +1,7 @@
 export {
   applyConstraints,
   buildBreedingGraph,
+  getDirectChildRecipesFromPal,
   getDirectRecipesForPal,
 } from "./graph";
 export {

@@ -1153,22 +1153,17 @@ export function BreedingWorkspace() {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--surface-base)] text-[var(--ink-primary)]">
-      <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-subtle)] bg-[var(--surface-base)]/95 backdrop-blur-sm">
-        <div className="max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3 min-w-0">
-            <h1 className="text-[18px] font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
-              PalCalc
-            </h1>
-            <span className="hidden sm:inline text-[13px] text-[var(--ink-muted)] truncate">
-              팰월드 교배 계산기
-            </span>
-          </div>
+    <div className="flex-1 bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+      <h1 className="sr-only">팰월드 교배 계산기</h1>
 
+      <div className="max-w-[1440px] mx-auto px-4 py-5">
+        <div className="lg:hidden mb-4 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
+          <div className="text-[12px] text-[var(--ink-secondary)] font-mono tabular-nums">
+            출발 {originIds.length}종 / 목표 {targetIds.length}종
+          </div>
           <Button
             variant="secondary"
             size="sm"
-            className="lg:hidden"
             onClick={() => setMobileRailOpen((o) => !o)}
           >
             <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -1177,9 +1172,7 @@ export function BreedingWorkspace() {
             </span>
           </Button>
         </div>
-      </header>
 
-      <div className="max-w-[1440px] mx-auto px-4 py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">
           {mobileRailOpen && (
             <aside className="lg:hidden p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
@@ -1187,7 +1180,7 @@ export function BreedingWorkspace() {
             </aside>
           )}
 
-          <aside className="hidden lg:block sticky top-[84px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
+          <aside className="hidden lg:block sticky top-[76px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
             {railContent}
           </aside>
 

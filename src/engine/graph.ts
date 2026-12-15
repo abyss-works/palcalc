@@ -4,6 +4,7 @@ import type {
   BreedingConstraints,
   BreedingGraph,
   DirectBreedingPair,
+  DirectOffspringRecipe,
   DirectRecipeResult,
   PalId,
   PartnerOption,
@@ -295,4 +296,48 @@ export function getDirectRecipesForPal(
   });
 
   return { childId, selfBreedOnly, pairs };
+}
+
+export function getDirectChildRecipesFromPal(
+  graph: BreedingGraph,
+  parentId: PalId,
+): DirectOffspringRecipe[] {
+  const recipeMap = new Map<string, DirectOffspringRecipe>();
+
+  const collect = (edges: readonly TransitionEdge[]) => {
+    for (const edge of edges) {
+      for (const p of edge.partners) {
+        const key = `${p.partnerId}\0${edge.to}\0${p.genderRule}`;
+        const prev = recipeMap.get(key);
+        if (!prev || (p.isSpecial && !prev.isSpecial)) {
+          recipeMap.set(key, {
+            partnerId: p.partnerId,
+            childId: edge.to,
+            isSpecial: p.isSpecial,
+            genderRule: p.genderRule,
+          });
+        }
+      }
+    }
+  };
+
+  collect(graph.outEdges.get(parentId) ?? []);
+  const selfEdge = graph.selfEdges.get(parentId);
+  if (selfEdge) {
+    collect([selfEdge]);
+  }
+
+  return Array.from(recipeMap.values()).sort((x, y) => {
+    if (x.isSpecial !== y.isSpecial) return x.isSpecial ? -1 : 1;
+    const cx = graph.speciesById.get(x.childId)?.dexNumber ?? 9999;
+    const cy = graph.speciesById.get(y.childId)?.dexNumber ?? 9999;
+    if (cx !== cy) return cx - cy;
+    const px = graph.speciesById.get(x.partnerId)?.dexNumber ?? 9999;
+    const py = graph.speciesById.get(y.partnerId)?.dexNumber ?? 9999;
+    if (px !== py) return px - py;
+    return (
+      x.childId.localeCompare(y.childId) ||
+      x.partnerId.localeCompare(y.partnerId)
+    );
+  });
 }

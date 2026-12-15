@@ -29,6 +29,26 @@ const WORKSPACE_DIR = path.resolve(
   "components",
   "workspace",
 );
+const SITE_DIR = path.resolve(process.cwd(), "src", "components", "site");
+const APP_DIR = path.resolve(process.cwd(), "src", "app");
+
+function collectTsxFiles(dir: string, skipDirs: ReadonlySet<string> = new Set()): Array<{ name: string; content: string }> {
+  if (!fs.existsSync(dir)) return [];
+  const results: Array<{ name: string; content: string }> = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (skipDirs.has(entry.name)) continue;
+      results.push(...collectTsxFiles(path.join(dir, entry.name), skipDirs));
+    } else if (entry.name.endsWith(".tsx")) {
+      const fullPath = path.join(dir, entry.name);
+      results.push({
+        name: path.relative(process.cwd(), fullPath),
+        content: fs.readFileSync(fullPath, "utf8"),
+      });
+    }
+  }
+  return results;
+}
 
 function makeMockResult(
   originIds: string[],
@@ -109,15 +129,13 @@ describe("workspace target count and stale-result invariants", () => {
 });
 
 describe("public workspace UI-UX static guards", () => {
-  const workspaceFiles = fs
-    .readdirSync(WORKSPACE_DIR)
-    .filter((f) => f.endsWith(".tsx"))
-    .map((f) => ({
-      name: f,
-      content: fs.readFileSync(path.join(WORKSPACE_DIR, f), "utf8"),
-    }));
+  const publicUiFiles = [
+    ...collectTsxFiles(WORKSPACE_DIR),
+    ...collectTsxFiles(SITE_DIR),
+    ...collectTsxFiles(APP_DIR, new Set(["design-system", "api"])),
+  ];
 
-  it("forbids planner, math, developer jargon, and unrequested logo ornaments in public workspace", () => {
+  it("forbids planner, math, developer jargon, and unrequested logo ornaments in public UI", () => {
     const bannedTerms = [
       "(A)",
       "(B1..Bn)",
@@ -133,7 +151,7 @@ describe("public workspace UI-UX static guards", () => {
       "DEFAULT_TARGETS",
     ];
 
-    for (const file of workspaceFiles) {
+    for (const file of publicUiFiles) {
       for (const term of bannedTerms) {
         expect(
           file.content.includes(term),
@@ -143,7 +161,7 @@ describe("public workspace UI-UX static guards", () => {
     }
   });
 
-  it("forbids middle dots, em/en dashes, native dialogs, and raw title tooltips in public workspace", () => {
+  it("forbids middle dots, em/en dashes, native dialogs, and raw title tooltips in public UI", () => {
     const bannedPatterns: Array<{ label: string; regex: RegExp }> = [
       { label: "middle dot (·)", regex: /·/ },
       { label: "em/en dash (—/–)", regex: /[—–]/ },
@@ -154,7 +172,7 @@ describe("public workspace UI-UX static guards", () => {
       { label: "raw HTML title tooltip", regex: /<[a-z][a-z0-9]*\b[^>]*\stitle=/ },
     ];
 
-    for (const file of workspaceFiles) {
+    for (const file of publicUiFiles) {
       for (const rule of bannedPatterns) {
         expect(
           rule.regex.test(file.content),
@@ -162,6 +180,14 @@ describe("public workspace UI-UX static guards", () => {
         ).toBe(false);
       }
     }
+  });
+
+  it("keeps the PalCalc header wordmark linked to home (/)", () => {
+    const headerPath = path.join(SITE_DIR, "site-header.tsx");
+    const headerContent = fs.readFileSync(headerPath, "utf8");
+    expect(headerContent).toContain("<Link");
+    expect(headerContent).toContain('href="/"');
+    expect(headerContent).toContain("PalCalc");
   });
 });
 

@@ -166,3 +166,10 @@ export interface DirectRecipeResult {
   selfBreedOnly: boolean;
   pairs: readonly DirectBreedingPair[];
 }
+
+export interface DirectOffspringRecipe {
+  partnerId: PalId;
+  childId: PalId;
+  isSpecial: boolean;
+  genderRule: GenderRule;
+}
