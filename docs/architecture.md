@@ -50,10 +50,11 @@
 | `special_combinations` | `version_id`, `parent_a_id`, `parent_b_id`, `child_id`, `gender_rule` | 일반 공식을 덮어쓰는 고유 교배 예외 |
 | `sync_runs` | `id`, `started_at`, `finished_at`, `source_adapter`, `status`, `diff_summary_json`, `error_message` | 수집·검증 실행 이력과 직전 버전 대비 diff 감사 로그 |
 
-- 수집 CLI 명령 계약(Wave 1 구현):
-  - `pnpm data:sync --source pak|upstream`: 원본 정규화 -> Zod 검증 -> 골든 조합 회귀 테스트 -> `sync_runs` 기록 및 신규 버전 트랜잭션 적재.
-  - `pnpm data:verify`: 활성 버전 또는 지정 버전의 스키마 무결성·골든 테스트 재검증.
-  - `pnpm data:publish`: 활성 버전을 `public/data/breeding-latest.json`과 `public/data/manifest.json`(`version`, `sha256`, `speciesCount`, `specialCount`)으로 결정론적 발행.
+- 수집 CLI 명령 계약:
+  - `pnpm data:extract`: 로컬 Steam 게임 `.pak`에서 컨테이너화된 CUE4Parse 추출기(`scripts/data-pipeline/pak-extractor/`)로 `DT_PalMonsterParameter`, `DT_PalCombiUnique`, 한/영 `DT_PalNameText_Common`, 96×96 WebP 포트레이트 아이콘을 `data/extracted/`에 추출.
+  - `pnpm data:sync --source pak`: 원본 정규화 -> Zod 검증 -> 골든 조합 회귀 테스트(10/10) -> `sync_runs` 기록 및 신규 버전 트랜잭션 적재.
+  - `pnpm data:verify`: 활성 버전 스냅샷의 스키마 무결성·SHA-256·아이콘 매핑·골든 테스트 재검증.
+  - `pnpm data:publish`: 활성 버전을 `public/data/breeding-latest.json`, `public/data/manifest.json`(`version`, `sha256`, `speciesCount`, `specialCount`, `iconCount`), `public/assets/pals/*.webp`로 결정론적 발행(현행 기준 290종·특수 89건·아이콘 290종).
 
 ### 2.2 브라우저 발행 스냅샷 스키마 (`src/data/`)
 
@@ -123,3 +124,9 @@
   - `solveMultiTarget`의 정확해(Steiner DP) vs 개별 최단 보존안 vs 허브 랭킹 및 도달 불가 부분 성공 검증.
 - 정적 검증: `pnpm typecheck`, `pnpm lint`, `pnpm build`.
 - 화면·디자인 검증: Impeccable 기계 감지기(`detect`) 및 실제 브라우저 렌더링 상태(빈 상태, 로딩 진행, 결과 비교, 도달 불가·오류 상태) 확인.
+
+## 6. 컨테이너 패키징 및 헬스체크
+
+- `next.config.ts`는 `output: "standalone"`과 `images: { unoptimized: true }`를 사용하여 발행 스냅샷(`public/data/`)과 포트레이트 아이콘(`public/assets/pals/`)을 포함한 자기완결 런타임 이미지를 구성합니다.
+- `Dockerfile`은 `node:22-alpine` 멀티스테이지 빌드로 비루트(`nextjs`) 사용자 환경에서 포트 `3000`으로 서버를 구동합니다.
+- `GET /api/health`(`src/app/api/health/route.ts`)는 `public/data/manifest.json`의 버전·종 수·특수 조합 수·아이콘 수·SHA-256을 포함한 상태 JSON을 반환합니다.

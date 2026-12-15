@@ -1,0 +1,5274 @@
+{
+  "version": "steam-27199634",
+  "sourceKind": "published",
+  "sourceAdapter": "pak",
+  "sourceRef": "Pal-Windows.pak (steam-27199634)",
+  "generatedAt": "2026-12-15T06:11:11.014Z",
+  "sha256": "21c050c4e779b49689bdf7c23dc37c5daab16da14fcdb0be39a930d53b28a50b",
+  "species": [
+    {
+      "id": "SheepBall",
+      "dexNo": "#001",
+      "dexNumber": 1,
+      "dexSuffix": "",
+      "nameKo": "도로롱",
+      "nameEn": "Lamball",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 3050,
+      "combiRankOrder": 305000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SheepBall.webp"
+    },
+    {
+      "id": "PinkCat",
+      "dexNo": "#002",
+      "dexNumber": 2,
+      "dexSuffix": "",
+      "nameKo": "까부냥",
+      "nameEn": "Cattiva",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2760,
+      "combiRankOrder": 276000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PinkCat.webp"
+    },
+    {
+      "id": "ChickenPal",
+      "dexNo": "#003",
+      "dexNumber": 3,
+      "dexSuffix": "",
+      "nameKo": "꼬꼬닭",
+      "nameEn": "Chikipi",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 3080,
+      "combiRankOrder": 308000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ChickenPal.webp"
+    },
+    {
+      "id": "ChickenPal_Gold",
+      "dexNo": "#003",
+      "dexNumber": 3,
+      "dexSuffix": "",
+      "nameKo": "꼬꼬닭",
+      "nameEn": "Chikipi",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 3080,
+      "combiRankOrder": 308000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ChickenPal_Gold.webp"
+    },
+    {
+      "id": "Carbunclo",
+      "dexNo": "#004",
+      "dexNumber": 4,
+      "dexSuffix": "",
+      "nameKo": "큐룰리스",
+      "nameEn": "Lifmunk",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 3020,
+      "combiRankOrder": 302000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Carbunclo.webp"
+    },
+    {
+      "id": "BluePlatypus",
+      "dexNo": "#005",
+      "dexNumber": 5,
+      "dexSuffix": "",
+      "nameKo": "청부리",
+      "nameEn": "Fuack",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2980,
+      "combiRankOrder": 298000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BluePlatypus.webp"
+    },
+    {
+      "id": "BluePlatypus_Fire",
+      "dexNo": "#005B",
+      "dexNumber": 5,
+      "dexSuffix": "B",
+      "nameKo": "적부리",
+      "nameEn": "Fuack Ignis",
+      "elements": [
+        "water",
+        "fire"
+      ],
+      "combiRank": 2300,
+      "combiRankOrder": 575,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BluePlatypus_Fire.webp"
+    },
+    {
+      "id": "CuteFox",
+      "dexNo": "#006",
+      "dexNumber": 6,
+      "dexSuffix": "",
+      "nameKo": "미호",
+      "nameEn": "Vixy",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 3060,
+      "combiRankOrder": 306000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CuteFox.webp"
+    },
+    {
+      "id": "FlyingManta",
+      "dexNo": "#007",
+      "dexNumber": 7,
+      "dexSuffix": "",
+      "nameKo": "루미카이트",
+      "nameEn": "Celaray",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2740,
+      "combiRankOrder": 274000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlyingManta.webp"
+    },
+    {
+      "id": "FlyingManta_Thunder",
+      "dexNo": "#007B",
+      "dexNumber": 7,
+      "dexSuffix": "B",
+      "nameKo": "일레카이트",
+      "nameEn": "Celaray Lux",
+      "elements": [
+        "water",
+        "electric"
+      ],
+      "combiRank": 2380,
+      "combiRankOrder": 574,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FlyingManta_Thunder.webp"
+    },
+    {
+      "id": "WoolFox",
+      "dexNo": "#008",
+      "dexNumber": 8,
+      "dexSuffix": "",
+      "nameKo": "밀피",
+      "nameEn": "Cremis",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2890,
+      "combiRankOrder": 289000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WoolFox.webp"
+    },
+    {
+      "id": "KendoFrog",
+      "dexNo": "#009",
+      "dexNumber": 9,
+      "dexSuffix": "",
+      "nameKo": "칼구리",
+      "nameEn": "Croajiro",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2600,
+      "combiRankOrder": 260000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KendoFrog.webp"
+    },
+    {
+      "id": "KendoFrog_Dark",
+      "dexNo": "#009B",
+      "dexNumber": 9,
+      "dexSuffix": "B",
+      "nameKo": "검구리",
+      "nameEn": "Croajiro Noct",
+      "elements": [
+        "water",
+        "dark"
+      ],
+      "combiRank": 1860,
+      "combiRankOrder": 186000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/KendoFrog_Dark.webp"
+    },
+    {
+      "id": "LeafMomonga",
+      "dexNo": "#010",
+      "dexNumber": 10,
+      "dexSuffix": "",
+      "nameKo": "모몽파",
+      "nameEn": "Herbil",
+      "elements": [
+        "grass",
+        "neutral"
+      ],
+      "combiRank": 2630,
+      "combiRankOrder": 263000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LeafMomonga.webp"
+    },
+    {
+      "id": "Ganesha",
+      "dexNo": "#011",
+      "dexNumber": 11,
+      "dexSuffix": "",
+      "nameKo": "차코리",
+      "nameEn": "Teafant",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 3070,
+      "combiRankOrder": 307000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Ganesha.webp"
+    },
+    {
+      "id": "PlantSlime",
+      "dexNo": "#012",
+      "dexNumber": 12,
+      "dexSuffix": "",
+      "nameKo": "초롱이",
+      "nameEn": "Gumoss",
+      "elements": [
+        "grass",
+        "ground"
+      ],
+      "combiRank": 2950,
+      "combiRankOrder": 295000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PlantSlime.webp"
+    },
+    {
+      "id": "PlantSlime_Flower",
+      "dexNo": "#012",
+      "dexNumber": 12,
+      "dexSuffix": "",
+      "nameKo": "초롱이",
+      "nameEn": "Gumoss",
+      "elements": [
+        "grass",
+        "ground"
+      ],
+      "combiRank": 2950,
+      "combiRankOrder": 295000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PlantSlime_Flower.webp"
+    },
+    {
+      "id": "SamuraiDog",
+      "dexNo": "#013",
+      "dexNumber": 13,
+      "dexSuffix": "",
+      "nameKo": "솔바둑",
+      "nameEn": "Pupperai",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2930,
+      "combiRankOrder": 293000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SamuraiDog.webp"
+    },
+    {
+      "id": "CloverFairy",
+      "dexNo": "#014",
+      "dexNumber": 14,
+      "dexSuffix": "",
+      "nameKo": "브루밍",
+      "nameEn": "Clovee",
+      "elements": [
+        "grass",
+        "neutral"
+      ],
+      "combiRank": 2970,
+      "combiRankOrder": 297000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CloverFairy.webp"
+    },
+    {
+      "id": "Hedgehog",
+      "dexNo": "#015",
+      "dexNumber": 15,
+      "dexSuffix": "",
+      "nameKo": "찌릿도치",
+      "nameEn": "Jolthog",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 3030,
+      "combiRankOrder": 303000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Hedgehog.webp"
+    },
+    {
+      "id": "Hedgehog_Ice",
+      "dexNo": "#015B",
+      "dexNumber": 15,
+      "dexSuffix": "B",
+      "nameKo": "코치도치",
+      "nameEn": "Jolthog Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2850,
+      "combiRankOrder": 285000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Hedgehog_Ice.webp"
+    },
+    {
+      "id": "NegativeKoala",
+      "dexNo": "#016",
+      "dexNumber": 16,
+      "dexSuffix": "",
+      "nameKo": "뚱코알라",
+      "nameEn": "Depresso",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 3000,
+      "combiRankOrder": 300000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NegativeKoala.webp"
+    },
+    {
+      "id": "Penguin",
+      "dexNo": "#017",
+      "dexNumber": 17,
+      "dexSuffix": "",
+      "nameKo": "펭키",
+      "nameEn": "Pengullet",
+      "elements": [
+        "water",
+        "ice"
+      ],
+      "combiRank": 2960,
+      "combiRankOrder": 296000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Penguin.webp"
+    },
+    {
+      "id": "Penguin_Electric",
+      "dexNo": "#017B",
+      "dexNumber": 17,
+      "dexSuffix": "B",
+      "nameKo": "뎅키",
+      "nameEn": "Pengullet Lux",
+      "elements": [
+        "water",
+        "electric"
+      ],
+      "combiRank": 2490,
+      "combiRankOrder": 572,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Penguin_Electric.webp"
+    },
+    {
+      "id": "CaptainPenguin",
+      "dexNo": "#018",
+      "dexNumber": 18,
+      "dexSuffix": "",
+      "nameKo": "펭킹",
+      "nameEn": "Penking",
+      "elements": [
+        "water",
+        "ice"
+      ],
+      "combiRank": 2070,
+      "combiRankOrder": 207000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CaptainPenguin.webp"
+    },
+    {
+      "id": "CaptainPenguin_Black",
+      "dexNo": "#018B",
+      "dexNumber": 18,
+      "dexSuffix": "B",
+      "nameKo": "뎅킹",
+      "nameEn": "Penking Lux",
+      "elements": [
+        "water",
+        "electric"
+      ],
+      "combiRank": 1850,
+      "combiRankOrder": 573,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/CaptainPenguin_Black.webp"
+    },
+    {
+      "id": "WizardOwl",
+      "dexNo": "#019",
+      "dexNumber": 19,
+      "dexSuffix": "",
+      "nameKo": "아테노울",
+      "nameEn": "Hoocrates",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2940,
+      "combiRankOrder": 294000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WizardOwl.webp"
+    },
+    {
+      "id": "Alpaca",
+      "dexNo": "#020",
+      "dexNumber": 20,
+      "dexSuffix": "",
+      "nameKo": "멜파카",
+      "nameEn": "Melpaca",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2720,
+      "combiRankOrder": 272000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Alpaca.webp"
+    },
+    {
+      "id": "KingAlpaca",
+      "dexNo": "#021",
+      "dexNumber": 21,
+      "dexSuffix": "",
+      "nameKo": "킹파카",
+      "nameEn": "Kingpaca",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2220,
+      "combiRankOrder": 222000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KingAlpaca.webp"
+    },
+    {
+      "id": "KingAlpaca_Ice",
+      "dexNo": "#021B",
+      "dexNumber": 21,
+      "dexSuffix": "B",
+      "nameKo": "블루파카",
+      "nameEn": "Kingpaca Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1530,
+      "combiRankOrder": 153000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/KingAlpaca_Ice.webp"
+    },
+    {
+      "id": "DreamDemon",
+      "dexNo": "#022",
+      "dexNumber": 22,
+      "dexSuffix": "",
+      "nameKo": "몽마둥이",
+      "nameEn": "Daedream",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2910,
+      "combiRankOrder": 291000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DreamDemon.webp"
+    },
+    {
+      "id": "Monkey",
+      "dexNo": "#023",
+      "dexNumber": 23,
+      "dexSuffix": "",
+      "nameKo": "몽지",
+      "nameEn": "Tanzee",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2900,
+      "combiRankOrder": 290000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Monkey.webp"
+    },
+    {
+      "id": "Monkey_Fire",
+      "dexNo": "#023B",
+      "dexNumber": 23,
+      "dexSuffix": "B",
+      "nameKo": "몽화",
+      "nameEn": "Tanzee Ignis",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2830,
+      "combiRankOrder": 283000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Monkey_Fire.webp"
+    },
+    {
+      "id": "NightFox",
+      "dexNo": "#024",
+      "dexNumber": 24,
+      "dexSuffix": "",
+      "nameKo": "루나티",
+      "nameEn": "Nox",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2920,
+      "combiRankOrder": 292000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NightFox.webp"
+    },
+    {
+      "id": "LavaGirl",
+      "dexNo": "#025",
+      "dexNumber": 25,
+      "dexSuffix": "",
+      "nameKo": "라비",
+      "nameEn": "Flambelle",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2700,
+      "combiRankOrder": 270000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LavaGirl.webp"
+    },
+    {
+      "id": "FlameBambi",
+      "dexNo": "#026",
+      "dexNumber": 26,
+      "dexSuffix": "",
+      "nameKo": "불꽃밤비",
+      "nameEn": "Rooby",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2870,
+      "combiRankOrder": 287000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlameBambi.webp"
+    },
+    {
+      "id": "Bastet",
+      "dexNo": "#027",
+      "dexNumber": 27,
+      "dexSuffix": "",
+      "nameKo": "냐옹테트",
+      "nameEn": "Mau",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 3040,
+      "combiRankOrder": 304000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Bastet.webp"
+    },
+    {
+      "id": "Bastet_Ice",
+      "dexNo": "#027B",
+      "dexNumber": 27,
+      "dexSuffix": "B",
+      "nameKo": "칠테트",
+      "nameEn": "Mau Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2750,
+      "combiRankOrder": 275000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Bastet_Ice.webp"
+    },
+    {
+      "id": "Boar",
+      "dexNo": "#028",
+      "dexNumber": 28,
+      "dexSuffix": "",
+      "nameKo": "돌진돼지",
+      "nameEn": "Rushoar",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2880,
+      "combiRankOrder": 288000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Boar.webp"
+    },
+    {
+      "id": "Kitsunebi",
+      "dexNo": "#029",
+      "dexNumber": 29,
+      "dexSuffix": "",
+      "nameKo": "파이호",
+      "nameEn": "Foxparks",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2990,
+      "combiRankOrder": 299000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Kitsunebi.webp"
+    },
+    {
+      "id": "Kitsunebi_Ice",
+      "dexNo": "#029B",
+      "dexNumber": 29,
+      "dexSuffix": "B",
+      "nameKo": "아이호",
+      "nameEn": "Foxparks Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2500,
+      "combiRankOrder": 250000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Kitsunebi_Ice.webp"
+    },
+    {
+      "id": "NegativeOctopus",
+      "dexNo": "#030",
+      "dexNumber": 30,
+      "dexSuffix": "",
+      "nameKo": "고스문",
+      "nameEn": "Killamari",
+      "elements": [
+        "dark",
+        "water"
+      ],
+      "combiRank": 2770,
+      "combiRankOrder": 277000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NegativeOctopus.webp"
+    },
+    {
+      "id": "NegativeOctopus_Neutral",
+      "dexNo": "#030B",
+      "dexNumber": 30,
+      "dexSuffix": "B",
+      "nameKo": "드리문",
+      "nameEn": "Killamari Primo",
+      "elements": [
+        "neutral",
+        "water"
+      ],
+      "combiRank": 2540,
+      "combiRankOrder": 571,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/NegativeOctopus_Neutral.webp"
+    },
+    {
+      "id": "CuteMole",
+      "dexNo": "#031",
+      "dexNumber": 31,
+      "dexSuffix": "",
+      "nameKo": "두더비",
+      "nameEn": "Fuddler",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2790,
+      "combiRankOrder": 279000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CuteMole.webp"
+    },
+    {
+      "id": "Deer",
+      "dexNo": "#032",
+      "dexNumber": 32,
+      "dexSuffix": "",
+      "nameKo": "신령사슴",
+      "nameEn": "Eikthyrdeer",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2710,
+      "combiRankOrder": 271000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Deer.webp"
+    },
+    {
+      "id": "Deer_Ground",
+      "dexNo": "#032B",
+      "dexNumber": 32,
+      "dexSuffix": "B",
+      "nameKo": "산령사슴",
+      "nameEn": "Eikthyrdeer Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2580,
+      "combiRankOrder": 258000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Deer_Ground.webp"
+    },
+    {
+      "id": "Garm",
+      "dexNo": "#033",
+      "dexNumber": 33,
+      "dexSuffix": "",
+      "nameKo": "다크울프",
+      "nameEn": "Direhowl",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2680,
+      "combiRankOrder": 268000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Garm.webp"
+    },
+    {
+      "id": "BerryGoat",
+      "dexNo": "#034",
+      "dexNumber": 34,
+      "dexSuffix": "",
+      "nameKo": "베리고트",
+      "nameEn": "Caprity",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2610,
+      "combiRankOrder": 261000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BerryGoat.webp"
+    },
+    {
+      "id": "BerryGoat_Dark",
+      "dexNo": "#034B",
+      "dexNumber": 34,
+      "dexSuffix": "B",
+      "nameKo": "베노고트",
+      "nameEn": "Caprity Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1940,
+      "combiRankOrder": 194000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BerryGoat_Dark.webp"
+    },
+    {
+      "id": "MopBaby",
+      "dexNo": "#035",
+      "dexNumber": 35,
+      "dexSuffix": "",
+      "nameKo": "모프링",
+      "nameEn": "Swee",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2840,
+      "combiRankOrder": 284000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MopBaby.webp"
+    },
+    {
+      "id": "MopKing",
+      "dexNo": "#036",
+      "dexNumber": 36,
+      "dexSuffix": "",
+      "nameKo": "모프킹",
+      "nameEn": "Sweepa",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2150,
+      "combiRankOrder": 215000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MopKing.webp"
+    },
+    {
+      "id": "TentacleTurtle",
+      "dexNo": "#037",
+      "dexNumber": 37,
+      "dexSuffix": "",
+      "nameKo": "헬터클",
+      "nameEn": "Turtacle",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2410,
+      "combiRankOrder": 241000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/TentacleTurtle.webp"
+    },
+    {
+      "id": "TentacleTurtle_Ground",
+      "dexNo": "#037B",
+      "dexNumber": 37,
+      "dexSuffix": "B",
+      "nameKo": "골터클",
+      "nameEn": "Turtacle Terra",
+      "elements": [
+        "water",
+        "ground"
+      ],
+      "combiRank": 1330,
+      "combiRankOrder": 577,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/TentacleTurtle_Ground.webp"
+    },
+    {
+      "id": "WindChimes",
+      "dexNo": "#038",
+      "dexNumber": 38,
+      "dexSuffix": "",
+      "nameKo": "WindChimes",
+      "nameEn": "WindChimes",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2780,
+      "combiRankOrder": 278000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WindChimes.webp"
+    },
+    {
+      "id": "WindChimes_Ice",
+      "dexNo": "#038B",
+      "dexNumber": 38,
+      "dexSuffix": "B",
+      "nameKo": "WindChimes_Ice",
+      "nameEn": "WindChimes_Ice",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2510,
+      "combiRankOrder": 251000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WindChimes_Ice.webp"
+    },
+    {
+      "id": "SweetsSheep",
+      "dexNo": "#039",
+      "dexNumber": 39,
+      "dexSuffix": "",
+      "nameKo": "캔디쉽",
+      "nameEn": "Woolipop",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2820,
+      "combiRankOrder": 282000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SweetsSheep.webp"
+    },
+    {
+      "id": "SweetsSheep_Ground",
+      "dexNo": "#039B",
+      "dexNumber": 39,
+      "dexSuffix": "B",
+      "nameKo": "비터쉽",
+      "nameEn": "Woolipop Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2030,
+      "combiRankOrder": 203000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SweetsSheep_Ground.webp"
+    },
+    {
+      "id": "CowPal",
+      "dexNo": "#040",
+      "dexNumber": 40,
+      "dexSuffix": "",
+      "nameKo": "밀카우",
+      "nameEn": "Mozzarina",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2800,
+      "combiRankOrder": 280000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CowPal.webp"
+    },
+    {
+      "id": "BlueDragon",
+      "dexNo": "#041",
+      "dexNumber": 41,
+      "dexSuffix": "",
+      "nameKo": "아주리비",
+      "nameEn": "Azurobe",
+      "elements": [
+        "water",
+        "dragon"
+      ],
+      "combiRank": 1830,
+      "combiRankOrder": 183000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlueDragon.webp"
+    },
+    {
+      "id": "BlueDragon_Ice",
+      "dexNo": "#041B",
+      "dexNumber": 41,
+      "dexSuffix": "B",
+      "nameKo": "아주리나",
+      "nameEn": "Azurobe Cryst",
+      "elements": [
+        "ice",
+        "dragon"
+      ],
+      "combiRank": 1220,
+      "combiRankOrder": 578,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BlueDragon_Ice.webp"
+    },
+    {
+      "id": "ElecCat",
+      "dexNo": "#042",
+      "dexNumber": 42,
+      "dexSuffix": "",
+      "nameKo": "번개냥",
+      "nameEn": "Sparkit",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 3010,
+      "combiRankOrder": 301000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ElecCat.webp"
+    },
+    {
+      "id": "Kelpie",
+      "dexNo": "#043",
+      "dexNumber": 43,
+      "dexSuffix": "",
+      "nameKo": "켈시",
+      "nameEn": "Kelpsea",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2810,
+      "combiRankOrder": 281000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Kelpie.webp"
+    },
+    {
+      "id": "Kelpie_Fire",
+      "dexNo": "#043B",
+      "dexNumber": 43,
+      "dexSuffix": "B",
+      "nameKo": "마그시",
+      "nameEn": "Kelpsea Ignis",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2470,
+      "combiRankOrder": 247000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Kelpie_Fire.webp"
+    },
+    {
+      "id": "PinkRabbit",
+      "dexNo": "#044",
+      "dexNumber": 44,
+      "dexSuffix": "",
+      "nameKo": "핑토",
+      "nameEn": "Ribbuny",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2860,
+      "combiRankOrder": 286000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PinkRabbit.webp"
+    },
+    {
+      "id": "PinkRabbit_Grass",
+      "dexNo": "#044B",
+      "dexNumber": 44,
+      "dexSuffix": "B",
+      "nameKo": "그래토",
+      "nameEn": "Ribbuny Botan",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2460,
+      "combiRankOrder": 246000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/PinkRabbit_Grass.webp"
+    },
+    {
+      "id": "JellyfishFairy",
+      "dexNo": "#045",
+      "dexNumber": 45,
+      "dexSuffix": "",
+      "nameKo": "플루미",
+      "nameEn": "Jelliette",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2650,
+      "combiRankOrder": 265000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/JellyfishFairy.webp"
+    },
+    {
+      "id": "JellyfishGhost",
+      "dexNo": "#046",
+      "dexNumber": 46,
+      "dexSuffix": "",
+      "nameKo": "흘루미",
+      "nameEn": "Jellroy",
+      "elements": [
+        "water",
+        "dark"
+      ],
+      "combiRank": 2590,
+      "combiRankOrder": 259000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/JellyfishGhost.webp"
+    },
+    {
+      "id": "ClioneTwins",
+      "dexNo": "#047",
+      "dexNumber": 47,
+      "dexSuffix": "",
+      "nameKo": "리오리네",
+      "nameEn": "Amione",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2520,
+      "combiRankOrder": 252000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ClioneTwins.webp"
+    },
+    {
+      "id": "OctopusGirl",
+      "dexNo": "#048",
+      "dexNumber": 48,
+      "dexSuffix": "",
+      "nameKo": "옥토비아",
+      "nameEn": "Gloopie",
+      "elements": [
+        "water",
+        "dark"
+      ],
+      "combiRank": 2530,
+      "combiRankOrder": 253000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/OctopusGirl.webp"
+    },
+    {
+      "id": "OctopusGirl_Neutral",
+      "dexNo": "#048B",
+      "dexNumber": 48,
+      "dexSuffix": "B",
+      "nameKo": "옥토넬라",
+      "nameEn": "Gloopie Primo",
+      "elements": [
+        "water",
+        "neutral"
+      ],
+      "combiRank": 1630,
+      "combiRankOrder": 163000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/OctopusGirl_Neutral.webp"
+    },
+    {
+      "id": "Eagle",
+      "dexNo": "#049",
+      "dexNumber": 49,
+      "dexSuffix": "",
+      "nameKo": "질풍수리",
+      "nameEn": "Galeclaw",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2570,
+      "combiRankOrder": 257000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Eagle.webp"
+    },
+    {
+      "id": "GhostBlackCat",
+      "dexNo": "#050",
+      "dexNumber": 50,
+      "dexSuffix": "",
+      "nameKo": "냥시",
+      "nameEn": "Wispaw",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2250,
+      "combiRankOrder": 225000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GhostBlackCat.webp"
+    },
+    {
+      "id": "HawkBird",
+      "dexNo": "#051",
+      "dexNumber": 51,
+      "dexSuffix": "",
+      "nameKo": "나이트윙",
+      "nameEn": "Nitewing",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2560,
+      "combiRankOrder": 256000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/HawkBird.webp"
+    },
+    {
+      "id": "CatBat",
+      "dexNo": "#052",
+      "dexNumber": 52,
+      "dexSuffix": "",
+      "nameKo": "냥뱃",
+      "nameEn": "Tombat",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2340,
+      "combiRankOrder": 234000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CatBat.webp"
+    },
+    {
+      "id": "ColorfulBird",
+      "dexNo": "#053",
+      "dexNumber": 53,
+      "dexSuffix": "",
+      "nameKo": "알록새",
+      "nameEn": "Tocotoco",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2730,
+      "combiRankOrder": 273000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ColorfulBird.webp"
+    },
+    {
+      "id": "Kirin",
+      "dexNo": "#054",
+      "dexNumber": 54,
+      "dexSuffix": "",
+      "nameKo": "썬더콘",
+      "nameEn": "Univolt",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 2270,
+      "combiRankOrder": 227000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Kirin.webp"
+    },
+    {
+      "id": "Kirin_Ice",
+      "dexNo": "#054B",
+      "dexNumber": 54,
+      "dexSuffix": "B",
+      "nameKo": "레이콘",
+      "nameEn": "Univolt Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 540,
+      "combiRankOrder": 54000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Kirin_Ice.webp"
+    },
+    {
+      "id": "SharkKid",
+      "dexNo": "#055",
+      "dexNumber": 55,
+      "dexSuffix": "",
+      "nameKo": "샤키드",
+      "nameEn": "Gobfin",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2550,
+      "combiRankOrder": 255000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SharkKid.webp"
+    },
+    {
+      "id": "SharkKid_Fire",
+      "dexNo": "#055B",
+      "dexNumber": 55,
+      "dexSuffix": "B",
+      "nameKo": "샤맨더",
+      "nameEn": "Gobfin Ignis",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2430,
+      "combiRankOrder": 243000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SharkKid_Fire.webp"
+    },
+    {
+      "id": "Werewolf",
+      "dexNo": "#056",
+      "dexNumber": 56,
+      "dexSuffix": "",
+      "nameKo": "달서니",
+      "nameEn": "Loupmoon",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2110,
+      "combiRankOrder": 211000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Werewolf.webp"
+    },
+    {
+      "id": "Werewolf_Ice",
+      "dexNo": "#056B",
+      "dexNumber": 56,
+      "dexSuffix": "B",
+      "nameKo": "얼서니",
+      "nameEn": "Loupmoon Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1290,
+      "combiRankOrder": 129000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Werewolf_Ice.webp"
+    },
+    {
+      "id": "DarkCrow",
+      "dexNo": "#057",
+      "dexNumber": 57,
+      "dexSuffix": "",
+      "nameKo": "마스크로우",
+      "nameEn": "Cawgnito",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2370,
+      "combiRankOrder": 237000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DarkCrow.webp"
+    },
+    {
+      "id": "FlameBuffalo",
+      "dexNo": "#058",
+      "dexNumber": 58,
+      "dexSuffix": "",
+      "nameKo": "불페르노",
+      "nameEn": "Arsox",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2320,
+      "combiRankOrder": 232000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlameBuffalo.webp"
+    },
+    {
+      "id": "FluffyBird",
+      "dexNo": "#059",
+      "dexNumber": 59,
+      "dexSuffix": "",
+      "nameKo": "솜눈이",
+      "nameEn": "Muffly",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2480,
+      "combiRankOrder": 248000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FluffyBird.webp"
+    },
+    {
+      "id": "LittleBriarRose",
+      "dexNo": "#060",
+      "dexNumber": 60,
+      "dexSuffix": "",
+      "nameKo": "가시공주",
+      "nameEn": "Bristla",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2690,
+      "combiRankOrder": 269000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LittleBriarRose.webp"
+    },
+    {
+      "id": "CuteButterfly",
+      "dexNo": "#061",
+      "dexNumber": 61,
+      "dexSuffix": "",
+      "nameKo": "귀요비",
+      "nameEn": "Cinnamoth",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2620,
+      "combiRankOrder": 262000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CuteButterfly.webp"
+    },
+    {
+      "id": "ElecPomeranian",
+      "dexNo": "#062",
+      "dexNumber": 62,
+      "dexSuffix": "",
+      "nameKo": "짜리링",
+      "nameEn": "Puffolt",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 2360,
+      "combiRankOrder": 236000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ElecPomeranian.webp"
+    },
+    {
+      "id": "FairyDragon",
+      "dexNo": "#063",
+      "dexNumber": 63,
+      "dexSuffix": "",
+      "nameKo": "실피아",
+      "nameEn": "Elphidran",
+      "elements": [
+        "dragon"
+      ],
+      "combiRank": 2280,
+      "combiRankOrder": 228000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FairyDragon.webp"
+    },
+    {
+      "id": "FairyDragon_Water",
+      "dexNo": "#063B",
+      "dexNumber": 63,
+      "dexSuffix": "B",
+      "nameKo": "실티아",
+      "nameEn": "Elphidran Aqua",
+      "elements": [
+        "dragon",
+        "water"
+      ],
+      "combiRank": 1640,
+      "combiRankOrder": 164000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FairyDragon_Water.webp"
+    },
+    {
+      "id": "BirdDragon",
+      "dexNo": "#064",
+      "dexNumber": 64,
+      "dexSuffix": "",
+      "nameKo": "버드래곤",
+      "nameEn": "Vanwyrm",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 1650,
+      "combiRankOrder": 165000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BirdDragon.webp"
+    },
+    {
+      "id": "BirdDragon_Ice",
+      "dexNo": "#064B",
+      "dexNumber": 64,
+      "dexSuffix": "B",
+      "nameKo": "버드아이스",
+      "nameEn": "Vanwyrm Cryst",
+      "elements": [
+        "ice",
+        "dark"
+      ],
+      "combiRank": 1430,
+      "combiRankOrder": 143000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BirdDragon_Ice.webp"
+    },
+    {
+      "id": "CatVampire",
+      "dexNo": "#065",
+      "dexNumber": 65,
+      "dexSuffix": "",
+      "nameKo": "블러드캐티",
+      "nameEn": "Felbat",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1570,
+      "combiRankOrder": 157000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CatVampire.webp"
+    },
+    {
+      "id": "VioletFairy",
+      "dexNo": "#066",
+      "dexNumber": 66,
+      "dexSuffix": "",
+      "nameKo": "비오레타",
+      "nameEn": "Vaelet",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1480,
+      "combiRankOrder": 148000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/VioletFairy.webp"
+    },
+    {
+      "id": "SoldierBee",
+      "dexNo": "#067",
+      "dexNumber": 67,
+      "dexSuffix": "",
+      "nameKo": "비나이트",
+      "nameEn": "Beegarde",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2350,
+      "combiRankOrder": 235000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SoldierBee.webp"
+    },
+    {
+      "id": "QueenBee",
+      "dexNo": "#068",
+      "dexNumber": 68,
+      "dexSuffix": "",
+      "nameKo": "퀸비나",
+      "nameEn": "Elizabee",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1790,
+      "combiRankOrder": 179000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/QueenBee.webp"
+    },
+    {
+      "id": "PinkLizard",
+      "dexNo": "#069",
+      "dexNumber": 69,
+      "dexSuffix": "",
+      "nameKo": "핑크뇽",
+      "nameEn": "Lovander",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2090,
+      "combiRankOrder": 209000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PinkLizard.webp"
+    },
+    {
+      "id": "NaughtyCat",
+      "dexNo": "#070",
+      "dexNumber": 70,
+      "dexSuffix": "",
+      "nameKo": "소름냥이",
+      "nameEn": "Grintale",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2120,
+      "combiRankOrder": 212000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NaughtyCat.webp"
+    },
+    {
+      "id": "PurpleSpider",
+      "dexNo": "#071",
+      "dexNumber": 71,
+      "dexSuffix": "",
+      "nameKo": "스틱툴라",
+      "nameEn": "Tarantriss",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1730,
+      "combiRankOrder": 173000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PurpleSpider.webp"
+    },
+    {
+      "id": "IceSeal",
+      "dexNo": "#072",
+      "dexNumber": 72,
+      "dexSuffix": "",
+      "nameKo": "크리범",
+      "nameEn": "Polapup",
+      "elements": [
+        "ice",
+        "water"
+      ],
+      "combiRank": 1660,
+      "combiRankOrder": 166000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceSeal.webp"
+    },
+    {
+      "id": "IceSeal_Ground",
+      "dexNo": "#072B",
+      "dexNumber": 72,
+      "dexSuffix": "B",
+      "nameKo": "초코범",
+      "nameEn": "Polapup Terra",
+      "elements": [
+        "ice",
+        "ground"
+      ],
+      "combiRank": 1100,
+      "combiRankOrder": 110000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/IceSeal_Ground.webp"
+    },
+    {
+      "id": "LizardMan",
+      "dexNo": "#073",
+      "dexNumber": 73,
+      "dexSuffix": "",
+      "nameKo": "도마맨",
+      "nameEn": "Leezpunk",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2670,
+      "combiRankOrder": 267000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LizardMan.webp"
+    },
+    {
+      "id": "LizardMan_Fire",
+      "dexNo": "#073B",
+      "dexNumber": 73,
+      "dexSuffix": "B",
+      "nameKo": "도화맨",
+      "nameEn": "Leezpunk Ignis",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2640,
+      "combiRankOrder": 264000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/LizardMan_Fire.webp"
+    },
+    {
+      "id": "Gorilla",
+      "dexNo": "#074",
+      "dexNumber": 74,
+      "dexSuffix": "",
+      "nameKo": "고릴레이지",
+      "nameEn": "Gorirat",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2140,
+      "combiRankOrder": 214000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Gorilla.webp"
+    },
+    {
+      "id": "Gorilla_Ground",
+      "dexNo": "#074B",
+      "dexNumber": 74,
+      "dexSuffix": "B",
+      "nameKo": "고릴가이아",
+      "nameEn": "Gorirat Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1880,
+      "combiRankOrder": 188000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Gorilla_Ground.webp"
+    },
+    {
+      "id": "Serpent",
+      "dexNo": "#075",
+      "dexNumber": 75,
+      "dexSuffix": "",
+      "nameKo": "씨무기",
+      "nameEn": "Surfent",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2440,
+      "combiRankOrder": 244000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Serpent.webp"
+    },
+    {
+      "id": "Serpent_Ground",
+      "dexNo": "#075B",
+      "dexNumber": 75,
+      "dexSuffix": "B",
+      "nameKo": "샌무기",
+      "nameEn": "Surfent Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1840,
+      "combiRankOrder": 184000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Serpent_Ground.webp"
+    },
+    {
+      "id": "RobinHood",
+      "dexNo": "#076",
+      "dexNumber": 76,
+      "dexSuffix": "",
+      "nameKo": "로빈몽",
+      "nameEn": "Robinquill",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2260,
+      "combiRankOrder": 226000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/RobinHood.webp"
+    },
+    {
+      "id": "RobinHood_Ground",
+      "dexNo": "#076B",
+      "dexNumber": 76,
+      "dexSuffix": "B",
+      "nameKo": "샌드몽",
+      "nameEn": "Robinquill Terra",
+      "elements": [
+        "grass",
+        "ground"
+      ],
+      "combiRank": 2050,
+      "combiRankOrder": 205000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/RobinHood_Ground.webp"
+    },
+    {
+      "id": "FlowerRabbit",
+      "dexNo": "#077",
+      "dexNumber": 77,
+      "dexSuffix": "",
+      "nameKo": "토푸리",
+      "nameEn": "Flopie",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2660,
+      "combiRankOrder": 266000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlowerRabbit.webp"
+    },
+    {
+      "id": "FoxMage",
+      "dexNo": "#078",
+      "dexNumber": 78,
+      "dexSuffix": "",
+      "nameKo": "마호",
+      "nameEn": "Wixen",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 2080,
+      "combiRankOrder": 208000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FoxMage.webp"
+    },
+    {
+      "id": "FoxMage_Dark",
+      "dexNo": "#078B",
+      "dexNumber": 78,
+      "dexSuffix": "B",
+      "nameKo": "영마호",
+      "nameEn": "Wixen Noct",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 1490,
+      "combiRankOrder": 149000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FoxMage_Dark.webp"
+    },
+    {
+      "id": "CatMage",
+      "dexNo": "#079",
+      "dexNumber": 79,
+      "dexSuffix": "",
+      "nameKo": "캐티메이지",
+      "nameEn": "Katress",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 2040,
+      "combiRankOrder": 204000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CatMage.webp"
+    },
+    {
+      "id": "CatMage_Fire",
+      "dexNo": "#079B",
+      "dexNumber": 79,
+      "dexSuffix": "B",
+      "nameKo": "캐티위자드",
+      "nameEn": "Katress Ignis",
+      "elements": [
+        "dark",
+        "fire"
+      ],
+      "combiRank": 1800,
+      "combiRankOrder": 180000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/CatMage_Fire.webp"
+    },
+    {
+      "id": "HadesBird",
+      "dexNo": "#080",
+      "dexNumber": 80,
+      "dexSuffix": "",
+      "nameKo": "헬가루다",
+      "nameEn": "Helzephyr",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1130,
+      "combiRankOrder": 113000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/HadesBird.webp"
+    },
+    {
+      "id": "HadesBird_Electric",
+      "dexNo": "#080B",
+      "dexNumber": 80,
+      "dexSuffix": "B",
+      "nameKo": "라이가루다",
+      "nameEn": "Helzephyr Lux",
+      "elements": [
+        "dark",
+        "electric"
+      ],
+      "combiRank": 960,
+      "combiRankOrder": 96000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/HadesBird_Electric.webp"
+    },
+    {
+      "id": "GrassMinotaur",
+      "dexNo": "#081",
+      "dexNumber": 81,
+      "dexSuffix": "",
+      "nameKo": "그루타우",
+      "nameEn": "Elgrove",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2020,
+      "combiRankOrder": 202000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrassMinotaur.webp"
+    },
+    {
+      "id": "GrassMinotaur_Ice",
+      "dexNo": "#081B",
+      "dexNumber": 81,
+      "dexSuffix": "B",
+      "nameKo": "블랑타우",
+      "nameEn": "Elgrove Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 440,
+      "combiRankOrder": 44000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GrassMinotaur_Ice.webp"
+    },
+    {
+      "id": "Mutant",
+      "dexNo": "#082",
+      "dexNumber": 82,
+      "dexSuffix": "",
+      "nameKo": "루나리스",
+      "nameEn": "Lunaris",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2010,
+      "combiRankOrder": 201000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Mutant.webp"
+    },
+    {
+      "id": "FengyunDeeper",
+      "dexNo": "#083",
+      "dexNumber": 83,
+      "dexSuffix": "",
+      "nameKo": "윈드디어",
+      "nameEn": "Fenglope",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 1960,
+      "combiRankOrder": 196000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FengyunDeeper.webp"
+    },
+    {
+      "id": "FengyunDeeper_Electric",
+      "dexNo": "#083B",
+      "dexNumber": 83,
+      "dexSuffix": "B",
+      "nameKo": "볼트디어",
+      "nameEn": "Fenglope Lux",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 900,
+      "combiRankOrder": 90000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FengyunDeeper_Electric.webp"
+    },
+    {
+      "id": "FlowerDinosaur",
+      "dexNo": "#084",
+      "dexNumber": 84,
+      "dexSuffix": "",
+      "nameKo": "플로라디노",
+      "nameEn": "Dinossom",
+      "elements": [
+        "grass",
+        "dragon"
+      ],
+      "combiRank": 2100,
+      "combiRankOrder": 210000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlowerDinosaur.webp"
+    },
+    {
+      "id": "FlowerDinosaur_Electric",
+      "dexNo": "#084B",
+      "dexNumber": 84,
+      "dexSuffix": "B",
+      "nameKo": "찌르르디노",
+      "nameEn": "Dinossom Lux",
+      "elements": [
+        "electric",
+        "dragon"
+      ],
+      "combiRank": 1890,
+      "combiRankOrder": 189000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FlowerDinosaur_Electric.webp"
+    },
+    {
+      "id": "Ronin",
+      "dexNo": "#085",
+      "dexNumber": 85,
+      "dexSuffix": "",
+      "nameKo": "불무사",
+      "nameEn": "Bushi",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1560,
+      "combiRankOrder": 156000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Ronin.webp"
+    },
+    {
+      "id": "Ronin_Dark",
+      "dexNo": "#085B",
+      "dexNumber": 85,
+      "dexSuffix": "B",
+      "nameKo": "어둠무사",
+      "nameEn": "Bushi Noct",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 840,
+      "combiRankOrder": 84000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Ronin_Dark.webp"
+    },
+    {
+      "id": "IceCrocodile",
+      "dexNo": "#086",
+      "dexNumber": 86,
+      "dexSuffix": "",
+      "nameKo": "크로꽁",
+      "nameEn": "Munchill",
+      "elements": [
+        "ice",
+        "water"
+      ],
+      "combiRank": 2130,
+      "combiRankOrder": 213000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceCrocodile.webp"
+    },
+    {
+      "id": "GrassMammoth",
+      "dexNo": "#087",
+      "dexNumber": 87,
+      "dexSuffix": "",
+      "nameKo": "그린모스",
+      "nameEn": "Mammorest",
+      "elements": [
+        "grass",
+        "ground"
+      ],
+      "combiRank": 1340,
+      "combiRankOrder": 134000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrassMammoth.webp"
+    },
+    {
+      "id": "GrassMammoth_Ice",
+      "dexNo": "#087B",
+      "dexNumber": 87,
+      "dexSuffix": "B",
+      "nameKo": "블리자모스",
+      "nameEn": "Mammorest Cryst",
+      "elements": [
+        "ice",
+        "ground"
+      ],
+      "combiRank": 1070,
+      "combiRankOrder": 107000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GrassMammoth_Ice.webp"
+    },
+    {
+      "id": "StuffedShark",
+      "dexNo": "#088",
+      "dexNumber": 88,
+      "dexSuffix": "",
+      "nameKo": "무상이",
+      "nameEn": "Finsider",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 2450,
+      "combiRankOrder": 245000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/StuffedShark.webp"
+    },
+    {
+      "id": "StuffedShark_Fire",
+      "dexNo": "#088B",
+      "dexNumber": 88,
+      "dexSuffix": "B",
+      "nameKo": "염상이",
+      "nameEn": "Finsider Ignis",
+      "elements": [
+        "water",
+        "fire"
+      ],
+      "combiRank": 2240,
+      "combiRankOrder": 581,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/StuffedShark_Fire.webp"
+    },
+    {
+      "id": "FlowerDoll",
+      "dexNo": "#089",
+      "dexNumber": 89,
+      "dexSuffix": "",
+      "nameKo": "플로리나",
+      "nameEn": "Petallia",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1720,
+      "combiRankOrder": 172000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlowerDoll.webp"
+    },
+    {
+      "id": "FlowerDoll_Fire",
+      "dexNo": "#089B",
+      "dexNumber": 89,
+      "dexSuffix": "B",
+      "nameKo": "체를리나",
+      "nameEn": "Petallia Ignis",
+      "elements": [
+        "grass",
+        "fire"
+      ],
+      "combiRank": 820,
+      "combiRankOrder": 82000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FlowerDoll_Fire.webp"
+    },
+    {
+      "id": "PandaGirl",
+      "dexNo": "#090",
+      "dexNumber": 90,
+      "dexSuffix": "",
+      "nameKo": "리팡",
+      "nameEn": "Leafan",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1410,
+      "combiRankOrder": 141000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PandaGirl.webp"
+    },
+    {
+      "id": "Baphomet",
+      "dexNo": "#091",
+      "dexNumber": 91,
+      "dexSuffix": "",
+      "nameKo": "헬고트",
+      "nameEn": "Incineram",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 1470,
+      "combiRankOrder": 147000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Baphomet.webp"
+    },
+    {
+      "id": "Baphomet_Dark",
+      "dexNo": "#091B",
+      "dexNumber": 91,
+      "dexSuffix": "B",
+      "nameKo": "아비스고트",
+      "nameEn": "Incineram Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1310,
+      "combiRankOrder": 131000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Baphomet_Dark.webp"
+    },
+    {
+      "id": "RaijinDaughter",
+      "dexNo": "#092",
+      "dexNumber": 92,
+      "dexSuffix": "",
+      "nameKo": "썬더키드",
+      "nameEn": "Dazzi",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 2400,
+      "combiRankOrder": 240000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/RaijinDaughter.webp"
+    },
+    {
+      "id": "RaijinDaughter_Water",
+      "dexNo": "#092B",
+      "dexNumber": 92,
+      "dexSuffix": "B",
+      "nameKo": "다크키드",
+      "nameEn": "Dazzi Noct",
+      "elements": [
+        "dark",
+        "electric"
+      ],
+      "combiRank": 1910,
+      "combiRankOrder": 191000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/RaijinDaughter_Water.webp"
+    },
+    {
+      "id": "FireKirin",
+      "dexNo": "#093",
+      "dexNumber": 93,
+      "dexSuffix": "",
+      "nameKo": "파이린",
+      "nameEn": "Pyrin",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1980,
+      "combiRankOrder": 198000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FireKirin.webp"
+    },
+    {
+      "id": "FireKirin_Dark",
+      "dexNo": "#093B",
+      "dexNumber": 93,
+      "dexSuffix": "B",
+      "nameKo": "베이린",
+      "nameEn": "Pyrin Noct",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 1870,
+      "combiRankOrder": 187000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/FireKirin_Dark.webp"
+    },
+    {
+      "id": "LazyDragon",
+      "dexNo": "#094",
+      "dexNumber": 94,
+      "dexSuffix": "",
+      "nameKo": "헤로롱",
+      "nameEn": "Relaxaurus",
+      "elements": [
+        "dragon",
+        "water"
+      ],
+      "combiRank": 1090,
+      "combiRankOrder": 109000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LazyDragon.webp"
+    },
+    {
+      "id": "LazyDragon_Electric",
+      "dexNo": "#094B",
+      "dexNumber": 94,
+      "dexSuffix": "B",
+      "nameKo": "핑피롱",
+      "nameEn": "Relaxaurus Lux",
+      "elements": [
+        "dragon",
+        "electric"
+      ],
+      "combiRank": 770,
+      "combiRankOrder": 77000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/LazyDragon_Electric.webp"
+    },
+    {
+      "id": "IceFox",
+      "dexNo": "#095",
+      "dexNumber": 95,
+      "dexSuffix": "",
+      "nameKo": "빙호",
+      "nameEn": "Foxcicle",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1970,
+      "combiRankOrder": 197000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceFox.webp"
+    },
+    {
+      "id": "ThunderBird",
+      "dexNo": "#096",
+      "dexNumber": 96,
+      "dexSuffix": "",
+      "nameKo": "라이버드",
+      "nameEn": "Beakon",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1690,
+      "combiRankOrder": 169000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ThunderBird.webp"
+    },
+    {
+      "id": "ThunderBird_Ice",
+      "dexNo": "#096B",
+      "dexNumber": 96,
+      "dexSuffix": "B",
+      "nameKo": "칠버드",
+      "nameEn": "Beakon Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 580,
+      "combiRankOrder": 58000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ThunderBird_Ice.webp"
+    },
+    {
+      "id": "GhostAnglerfish",
+      "dexNo": "#097",
+      "dexNumber": 97,
+      "dexSuffix": "",
+      "nameKo": "빛초롱",
+      "nameEn": "Ghangler",
+      "elements": [
+        "dark",
+        "water"
+      ],
+      "combiRank": 880,
+      "combiRankOrder": 88000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GhostAnglerfish.webp"
+    },
+    {
+      "id": "GhostAnglerfish_Fire",
+      "dexNo": "#097B",
+      "dexNumber": 97,
+      "dexSuffix": "B",
+      "nameKo": "불초롱",
+      "nameEn": "Ghangler Ignis",
+      "elements": [
+        "fire",
+        "water"
+      ],
+      "combiRank": 720,
+      "combiRankOrder": 72000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GhostAnglerfish_Fire.webp"
+    },
+    {
+      "id": "ThunderDog",
+      "dexNo": "#098",
+      "dexNumber": 98,
+      "dexSuffix": "",
+      "nameKo": "썬도그",
+      "nameEn": "Rayhound",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1920,
+      "combiRankOrder": 192000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ThunderDog.webp"
+    },
+    {
+      "id": "ThunderDog_Ice",
+      "dexNo": "#098B",
+      "dexNumber": 98,
+      "dexSuffix": "B",
+      "nameKo": "프리도그",
+      "nameEn": "Rayhound Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1600,
+      "combiRankOrder": 160000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ThunderDog_Ice.webp"
+    },
+    {
+      "id": "DarkScorpion",
+      "dexNo": "#099",
+      "dexNumber": 99,
+      "dexSuffix": "",
+      "nameKo": "데스스팅",
+      "nameEn": "Menasting",
+      "elements": [
+        "dark",
+        "ground"
+      ],
+      "combiRank": 1120,
+      "combiRankOrder": 112000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DarkScorpion.webp"
+    },
+    {
+      "id": "DarkScorpion_Ground",
+      "dexNo": "#099B",
+      "dexNumber": 99,
+      "dexSuffix": "B",
+      "nameKo": "골드스팅",
+      "nameEn": "Menasting Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 640,
+      "combiRankOrder": 64000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/DarkScorpion_Ground.webp"
+    },
+    {
+      "id": "CactusDoll",
+      "dexNo": "#100",
+      "dexNumber": 100,
+      "dexSuffix": "",
+      "nameKo": "허그미",
+      "nameEn": "Needoll",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2420,
+      "combiRankOrder": 242000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CactusDoll.webp"
+    },
+    {
+      "id": "CactusDoll_Dark",
+      "dexNo": "#100B",
+      "dexNumber": 100,
+      "dexSuffix": "B",
+      "nameKo": "허그유",
+      "nameEn": "Needoll Noct",
+      "elements": [
+        "dark",
+        "grass"
+      ],
+      "combiRank": 1580,
+      "combiRankOrder": 158000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/CactusDoll_Dark.webp"
+    },
+    {
+      "id": "IceDeer",
+      "dexNo": "#101",
+      "dexNumber": 101,
+      "dexSuffix": "",
+      "nameKo": "얼음사슴",
+      "nameEn": "Reindrix",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1930,
+      "combiRankOrder": 193000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceDeer.webp"
+    },
+    {
+      "id": "GrassPanda",
+      "dexNo": "#102",
+      "dexNumber": 102,
+      "dexSuffix": "",
+      "nameKo": "풀바오",
+      "nameEn": "Mossanda",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2060,
+      "combiRankOrder": 206000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrassPanda.webp"
+    },
+    {
+      "id": "GrassPanda_Electric",
+      "dexNo": "#102B",
+      "dexNumber": 102,
+      "dexSuffix": "B",
+      "nameKo": "라이바오",
+      "nameEn": "Mossanda Lux",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1440,
+      "combiRankOrder": 144000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GrassPanda_Electric.webp"
+    },
+    {
+      "id": "WeaselDragon",
+      "dexNo": "#103",
+      "dexNumber": 103,
+      "dexSuffix": "",
+      "nameKo": "베비뇽",
+      "nameEn": "Chillet",
+      "elements": [
+        "ice",
+        "dragon"
+      ],
+      "combiRank": 2330,
+      "combiRankOrder": 233000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WeaselDragon.webp"
+    },
+    {
+      "id": "WeaselDragon_Fire",
+      "dexNo": "#103B",
+      "dexNumber": 103,
+      "dexSuffix": "B",
+      "nameKo": "천도뇽",
+      "nameEn": "Chillet Ignis",
+      "elements": [
+        "fire",
+        "dragon"
+      ],
+      "combiRank": 1950,
+      "combiRankOrder": 195000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WeaselDragon_Fire.webp"
+    },
+    {
+      "id": "RedArmorBird",
+      "dexNo": "#104",
+      "dexNumber": 104,
+      "dexSuffix": "",
+      "nameKo": "적토조",
+      "nameEn": "Ragnahawk",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1050,
+      "combiRankOrder": 105000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/RedArmorBird.webp"
+    },
+    {
+      "id": "VolcanoDragon",
+      "dexNo": "#105",
+      "dexNumber": 105,
+      "dexSuffix": "",
+      "nameKo": "마그맨더",
+      "nameEn": "Moldron",
+      "elements": [
+        "fire",
+        "ground"
+      ],
+      "combiRank": 750,
+      "combiRankOrder": 75000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/VolcanoDragon.webp"
+    },
+    {
+      "id": "VolcanoDragon_Ice",
+      "dexNo": "#105B",
+      "dexNumber": 105,
+      "dexSuffix": "B",
+      "nameKo": "블리잰더",
+      "nameEn": "Moldron Cryst",
+      "elements": [
+        "ice",
+        "ground"
+      ],
+      "combiRank": 380,
+      "combiRankOrder": 38000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/VolcanoDragon_Ice.webp"
+    },
+    {
+      "id": "TropicalOstrich",
+      "dexNo": "#106",
+      "dexNumber": 106,
+      "dexSuffix": "",
+      "nameKo": "트로조크",
+      "nameEn": "Palumba",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1240,
+      "combiRankOrder": 124000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/TropicalOstrich.webp"
+    },
+    {
+      "id": "DrillGame",
+      "dexNo": "#107",
+      "dexNumber": 107,
+      "dexSuffix": "",
+      "nameKo": "드릴북이",
+      "nameEn": "Digtoise",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1550,
+      "combiRankOrder": 155000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DrillGame.webp"
+    },
+    {
+      "id": "SakuraSaurus",
+      "dexNo": "#108",
+      "dexNumber": 108,
+      "dexSuffix": "",
+      "nameKo": "라브라돈",
+      "nameEn": "Broncherry",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1380,
+      "combiRankOrder": 138000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SakuraSaurus.webp"
+    },
+    {
+      "id": "SakuraSaurus_Water",
+      "dexNo": "#108B",
+      "dexNumber": 108,
+      "dexSuffix": "B",
+      "nameKo": "스프라돈",
+      "nameEn": "Broncherry Aqua",
+      "elements": [
+        "grass",
+        "water"
+      ],
+      "combiRank": 1080,
+      "combiRankOrder": 108000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SakuraSaurus_Water.webp"
+    },
+    {
+      "id": "LazyCatfish",
+      "dexNo": "#109",
+      "dexNumber": 109,
+      "dexSuffix": "",
+      "nameKo": "도도롱",
+      "nameEn": "Dumud",
+      "elements": [
+        "ground",
+        "water"
+      ],
+      "combiRank": 2290,
+      "combiRankOrder": 229000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LazyCatfish.webp"
+    },
+    {
+      "id": "LazyCatfish_Gold",
+      "dexNo": "#109B",
+      "dexNumber": 109,
+      "dexSuffix": "B",
+      "nameKo": "골도롱",
+      "nameEn": "Dumud Gild",
+      "elements": [
+        "ground",
+        "water"
+      ],
+      "combiRank": 1620,
+      "combiRankOrder": 576,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/LazyCatfish_Gold.webp"
+    },
+    {
+      "id": "Plesiosaur",
+      "dexNo": "#110",
+      "dexNumber": 110,
+      "dexSuffix": "",
+      "nameKo": "풀레시오",
+      "nameEn": "Braloha",
+      "elements": [
+        "grass",
+        "ground"
+      ],
+      "combiRank": 1030,
+      "combiRankOrder": 103000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Plesiosaur.webp"
+    },
+    {
+      "id": "AmaterasuWolf",
+      "dexNo": "#111",
+      "dexNumber": 111,
+      "dexSuffix": "",
+      "nameKo": "불이리",
+      "nameEn": "Kitsun",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1670,
+      "combiRankOrder": 167000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/AmaterasuWolf.webp"
+    },
+    {
+      "id": "AmaterasuWolf_Dark",
+      "dexNo": "#111B",
+      "dexNumber": 111,
+      "dexSuffix": "B",
+      "nameKo": "음이리",
+      "nameEn": "Kitsun Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 800,
+      "combiRankOrder": 80000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/AmaterasuWolf_Dark.webp"
+    },
+    {
+      "id": "Manticore",
+      "dexNo": "#112",
+      "dexNumber": 112,
+      "dexSuffix": "",
+      "nameKo": "만티파이어",
+      "nameEn": "Blazehowl",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1360,
+      "combiRankOrder": 136000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Manticore.webp"
+    },
+    {
+      "id": "Manticore_Dark",
+      "dexNo": "#112B",
+      "dexNumber": 112,
+      "dexSuffix": "B",
+      "nameKo": "만티녹턴",
+      "nameEn": "Blazehowl Noct",
+      "elements": [
+        "fire",
+        "dark"
+      ],
+      "combiRank": 1270,
+      "combiRankOrder": 127000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Manticore_Dark.webp"
+    },
+    {
+      "id": "HerculesBeetle",
+      "dexNo": "#113",
+      "dexNumber": 113,
+      "dexSuffix": "",
+      "nameKo": "장수벌레",
+      "nameEn": "Warsect",
+      "elements": [
+        "ground",
+        "grass"
+      ],
+      "combiRank": 1280,
+      "combiRankOrder": 128000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/HerculesBeetle.webp"
+    },
+    {
+      "id": "HerculesBeetle_Ground",
+      "dexNo": "#113B",
+      "dexNumber": 113,
+      "dexSuffix": "B",
+      "nameKo": "금강벌레",
+      "nameEn": "Warsect Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 630,
+      "combiRankOrder": 63000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/HerculesBeetle_Ground.webp"
+    },
+    {
+      "id": "SnowPeafowl",
+      "dexNo": "#114",
+      "dexNumber": 114,
+      "dexSuffix": "",
+      "nameKo": "프리설라",
+      "nameEn": "Frostplume",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 860,
+      "combiRankOrder": 86000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SnowPeafowl.webp"
+    },
+    {
+      "id": "DarkFlameFox",
+      "dexNo": "#115",
+      "dexNumber": 115,
+      "dexSuffix": "",
+      "nameKo": "마조리나",
+      "nameEn": "Majex",
+      "elements": [
+        "dark",
+        "fire"
+      ],
+      "combiRank": 1010,
+      "combiRankOrder": 101000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DarkFlameFox.webp"
+    },
+    {
+      "id": "WhiteMoth",
+      "dexNo": "#116",
+      "dexNumber": 116,
+      "dexSuffix": "",
+      "nameKo": "실키누",
+      "nameEn": "Sibelyx",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1810,
+      "combiRankOrder": 181000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WhiteMoth.webp"
+    },
+    {
+      "id": "WhiteMoth_Neutral",
+      "dexNo": "#116B",
+      "dexNumber": 116,
+      "dexSuffix": "B",
+      "nameKo": "수아레누",
+      "nameEn": "Sibelyx Primo",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 650,
+      "combiRankOrder": 65000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WhiteMoth_Neutral.webp"
+    },
+    {
+      "id": "GhostBeast",
+      "dexNo": "#117",
+      "dexNumber": 117,
+      "dexSuffix": "",
+      "nameKo": "고스호스",
+      "nameEn": "Maraith",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1710,
+      "combiRankOrder": 171000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GhostBeast.webp"
+    },
+    {
+      "id": "MushroomDragon",
+      "dexNo": "#118",
+      "dexNumber": 118,
+      "dexSuffix": "",
+      "nameKo": "머쉬드래곤",
+      "nameEn": "Shroomer",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1520,
+      "combiRankOrder": 152000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MushroomDragon.webp"
+    },
+    {
+      "id": "MushroomDragon_Dark",
+      "dexNo": "#118B",
+      "dexNumber": 118,
+      "dexSuffix": "B",
+      "nameKo": "머쉬포이즌",
+      "nameEn": "Shroomer Noct",
+      "elements": [
+        "grass",
+        "dark"
+      ],
+      "combiRank": 1450,
+      "combiRankOrder": 145000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MushroomDragon_Dark.webp"
+    },
+    {
+      "id": "IceWitch",
+      "dexNo": "#119",
+      "dexNumber": 119,
+      "dexSuffix": "",
+      "nameKo": "칠위치",
+      "nameEn": "Icelyn",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1260,
+      "combiRankOrder": 126000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceWitch.webp"
+    },
+    {
+      "id": "MummyPal",
+      "dexNo": "#120",
+      "dexNumber": 120,
+      "dexSuffix": "",
+      "nameKo": "요미이라",
+      "nameEn": "Gildra",
+      "elements": [
+        "dark",
+        "ground"
+      ],
+      "combiRank": 1170,
+      "combiRankOrder": 117000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MummyPal.webp"
+    },
+    {
+      "id": "Umihebi",
+      "dexNo": "#121",
+      "dexNumber": 121,
+      "dexSuffix": "",
+      "nameKo": "레비드라",
+      "nameEn": "Jormuntide",
+      "elements": [
+        "dragon",
+        "water"
+      ],
+      "combiRank": 590,
+      "combiRankOrder": 59000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Umihebi.webp"
+    },
+    {
+      "id": "Umihebi_Fire",
+      "dexNo": "#121B",
+      "dexNumber": 121,
+      "dexSuffix": "B",
+      "nameKo": "아그니드라",
+      "nameEn": "Jormuntide Ignis",
+      "elements": [
+        "dragon",
+        "fire"
+      ],
+      "combiRank": 170,
+      "combiRankOrder": 17000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Umihebi_Fire.webp"
+    },
+    {
+      "id": "Suzaku",
+      "dexNo": "#122",
+      "dexNumber": 122,
+      "dexSuffix": "",
+      "nameKo": "주작",
+      "nameEn": "Suzaku",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 1200,
+      "combiRankOrder": 120000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Suzaku.webp"
+    },
+    {
+      "id": "Suzaku_Water",
+      "dexNo": "#122B",
+      "dexNumber": 122,
+      "dexSuffix": "B",
+      "nameKo": "시바",
+      "nameEn": "Suzaku Aqua",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 740,
+      "combiRankOrder": 74000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Suzaku_Water.webp"
+    },
+    {
+      "id": "FeatherOstrich",
+      "dexNo": "#123",
+      "dexNumber": 123,
+      "dexSuffix": "",
+      "nameKo": "페더치프",
+      "nameEn": "Dazemu",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2210,
+      "combiRankOrder": 221000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FeatherOstrich.webp"
+    },
+    {
+      "id": "SkyDragon",
+      "dexNo": "#124",
+      "dexNumber": 124,
+      "dexSuffix": "",
+      "nameKo": "페스키",
+      "nameEn": "Quivern",
+      "elements": [
+        "dragon"
+      ],
+      "combiRank": 1210,
+      "combiRankOrder": 121000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SkyDragon.webp"
+    },
+    {
+      "id": "SkyDragon_Grass",
+      "dexNo": "#124B",
+      "dexNumber": 124,
+      "dexSuffix": "B",
+      "nameKo": "포레스키",
+      "nameEn": "Quivern Botan",
+      "elements": [
+        "dragon",
+        "grass"
+      ],
+      "combiRank": 1300,
+      "combiRankOrder": 130000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SkyDragon_Grass.webp"
+    },
+    {
+      "id": "LeafPrincess",
+      "dexNo": "#125",
+      "dexNumber": 125,
+      "dexSuffix": "",
+      "nameKo": "뷰티플라워",
+      "nameEn": "Lullu",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1990,
+      "combiRankOrder": 199000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LeafPrincess.webp"
+    },
+    {
+      "id": "SmallArmadillo",
+      "dexNo": "#126",
+      "dexNumber": 126,
+      "dexSuffix": "",
+      "nameKo": "꼬마딜로",
+      "nameEn": "Kikit",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 2310,
+      "combiRankOrder": 231000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SmallArmadillo.webp"
+    },
+    {
+      "id": "GuardianDog",
+      "dexNo": "#127",
+      "dexNumber": 127,
+      "dexSuffix": "",
+      "nameKo": "둥실해치",
+      "nameEn": "Yakumo",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 2230,
+      "combiRankOrder": 223000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GuardianDog.webp"
+    },
+    {
+      "id": "SwordCutlassfish",
+      "dexNo": "#128",
+      "dexNumber": 128,
+      "dexSuffix": "",
+      "nameKo": "날검치",
+      "nameEn": "Skutlass",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 1420,
+      "combiRankOrder": 142000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SwordCutlassfish.webp"
+    },
+    {
+      "id": "SwordCutlassfish_Fire",
+      "dexNo": "#128B",
+      "dexNumber": 128,
+      "dexSuffix": "B",
+      "nameKo": "불검치",
+      "nameEn": "Skutlass Ignis",
+      "elements": [
+        "water",
+        "fire"
+      ],
+      "combiRank": 1590,
+      "combiRankOrder": 159000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SwordCutlassfish_Fire.webp"
+    },
+    {
+      "id": "VolcanicMonster",
+      "dexNo": "#129",
+      "dexNumber": 129,
+      "dexSuffix": "",
+      "nameKo": "볼카노",
+      "nameEn": "Reptyro",
+      "elements": [
+        "fire",
+        "ground"
+      ],
+      "combiRank": 1060,
+      "combiRankOrder": 106000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/VolcanicMonster.webp"
+    },
+    {
+      "id": "VolcanicMonster_Ice",
+      "dexNo": "#129B",
+      "dexNumber": 129,
+      "dexSuffix": "B",
+      "nameKo": "프로스카노",
+      "nameEn": "Reptyro Cryst",
+      "elements": [
+        "ice",
+        "ground"
+      ],
+      "combiRank": 600,
+      "combiRankOrder": 60000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/VolcanicMonster_Ice.webp"
+    },
+    {
+      "id": "NightBlueHorse",
+      "dexNo": "#130",
+      "dexNumber": 130,
+      "dexSuffix": "",
+      "nameKo": "나이트롯",
+      "nameEn": "Starryon",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1150,
+      "combiRankOrder": 115000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NightBlueHorse.webp"
+    },
+    {
+      "id": "NightBlueHorse_Neutral",
+      "dexNo": "#130B",
+      "dexNumber": 130,
+      "dexSuffix": "B",
+      "nameKo": "라이트롯",
+      "nameEn": "Starryon Primo",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 430,
+      "combiRankOrder": 43000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/NightBlueHorse_Neutral.webp"
+    },
+    {
+      "id": "RockBeast",
+      "dexNo": "#131",
+      "dexNumber": 131,
+      "dexSuffix": "",
+      "nameKo": "지오르돈",
+      "nameEn": "Pierdon",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1110,
+      "combiRankOrder": 111000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/RockBeast.webp"
+    },
+    {
+      "id": "RockBeast_Ice",
+      "dexNo": "#131B",
+      "dexNumber": 131,
+      "dexSuffix": "B",
+      "nameKo": "프로스돈",
+      "nameEn": "Pierdon Cryst",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 460,
+      "combiRankOrder": 46000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/RockBeast_Ice.webp"
+    },
+    {
+      "id": "WhiteTiger",
+      "dexNo": "#132",
+      "dexNumber": 132,
+      "dexSuffix": "",
+      "nameKo": "백랑이",
+      "nameEn": "Cryolinx",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 1040,
+      "combiRankOrder": 104000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WhiteTiger.webp"
+    },
+    {
+      "id": "WhiteTiger_Ground",
+      "dexNo": "#132B",
+      "dexNumber": 132,
+      "dexSuffix": "B",
+      "nameKo": "토랑이",
+      "nameEn": "Cryolinx Terra",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 470,
+      "combiRankOrder": 47000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WhiteTiger_Ground.webp"
+    },
+    {
+      "id": "SmallYeti",
+      "dexNo": "#133",
+      "dexNumber": 133,
+      "dexSuffix": "",
+      "nameKo": "설뭉치",
+      "nameEn": "Snugloo",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 2390,
+      "combiRankOrder": 239000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SmallYeti.webp"
+    },
+    {
+      "id": "Yeti",
+      "dexNo": "#134",
+      "dexNumber": 134,
+      "dexSuffix": "",
+      "nameKo": "움포",
+      "nameEn": "Wumpo",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 830,
+      "combiRankOrder": 83000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Yeti.webp"
+    },
+    {
+      "id": "Yeti_Grass",
+      "dexNo": "#134B",
+      "dexNumber": 134,
+      "dexSuffix": "B",
+      "nameKo": "움피티",
+      "nameEn": "Wumpo Botan",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 610,
+      "combiRankOrder": 61000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Yeti_Grass.webp"
+    },
+    {
+      "id": "CandleGhost",
+      "dexNo": "#135",
+      "dexNumber": 135,
+      "dexSuffix": "",
+      "nameKo": "유령초",
+      "nameEn": "Sootseer",
+      "elements": [
+        "dark",
+        "fire"
+      ],
+      "combiRank": 980,
+      "combiRankOrder": 98000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CandleGhost.webp"
+    },
+    {
+      "id": "VenusFlytrap",
+      "dexNo": "#136",
+      "dexNumber": 136,
+      "dexSuffix": "",
+      "nameKo": "카프릴리스",
+      "nameEn": "Carnibora",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1700,
+      "combiRankOrder": 170000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/VenusFlytrap.webp"
+    },
+    {
+      "id": "KingBahamut",
+      "dexNo": "#137",
+      "dexNumber": 137,
+      "dexSuffix": "",
+      "nameKo": "마그마카이저",
+      "nameEn": "Blazamut",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 410,
+      "combiRankOrder": 41000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KingBahamut.webp"
+    },
+    {
+      "id": "KingBahamut_Dragon",
+      "dexNo": "#137B",
+      "dexNumber": 137,
+      "dexSuffix": "B",
+      "nameKo": "마그마드라고",
+      "nameEn": "Blazamut Ryu",
+      "elements": [
+        "dragon",
+        "fire"
+      ],
+      "combiRank": 100,
+      "combiRankOrder": 10000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KingBahamut_Dragon.webp"
+    },
+    {
+      "id": "GrassGolem",
+      "dexNo": "#138",
+      "dexNumber": 138,
+      "dexSuffix": "",
+      "nameKo": "스태초",
+      "nameEn": "Dualith",
+      "elements": [
+        "ground",
+        "grass"
+      ],
+      "combiRank": 510,
+      "combiRankOrder": 51000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrassGolem.webp"
+    },
+    {
+      "id": "GrassGolem_Dark",
+      "dexNo": "#138B",
+      "dexNumber": 138,
+      "dexSuffix": "B",
+      "nameKo": "스태그림",
+      "nameEn": "Dualith Noct",
+      "elements": [
+        "ground",
+        "dark"
+      ],
+      "combiRank": 250,
+      "combiRankOrder": 25000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GrassGolem_Dark.webp"
+    },
+    {
+      "id": "Anubis",
+      "dexNo": "#139",
+      "dexNumber": 139,
+      "dexSuffix": "",
+      "nameKo": "아누비스",
+      "nameEn": "Anubis",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 480,
+      "combiRankOrder": 48000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Anubis.webp"
+    },
+    {
+      "id": "Sekhmet",
+      "dexNo": "#140",
+      "dexNumber": 140,
+      "dexSuffix": "",
+      "nameKo": "세크메트",
+      "nameEn": "Sekhmet",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 870,
+      "combiRankOrder": 87000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Sekhmet.webp"
+    },
+    {
+      "id": "ScorpionMan",
+      "dexNo": "#141",
+      "dexNumber": 141,
+      "dexSuffix": "",
+      "nameKo": "스콜피어스",
+      "nameEn": "Prixter",
+      "elements": [
+        "dark",
+        "ground"
+      ],
+      "combiRank": 1510,
+      "combiRankOrder": 151000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ScorpionMan.webp"
+    },
+    {
+      "id": "ScorpionMan_Electric",
+      "dexNo": "#141B",
+      "dexNumber": 141,
+      "dexSuffix": "B",
+      "nameKo": "썬더피어스",
+      "nameEn": "Prixter Lux",
+      "elements": [
+        "electric",
+        "ground"
+      ],
+      "combiRank": 850,
+      "combiRankOrder": 85000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ScorpionMan_Electric.webp"
+    },
+    {
+      "id": "CubeTurtle",
+      "dexNo": "#142",
+      "dexNumber": 142,
+      "dexSuffix": "",
+      "nameKo": "누름북",
+      "nameEn": "Tetroise",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 790,
+      "combiRankOrder": 79000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/CubeTurtle.webp"
+    },
+    {
+      "id": "CubeTurtle_Neutral",
+      "dexNo": "#142B",
+      "dexNumber": 142,
+      "dexSuffix": "B",
+      "nameKo": "성채북",
+      "nameEn": "Tetroise Primo",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 200,
+      "combiRankOrder": 20000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/CubeTurtle_Neutral.webp"
+    },
+    {
+      "id": "BadCatgirl",
+      "dexNo": "#143",
+      "dexNumber": 143,
+      "dexSuffix": "",
+      "nameKo": "멀보냥",
+      "nameEn": "Nyafia",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1250,
+      "combiRankOrder": 125000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BadCatgirl.webp"
+    },
+    {
+      "id": "MimicDog",
+      "dexNo": "#144",
+      "dexNumber": 144,
+      "dexSuffix": "",
+      "nameKo": "따라하개",
+      "nameEn": "Mimog",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 1740,
+      "combiRankOrder": 174000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MimicDog.webp"
+    },
+    {
+      "id": "DarkAlien",
+      "dexNo": "#145",
+      "dexNumber": 145,
+      "dexSuffix": "",
+      "nameKo": "제노베이더",
+      "nameEn": "Xenovader",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1820,
+      "combiRankOrder": 182000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DarkAlien.webp"
+    },
+    {
+      "id": "WhiteAlienDragon",
+      "dexNo": "#146",
+      "dexNumber": 146,
+      "dexSuffix": "",
+      "nameKo": "제노루더",
+      "nameEn": "Xenogard",
+      "elements": [
+        "dragon"
+      ],
+      "combiRank": 990,
+      "combiRankOrder": 99000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WhiteAlienDragon.webp"
+    },
+    {
+      "id": "BlueberryFairy",
+      "dexNo": "#147",
+      "dexNumber": 147,
+      "dexSuffix": "",
+      "nameKo": "플럼린",
+      "nameEn": "Prunelia",
+      "elements": [
+        "grass",
+        "dark"
+      ],
+      "combiRank": 1390,
+      "combiRankOrder": 139000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlueberryFairy.webp"
+    },
+    {
+      "id": "GhostRabbit",
+      "dexNo": "#148",
+      "dexNumber": 148,
+      "dexSuffix": "",
+      "nameKo": "코쉬마리",
+      "nameEn": "Nitemary",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1230,
+      "combiRankOrder": 123000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GhostRabbit.webp"
+    },
+    {
+      "id": "GhostRabbit_Grass",
+      "dexNo": "#148B",
+      "dexNumber": 148,
+      "dexSuffix": "B",
+      "nameKo": "에브마리",
+      "nameEn": "Nitemary Botan",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1320,
+      "combiRankOrder": 132000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GhostRabbit_Grass.webp"
+    },
+    {
+      "id": "BlackPuppy",
+      "dexNo": "#149",
+      "dexNumber": 149,
+      "dexSuffix": "",
+      "nameKo": "껌댕이",
+      "nameEn": "Smokie",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1760,
+      "combiRankOrder": 176000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlackPuppy.webp"
+    },
+    {
+      "id": "BlackPuppy_Ice",
+      "dexNo": "#149B",
+      "dexNumber": 149,
+      "dexSuffix": "B",
+      "nameKo": "눈댕이",
+      "nameEn": "Smokie Cryst",
+      "elements": [
+        "dark",
+        "ice"
+      ],
+      "combiRank": 1610,
+      "combiRankOrder": 161000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BlackPuppy_Ice.webp"
+    },
+    {
+      "id": "MysteryMask",
+      "dexNo": "#150",
+      "dexNumber": 150,
+      "dexSuffix": "",
+      "nameKo": "홀로페이스",
+      "nameEn": "Omascul",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1140,
+      "combiRankOrder": 114000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MysteryMask.webp"
+    },
+    {
+      "id": "IceNarwhal",
+      "dexNo": "#151",
+      "dexNumber": 151,
+      "dexSuffix": "",
+      "nameKo": "빙등고래",
+      "nameEn": "Whalaska",
+      "elements": [
+        "ice",
+        "water"
+      ],
+      "combiRank": 710,
+      "combiRankOrder": 71000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceNarwhal.webp"
+    },
+    {
+      "id": "IceNarwhal_Fire",
+      "dexNo": "#151B",
+      "dexNumber": 151,
+      "dexSuffix": "B",
+      "nameKo": "홍등고래",
+      "nameEn": "Whalaska Ignis",
+      "elements": [
+        "ice",
+        "fire"
+      ],
+      "combiRank": 370,
+      "combiRankOrder": 37000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/IceNarwhal_Fire.webp"
+    },
+    {
+      "id": "GrassRabbitMan",
+      "dexNo": "#152",
+      "dexNumber": 152,
+      "dexSuffix": "",
+      "nameKo": "초토리",
+      "nameEn": "Verdash",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1160,
+      "combiRankOrder": 116000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrassRabbitMan.webp"
+    },
+    {
+      "id": "GrimGirl",
+      "dexNo": "#153",
+      "dexNumber": 153,
+      "dexSuffix": "",
+      "nameKo": "얀데리나",
+      "nameEn": "Splatterina",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 780,
+      "combiRankOrder": 78000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GrimGirl.webp"
+    },
+    {
+      "id": "GoldenHorse",
+      "dexNo": "#154",
+      "dexNumber": 154,
+      "dexSuffix": "",
+      "nameKo": "러시골드",
+      "nameEn": "Gildane",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 730,
+      "combiRankOrder": 73000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GoldenHorse.webp"
+    },
+    {
+      "id": "SifuDog",
+      "dexNo": "#155",
+      "dexNumber": 155,
+      "dexSuffix": "",
+      "nameKo": "시푸도그",
+      "nameEn": "Dogen",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 1460,
+      "combiRankOrder": 146000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SifuDog.webp"
+    },
+    {
+      "id": "SumoDog",
+      "dexNo": "#156",
+      "dexNumber": 156,
+      "dexSuffix": "",
+      "nameKo": "와르차차",
+      "nameEn": "Bulldosu",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1190,
+      "combiRankOrder": 119000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SumoDog.webp"
+    },
+    {
+      "id": "WhiteDeer",
+      "dexNo": "#157",
+      "dexNumber": 157,
+      "dexSuffix": "",
+      "nameKo": "셀레스디얼",
+      "nameEn": "Celesdir",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 570,
+      "combiRankOrder": 57000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WhiteDeer.webp"
+    },
+    {
+      "id": "WhiteDeer_Dark",
+      "dexNo": "#157B",
+      "dexNumber": 157,
+      "dexSuffix": "B",
+      "nameKo": "코스모디얼",
+      "nameEn": "Celesdir Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 270,
+      "combiRankOrder": 27000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WhiteDeer_Dark.webp"
+    },
+    {
+      "id": "BlackMetalDragon",
+      "dexNo": "#158",
+      "dexNumber": 158,
+      "dexSuffix": "",
+      "nameKo": "라바드래곤",
+      "nameEn": "Astegon",
+      "elements": [
+        "dragon",
+        "dark"
+      ],
+      "combiRank": 490,
+      "combiRankOrder": 49000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlackMetalDragon.webp"
+    },
+    {
+      "id": "WingGolem",
+      "dexNo": "#159",
+      "dexNumber": 159,
+      "dexSuffix": "",
+      "nameKo": "테라나이트",
+      "nameEn": "Knocklem",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 260,
+      "combiRankOrder": 26000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WingGolem.webp"
+    },
+    {
+      "id": "WingGolem_Fire",
+      "dexNo": "#159B",
+      "dexNumber": 159,
+      "dexSuffix": "B",
+      "nameKo": "마그나이트",
+      "nameEn": "Knocklem Ignis",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 210,
+      "combiRankOrder": 21000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/WingGolem_Fire.webp"
+    },
+    {
+      "id": "WhiteShieldDragon",
+      "dexNo": "#160",
+      "dexNumber": 160,
+      "dexSuffix": "",
+      "nameKo": "드라이지스",
+      "nameEn": "Silvegis",
+      "elements": [
+        "dragon"
+      ],
+      "combiRank": 560,
+      "combiRankOrder": 56000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WhiteShieldDragon.webp"
+    },
+    {
+      "id": "BlueThunderHorse",
+      "dexNo": "#161",
+      "dexNumber": 161,
+      "dexSuffix": "",
+      "nameKo": "썬더호스",
+      "nameEn": "Azurmane",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 420,
+      "combiRankOrder": 42000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlueThunderHorse.webp"
+    },
+    {
+      "id": "LongCat",
+      "dexNo": "#162",
+      "dexNumber": 162,
+      "dexSuffix": "",
+      "nameKo": "냐를르",
+      "nameEn": "Valentail",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 1900,
+      "combiRankOrder": 190000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LongCat.webp"
+    },
+    {
+      "id": "ElecSnail",
+      "dexNo": "#163",
+      "dexNumber": 163,
+      "dexSuffix": "",
+      "nameKo": "전팽이",
+      "nameEn": "Snock",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1780,
+      "combiRankOrder": 178000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ElecSnail.webp"
+    },
+    {
+      "id": "ElecSnail_Ground",
+      "dexNo": "#163B",
+      "dexNumber": 163,
+      "dexSuffix": "B",
+      "nameKo": "돌팽이",
+      "nameEn": "Snock Terra",
+      "elements": [
+        "electric",
+        "ground"
+      ],
+      "combiRank": 1500,
+      "combiRankOrder": 150000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ElecSnail_Ground.webp"
+    },
+    {
+      "id": "DandelionGirl",
+      "dexNo": "#164",
+      "dexNumber": 164,
+      "dexSuffix": "",
+      "nameKo": "퍼프피아",
+      "nameEn": "Souffline",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 2000,
+      "combiRankOrder": 200000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DandelionGirl.webp"
+    },
+    {
+      "id": "BrownRabbit",
+      "dexNo": "#165",
+      "dexNumber": 165,
+      "dexSuffix": "",
+      "nameKo": "레패시",
+      "nameEn": "Lapiron",
+      "elements": [
+        "ground"
+      ],
+      "combiRank": 1680,
+      "combiRankOrder": 168000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BrownRabbit.webp"
+    },
+    {
+      "id": "HoodGhost",
+      "dexNo": "#166",
+      "dexNumber": 166,
+      "dexSuffix": "",
+      "nameKo": "후드림",
+      "nameEn": "Hoodle",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1770,
+      "combiRankOrder": 177000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/HoodGhost.webp"
+    },
+    {
+      "id": "ElecLizard",
+      "dexNo": "#167",
+      "dexNumber": 167,
+      "dexSuffix": "",
+      "nameKo": "밍기저드",
+      "nameEn": "Slowatt",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1750,
+      "combiRankOrder": 175000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ElecLizard.webp"
+    },
+    {
+      "id": "OniGhostGirl",
+      "dexNo": "#168",
+      "dexNumber": 168,
+      "dexSuffix": "",
+      "nameKo": "우라미",
+      "nameEn": "Bakemi",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1540,
+      "combiRankOrder": 154000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/OniGhostGirl.webp"
+    },
+    {
+      "id": "KingSunfish",
+      "dexNo": "#169",
+      "dexNumber": 169,
+      "dexSuffix": "",
+      "nameKo": "킹복치",
+      "nameEn": "Solmora",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 1370,
+      "combiRankOrder": 137000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KingSunfish.webp"
+    },
+    {
+      "id": "KingSunfish_Thunder",
+      "dexNo": "#169B",
+      "dexNumber": 169,
+      "dexSuffix": "B",
+      "nameKo": "쇼군복치",
+      "nameEn": "Solmora Lux",
+      "elements": [
+        "water",
+        "electric"
+      ],
+      "combiRank": 1000,
+      "combiRankOrder": 100000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/KingSunfish_Thunder.webp"
+    },
+    {
+      "id": "SleeveRabbit",
+      "dexNo": "#170",
+      "dexNumber": 170,
+      "dexSuffix": "",
+      "nameKo": "슬리비",
+      "nameEn": "Lapure",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 810,
+      "combiRankOrder": 81000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SleeveRabbit.webp"
+    },
+    {
+      "id": "GhostDragon",
+      "dexNo": "#171",
+      "dexNumber": 171,
+      "dexSuffix": "",
+      "nameKo": "레이번",
+      "nameEn": "Eidrolon",
+      "elements": [
+        "dragon",
+        "dark"
+      ],
+      "combiRank": 300,
+      "combiRankOrder": 30000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/GhostDragon.webp"
+    },
+    {
+      "id": "GhostDragon_Fire",
+      "dexNo": "#171B",
+      "dexNumber": 171,
+      "dexSuffix": "B",
+      "nameKo": "헬번",
+      "nameEn": "Eidrolon Ignis",
+      "elements": [
+        "dragon",
+        "fire"
+      ],
+      "combiRank": 140,
+      "combiRankOrder": 14000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/GhostDragon_Fire.webp"
+    },
+    {
+      "id": "ThunderFluffyBird",
+      "dexNo": "#172",
+      "dexNumber": 172,
+      "dexSuffix": "",
+      "nameKo": "뇌운조",
+      "nameEn": "Dynamoff",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1400,
+      "combiRankOrder": 140000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ThunderFluffyBird.webp"
+    },
+    {
+      "id": "RedFlowerBird",
+      "dexNo": "#173",
+      "dexNumber": 173,
+      "dexSuffix": "",
+      "nameKo": "플라페크",
+      "nameEn": "Tropicaw",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 1350,
+      "combiRankOrder": 135000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/RedFlowerBird.webp"
+    },
+    {
+      "id": "FoxExorcist",
+      "dexNo": "#174",
+      "dexNumber": 174,
+      "dexSuffix": "",
+      "nameKo": "센코",
+      "nameEn": "Flaracle",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 390,
+      "combiRankOrder": 39000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FoxExorcist.webp"
+    },
+    {
+      "id": "LotusDragon",
+      "dexNo": "#175",
+      "dexNumber": 175,
+      "dexSuffix": "",
+      "nameKo": "연미르",
+      "nameEn": "Ophydia",
+      "elements": [
+        "grass",
+        "water"
+      ],
+      "combiRank": 230,
+      "combiRankOrder": 23000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LotusDragon.webp"
+    },
+    {
+      "id": "ClownRabbit",
+      "dexNo": "#176",
+      "dexNumber": 176,
+      "dexSuffix": "",
+      "nameKo": "라피에르",
+      "nameEn": "Dupin",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 520,
+      "combiRankOrder": 52000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ClownRabbit.webp"
+    },
+    {
+      "id": "ThiefBird",
+      "dexNo": "#177",
+      "dexNumber": 177,
+      "dexSuffix": "",
+      "nameKo": "아르셉",
+      "nameEn": "Roujay",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 530,
+      "combiRankOrder": 53000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/ThiefBird.webp"
+    },
+    {
+      "id": "SnakeGirl",
+      "dexNo": "#178",
+      "dexNumber": 178,
+      "dexSuffix": "",
+      "nameKo": "메두나",
+      "nameEn": "Venusa",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 970,
+      "combiRankOrder": 97000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SnakeGirl.webp"
+    },
+    {
+      "id": "MushroomLady",
+      "dexNo": "#179",
+      "dexNumber": 179,
+      "dexSuffix": "",
+      "nameKo": "머슐리",
+      "nameEn": "Mycora",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 760,
+      "combiRankOrder": 76000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MushroomLady.webp"
+    },
+    {
+      "id": "LanternButler",
+      "dexNo": "#180",
+      "dexNumber": 180,
+      "dexSuffix": "",
+      "nameKo": "뷔랜턴",
+      "nameEn": "Loomen",
+      "elements": [
+        "dark",
+        "fire"
+      ],
+      "combiRank": 890,
+      "combiRankOrder": 89000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LanternButler.webp"
+    },
+    {
+      "id": "MoonChild",
+      "dexNo": "#181",
+      "dexNumber": 181,
+      "dexSuffix": "",
+      "nameKo": "달보미",
+      "nameEn": "Wistella",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 1180,
+      "combiRankOrder": 118000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MoonChild.webp"
+    },
+    {
+      "id": "MonochromeQueen",
+      "dexNo": "#182",
+      "dexNumber": 182,
+      "dexSuffix": "",
+      "nameKo": "모노크로나",
+      "nameEn": "Solenne",
+      "elements": [
+        "dark",
+        "neutral"
+      ],
+      "combiRank": 280,
+      "combiRankOrder": 28000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/MonochromeQueen.webp"
+    },
+    {
+      "id": "KabukiMan",
+      "dexNo": "#183",
+      "dexNumber": 183,
+      "dexSuffix": "",
+      "nameKo": "업화무",
+      "nameEn": "Renjishi",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 290,
+      "combiRankOrder": 29000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KabukiMan.webp"
+    },
+    {
+      "id": "DomeArmorDragon",
+      "dexNo": "#184",
+      "dexNumber": 184,
+      "dexSuffix": "",
+      "nameKo": "셸가드라",
+      "nameEn": "Aegidron",
+      "elements": [
+        "dragon",
+        "ground"
+      ],
+      "combiRank": 30,
+      "combiRankOrder": 3000,
+      "selfBreedOnly": false,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DomeArmorDragon.webp"
+    },
+    {
+      "id": "ElecPanda",
+      "dexNo": "#185",
+      "dexNumber": 185,
+      "dexSuffix": "",
+      "nameKo": "일렉판다",
+      "nameEn": "Grizzbolt",
+      "elements": [
+        "electric"
+      ],
+      "combiRank": 1020,
+      "combiRankOrder": 102000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ElecPanda.webp"
+    },
+    {
+      "id": "LilyQueen",
+      "dexNo": "#186",
+      "dexNumber": 186,
+      "dexSuffix": "",
+      "nameKo": "릴린",
+      "nameEn": "Lyleen",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 240,
+      "combiRankOrder": 24000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/LilyQueen.webp"
+    },
+    {
+      "id": "LilyQueen_Dark",
+      "dexNo": "#186B",
+      "dexNumber": 186,
+      "dexSuffix": "B",
+      "nameKo": "루나린",
+      "nameEn": "Lyleen Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 220,
+      "combiRankOrder": 22000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/LilyQueen_Dark.webp"
+    },
+    {
+      "id": "ThunderDragonMan",
+      "dexNo": "#187",
+      "dexNumber": 187,
+      "dexSuffix": "",
+      "nameKo": "볼젝스",
+      "nameEn": "Orserk",
+      "elements": [
+        "dragon",
+        "electric"
+      ],
+      "combiRank": 120,
+      "combiRankOrder": 12000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/ThunderDragonMan.webp"
+    },
+    {
+      "id": "Horus",
+      "dexNo": "#188",
+      "dexNumber": 188,
+      "dexSuffix": "",
+      "nameKo": "호루스",
+      "nameEn": "Faleris",
+      "elements": [
+        "fire"
+      ],
+      "combiRank": 500,
+      "combiRankOrder": 50000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Horus.webp"
+    },
+    {
+      "id": "Horus_Water",
+      "dexNo": "#188B",
+      "dexNumber": 188,
+      "dexSuffix": "B",
+      "nameKo": "이시스",
+      "nameEn": "Faleris Aqua",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 450,
+      "combiRankOrder": 45000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/Horus_Water.webp"
+    },
+    {
+      "id": "BlackGriffon",
+      "dexNo": "#189",
+      "dexNumber": 189,
+      "dexSuffix": "",
+      "nameKo": "제노그리프",
+      "nameEn": "Shadowbeak",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 550,
+      "combiRankOrder": 55000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BlackGriffon.webp"
+    },
+    {
+      "id": "MoonQueen",
+      "dexNo": "#190",
+      "dexNumber": 190,
+      "dexSuffix": "",
+      "nameKo": "셀레문",
+      "nameEn": "Selyne",
+      "elements": [
+        "dark",
+        "neutral"
+      ],
+      "combiRank": 360,
+      "combiRankOrder": 36000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/MoonQueen.webp"
+    },
+    {
+      "id": "SnowTigerBeastman",
+      "dexNo": "#191",
+      "dexNumber": 191,
+      "dexSuffix": "",
+      "nameKo": "빙호우거",
+      "nameEn": "Bastigor",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 50,
+      "combiRankOrder": 5000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/SnowTigerBeastman.webp"
+    },
+    {
+      "id": "BlueSkyDragon",
+      "dexNo": "#192",
+      "dexNumber": 192,
+      "dexSuffix": "",
+      "nameKo": "샤오롱",
+      "nameEn": "Shaolong",
+      "elements": [
+        "dragon",
+        "water"
+      ],
+      "combiRank": 40,
+      "combiRankOrder": 4000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/BlueSkyDragon.webp"
+    },
+    {
+      "id": "Mothman",
+      "dexNo": "#193",
+      "dexNumber": 193,
+      "dexSuffix": "",
+      "nameKo": "모슬론",
+      "nameEn": "Silvance",
+      "elements": [
+        "grass"
+      ],
+      "combiRank": 80,
+      "combiRankOrder": 8000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/Mothman.webp"
+    },
+    {
+      "id": "FlowerPrince",
+      "dexNo": "#194",
+      "dexNumber": 194,
+      "dexSuffix": "",
+      "nameKo": "녹사주",
+      "nameEn": "Dandilord",
+      "elements": [
+        "grass",
+        "dark"
+      ],
+      "combiRank": 60,
+      "combiRankOrder": 6000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/FlowerPrince.webp"
+    },
+    {
+      "id": "NightLady",
+      "dexNo": "#195",
+      "dexNumber": 195,
+      "dexSuffix": "",
+      "nameKo": "벨라누아르",
+      "nameEn": "Bellanoir",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 620,
+      "combiRankOrder": 62000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/NightLady.webp"
+    },
+    {
+      "id": "NightLady_Dark",
+      "dexNo": "#195B",
+      "dexNumber": 195,
+      "dexSuffix": "B",
+      "nameKo": "벨라루주",
+      "nameEn": "Bellanoir Libero",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 130,
+      "combiRankOrder": 13000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/NightLady_Dark.webp"
+    },
+    {
+      "id": "DarkMechaDragon",
+      "dexNo": "#196",
+      "dexNumber": 196,
+      "dexSuffix": "",
+      "nameKo": "제노드란",
+      "nameEn": "Xenolord",
+      "elements": [
+        "dark",
+        "dragon"
+      ],
+      "combiRank": 400,
+      "combiRankOrder": 40000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/DarkMechaDragon.webp"
+    },
+    {
+      "id": "LegendDeer",
+      "dexNo": "#197",
+      "dexNumber": 197,
+      "dexSuffix": "",
+      "nameKo": "레젠디얼",
+      "nameEn": "Hartalis",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 90,
+      "combiRankOrder": 9000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/LegendDeer.webp"
+    },
+    {
+      "id": "SaintCentaur",
+      "dexNo": "#198",
+      "dexNumber": 198,
+      "dexSuffix": "",
+      "nameKo": "팔라디우스",
+      "nameEn": "Paladius",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 180,
+      "combiRankOrder": 18000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/SaintCentaur.webp"
+    },
+    {
+      "id": "BlackCentaur",
+      "dexNo": "#199",
+      "dexNumber": 199,
+      "dexSuffix": "",
+      "nameKo": "켄타나이트",
+      "nameEn": "Necromus",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 190,
+      "combiRankOrder": 19000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/BlackCentaur.webp"
+    },
+    {
+      "id": "IceHorse",
+      "dexNo": "#200",
+      "dexNumber": 200,
+      "dexSuffix": "",
+      "nameKo": "빙천마",
+      "nameEn": "Frostallion",
+      "elements": [
+        "ice"
+      ],
+      "combiRank": 150,
+      "combiRankOrder": 15000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/IceHorse.webp"
+    },
+    {
+      "id": "IceHorse_Dark",
+      "dexNo": "#200B",
+      "dexNumber": 200,
+      "dexSuffix": "B",
+      "nameKo": "흑천마",
+      "nameEn": "Frostallion Noct",
+      "elements": [
+        "dark"
+      ],
+      "combiRank": 110,
+      "combiRankOrder": 11000,
+      "selfBreedOnly": false,
+      "uniqueOnly": true,
+      "iconUrl": "/assets/pals/IceHorse_Dark.webp"
+    },
+    {
+      "id": "PoseidonOrca",
+      "dexNo": "#201",
+      "dexNumber": 201,
+      "dexSuffix": "",
+      "nameKo": "넵티오스",
+      "nameEn": "Neptilius",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 160,
+      "combiRankOrder": 16000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/PoseidonOrca.webp"
+    },
+    {
+      "id": "JetDragon",
+      "dexNo": "#202",
+      "dexNumber": 202,
+      "dexSuffix": "",
+      "nameKo": "제트래곤",
+      "nameEn": "Jetragon",
+      "elements": [
+        "dragon"
+      ],
+      "combiRank": 70,
+      "combiRankOrder": 7000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/JetDragon.webp"
+    },
+    {
+      "id": "KingWhale",
+      "dexNo": "#203",
+      "dexNumber": 203,
+      "dexSuffix": "",
+      "nameKo": "그랜웰",
+      "nameEn": "Panthalus",
+      "elements": [
+        "water"
+      ],
+      "combiRank": 20,
+      "combiRankOrder": 2000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/KingWhale.webp"
+    },
+    {
+      "id": "WorldTreeDragon",
+      "dexNo": "#204",
+      "dexNumber": 204,
+      "dexSuffix": "",
+      "nameKo": "제로버스",
+      "nameEn": "Astralym",
+      "elements": [
+        "neutral"
+      ],
+      "combiRank": 10,
+      "combiRankOrder": 1000,
+      "selfBreedOnly": true,
+      "uniqueOnly": false,
+      "iconUrl": "/assets/pals/WorldTreeDragon.webp"
+    }
+  ],
+  "specialCombinations": [
+    {
+      "parentA": "AmaterasuWolf",
+      "parentB": "BadCatgirl",
+      "child": "AmaterasuWolf_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Baphomet",
+      "parentB": "GhostBeast",
+      "child": "Baphomet_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Bastet",
+      "parentB": "Penguin",
+      "child": "Bastet_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "BerryGoat",
+      "parentB": "PurpleSpider",
+      "child": "BerryGoat_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "BirdDragon",
+      "parentB": "IceFox",
+      "child": "BirdDragon_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GhostBeast",
+      "parentB": "WhiteShieldDragon",
+      "child": "BlackGriffon",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "BlackPuppy",
+      "parentB": "IceCrocodile",
+      "child": "BlackPuppy_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "BlueDragon",
+      "parentB": "SnowPeafowl",
+      "child": "BlueDragon_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "BluePlatypus",
+      "parentB": "LavaGirl",
+      "child": "BluePlatypus_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "LotusDragon",
+      "parentB": "GhostDragon",
+      "child": "BlueSkyDragon",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "CactusDoll",
+      "parentB": "BlueberryFairy",
+      "child": "CactusDoll_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "CaptainPenguin",
+      "parentB": "ThunderDog",
+      "child": "CaptainPenguin_Black",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "CatMage",
+      "parentB": "FoxMage",
+      "child": "CatMage_Fire",
+      "genderRule": "PARENT_A_FEMALE_PARENT_B_MALE"
+    },
+    {
+      "parentA": "CubeTurtle",
+      "parentB": "WhiteDeer",
+      "child": "CubeTurtle_Neutral",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "DarkScorpion",
+      "parentB": "WingGolem",
+      "child": "DarkScorpion_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Deer",
+      "parentB": "WindChimes",
+      "child": "Deer_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "ThunderBird",
+      "parentB": "GrassPanda",
+      "child": "ElecPanda",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "ElecSnail",
+      "parentB": "TentacleTurtle_Ground",
+      "child": "ElecSnail_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FairyDragon",
+      "parentB": "Serpent",
+      "child": "FairyDragon_Water",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FengyunDeeper",
+      "parentB": "BlueThunderHorse",
+      "child": "FengyunDeeper_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FireKirin",
+      "parentB": "CatMage",
+      "child": "FireKirin_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FlowerDinosaur",
+      "parentB": "ThunderDog",
+      "child": "FlowerDinosaur_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FlowerDoll",
+      "parentB": "Ronin",
+      "child": "FlowerDoll_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FlyingManta",
+      "parentB": "Kirin",
+      "child": "FlyingManta_Thunder",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "CatMage",
+      "parentB": "FoxMage",
+      "child": "FoxMage_Dark",
+      "genderRule": "PARENT_A_MALE_PARENT_B_FEMALE"
+    },
+    {
+      "parentA": "GhostAnglerfish",
+      "parentB": "CandleGhost",
+      "child": "GhostAnglerfish_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GhostDragon",
+      "parentB": "Suzaku",
+      "child": "GhostDragon_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GhostRabbit",
+      "parentB": "FlowerDoll",
+      "child": "GhostRabbit_Grass",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Gorilla",
+      "parentB": "SmallArmadillo",
+      "child": "Gorilla_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GrassGolem",
+      "parentB": "CandleGhost",
+      "child": "GrassGolem_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GrassMammoth",
+      "parentB": "Yeti",
+      "child": "GrassMammoth_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GrassMinotaur",
+      "parentB": "RockBeast_Ice",
+      "child": "GrassMinotaur_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GrassPanda",
+      "parentB": "ElecPanda",
+      "child": "GrassPanda_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "HadesBird",
+      "parentB": "ThunderBird",
+      "child": "HadesBird_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Hedgehog",
+      "parentB": "Penguin",
+      "child": "Hedgehog_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "HerculesBeetle",
+      "parentB": "DrillGame",
+      "child": "HerculesBeetle_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "RedArmorBird",
+      "parentB": "SnowPeafowl",
+      "child": "Horus",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Horus",
+      "parentB": "Umihebi",
+      "child": "Horus_Water",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "IceHorse",
+      "parentB": "HadesBird",
+      "child": "IceHorse_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "IceNarwhal",
+      "parentB": "WeaselDragon_Fire",
+      "child": "IceNarwhal_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "IceSeal",
+      "parentB": "Serpent_Ground",
+      "child": "IceSeal_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "KendoFrog",
+      "parentB": "Ronin_Dark",
+      "child": "KendoFrog_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "KingAlpaca",
+      "parentB": "IceDeer",
+      "child": "KingAlpaca_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "KingSunfish",
+      "parentB": "ElecLizard",
+      "child": "KingSunfish_Thunder",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Kirin",
+      "parentB": "SnowPeafowl",
+      "child": "Kirin_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Kitsunebi",
+      "parentB": "IceFox",
+      "child": "Kitsunebi_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "LazyCatfish",
+      "parentB": "Deer_Ground",
+      "child": "LazyCatfish_Gold",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "LazyDragon",
+      "parentB": "ElecCat",
+      "child": "LazyDragon_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "FlowerDoll",
+      "parentB": "LeafPrincess",
+      "child": "LilyQueen",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "LilyQueen",
+      "parentB": "DarkScorpion",
+      "child": "LilyQueen_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "LizardMan",
+      "parentB": "LavaGirl",
+      "child": "LizardMan_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Manticore",
+      "parentB": "CatVampire",
+      "child": "Manticore_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Monkey",
+      "parentB": "LavaGirl",
+      "child": "Monkey_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "MoonChild",
+      "parentB": "GrimGirl",
+      "child": "MoonQueen",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "NegativeOctopus",
+      "parentB": "PinkRabbit",
+      "child": "NegativeOctopus_Neutral",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "NightBlueHorse",
+      "parentB": "WhiteDeer",
+      "child": "NightBlueHorse_Neutral",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "NightLady",
+      "parentB": "NightLady_Dark",
+      "child": "NightLady",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "OctopusGirl",
+      "parentB": "LongCat",
+      "child": "OctopusGirl_Neutral",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Penguin",
+      "parentB": "ElecCat",
+      "child": "Penguin_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "PinkRabbit",
+      "parentB": "LittleBriarRose",
+      "child": "PinkRabbit_Grass",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "RaijinDaughter",
+      "parentB": "MysteryMask",
+      "child": "RaijinDaughter_Water",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "RobinHood",
+      "parentB": "CuteMole",
+      "child": "RobinHood_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "RockBeast",
+      "parentB": "Yeti",
+      "child": "RockBeast_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Ronin",
+      "parentB": "CandleGhost",
+      "child": "Ronin_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SakuraSaurus",
+      "parentB": "BluePlatypus",
+      "child": "SakuraSaurus_Water",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "ScorpionMan",
+      "parentB": "HadesBird_Electric",
+      "child": "ScorpionMan_Electric",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Serpent",
+      "parentB": "LazyCatfish",
+      "child": "Serpent_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SharkKid",
+      "parentB": "FlameBambi",
+      "child": "SharkKid_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SkyDragon",
+      "parentB": "LeafPrincess",
+      "child": "SkyDragon_Grass",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SleeveRabbit",
+      "parentB": "WhiteTiger",
+      "child": "SnowTigerBeastman",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "StuffedShark",
+      "parentB": "SharkKid_Fire",
+      "child": "StuffedShark_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Suzaku",
+      "parentB": "Umihebi",
+      "child": "Suzaku_Water",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SweetsSheep",
+      "parentB": "SmallArmadillo",
+      "child": "SweetsSheep_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SwordCutlassfish",
+      "parentB": "SharkKid_Fire",
+      "child": "SwordCutlassfish_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "TentacleTurtle",
+      "parentB": "DrillGame",
+      "child": "TentacleTurtle_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "ThunderBird",
+      "parentB": "SnowPeafowl",
+      "child": "ThunderBird_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "ThunderDog",
+      "parentB": "IceFox",
+      "child": "ThunderDog_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "SkyDragon",
+      "parentB": "BlueThunderHorse",
+      "child": "ThunderDragonMan",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Umihebi",
+      "parentB": "Manticore",
+      "child": "Umihebi_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "VolcanicMonster",
+      "parentB": "IceFox",
+      "child": "VolcanicMonster_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "VolcanoDragon",
+      "parentB": "VolcanicMonster_Ice",
+      "child": "VolcanoDragon_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WeaselDragon",
+      "parentB": "FlameBuffalo",
+      "child": "WeaselDragon_Fire",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "Werewolf",
+      "parentB": "MopKing",
+      "child": "Werewolf_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "GoldenHorse",
+      "parentB": "Deer_Ground",
+      "child": "WhiteDeer",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WhiteDeer",
+      "parentB": "AmaterasuWolf_Dark",
+      "child": "WhiteDeer_Dark",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WhiteMoth",
+      "parentB": "SleeveRabbit",
+      "child": "WhiteMoth_Neutral",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WhiteTiger",
+      "parentB": "FeatherOstrich",
+      "child": "WhiteTiger_Ground",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WindChimes",
+      "parentB": "MopBaby",
+      "child": "WindChimes_Ice",
+      "genderRule": "ANY"
+    },
+    {
+      "parentA": "WingGolem",
+      "parentB": "RedArmorBird",
+      "child": "WingGolem_Fire",
+      "genderRule": "ANY"
+    }
+  ]
+}

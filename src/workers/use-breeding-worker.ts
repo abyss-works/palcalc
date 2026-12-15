@@ -1,0 +1,303 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { DiagnosticState } from "@/components/ui";
+import { fetchPublishedDataset } from "@/data/loader";
+import type { DatasetManifest, PalSpecies } from "@/data/schema";
+import {
+  buildBreedingGraph,
+  solveMultiTarget,
+  type BreedingGraph,
+  type MultiTargetRequest,
+  type MultiTargetResult,
+} from "@/engine";
+import type { WorkerResponse } from "./protocol";
+
+export interface UseBreedingWorkerReturn {
+  ready: boolean;
+  species: readonly PalSpecies[];
+  manifest: DatasetManifest | null;
+  result: MultiTargetResult | null;
+  diagnostic: DiagnosticState;
+  solve: (request: MultiTargetRequest) => void;
+  cancel: () => void;
+  retryInit: () => void;
+}
+
+const INITIAL_DIAGNOSTIC: DiagnosticState = {
+  status: "running",
+  phase: "filtering",
+  progressPercent: 12,
+  elapsedMs: null,
+  datasetLabel: "팰월드 데이터 불러오는 중",
+  datasetIsSynthetic: false,
+  solverLabel: "초기화 중",
+  exploredEdges: 0,
+  unreachable: [],
+};
+
+export function useBreedingWorker(): UseBreedingWorkerReturn {
+  const workerRef = useRef<Worker | null>(null);
+  const fallbackGraphRef = useRef<BreedingGraph | null>(null);
+  const usingFallbackRef = useRef(false);
+  const reqSeqRef = useRef(0);
+  const speciesMapRef = useRef<Map<string, PalSpecies>>(new Map());
+  const lastRequestRef = useRef<MultiTargetRequest | null>(null);
+
+  const [ready, setReady] = useState(false);
+  const [species, setSpecies] = useState<readonly PalSpecies[]>([]);
+  const [manifest, setManifest] = useState<DatasetManifest | null>(null);
+  const [result, setResult] = useState<MultiTargetResult | null>(null);
+  const [diagnostic, setDiagnostic] = useState<DiagnosticState>(INITIAL_DIAGNOSTIC);
+  const [initTick, setInitTick] = useState(0);
+
+  const formatDatasetLabel = (m: DatasetManifest, isFallback: boolean) =>
+    `${m.version} (${m.speciesCount}종 · 특수 ${m.specialCount}${isFallback ? " · 메인스레드 폴백" : ""})`;
+
+  const mapUnreachable = (res: MultiTargetResult) =>
+    res.unreachable.map((u) => {
+      const sp = speciesMapRef.current.get(u.targetId);
+      return {
+        dexNo: sp?.dexNo ?? "#???",
+        nameKo: sp?.nameKo ?? u.targetId,
+        reason: u.reason,
+      };
+    });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const initFallback = async (reason?: string) => {
+      try {
+        usingFallbackRef.current = true;
+        const t0 = performance.now();
+        const { dataset, manifest: m } = await fetchPublishedDataset("");
+        if (cancelled) return;
+        const graph = buildBreedingGraph(dataset);
+        fallbackGraphRef.current = graph;
+        const map = new Map<string, PalSpecies>();
+        for (const sp of dataset.species) map.set(sp.id, sp);
+        speciesMapRef.current = map;
+        setSpecies(dataset.species);
+        setManifest(m);
+        setReady(true);
+        setDiagnostic({
+          status: "idle",
+          phase: "idle",
+          progressPercent: 100,
+          elapsedMs: Math.max(1, Math.round(performance.now() - t0)),
+          datasetLabel: formatDatasetLabel(m, true),
+          datasetIsSynthetic: false,
+          solverLabel: reason ? `폴백 준비 (${reason})` : "메인스레드 폴백",
+          exploredEdges: graph.totalEdges,
+          unreachable: [],
+        });
+      } catch (err) {
+        if (cancelled) return;
+        const detail = err instanceof Error ? err.message : String(err);
+        setDiagnostic({
+          status: "error",
+          phase: "error",
+          progressPercent: 0,
+          elapsedMs: null,
+          datasetLabel: "데이터 로드 실패",
+          datasetIsSynthetic: false,
+          solverLabel: "초기화 중단",
+          exploredEdges: 0,
+          unreachable: [],
+          error: {
+            code: "DATA_LOAD_FAILED",
+            message: detail,
+            hint: "네트워크 상태와 /data/manifest.json 응답을 확인한 뒤 다시 시도하세요.",
+          },
+        });
+      }
+    };
+
+    try {
+      const worker = new Worker(
+        new URL("./breeding.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+      workerRef.current = worker;
+      usingFallbackRef.current = false;
+
+      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+        if (cancelled) return;
+        const msg = event.data;
+
+        if (msg.type === "INIT_READY") {
+          const map = new Map<string, PalSpecies>();
+          for (const sp of msg.species) map.set(sp.id, sp);
+          speciesMapRef.current = map;
+          setSpecies(msg.species);
+          setManifest(msg.manifest);
+          setReady(true);
+          setDiagnostic({
+            status: "idle",
+            phase: "idle",
+            progressPercent: 100,
+            elapsedMs: msg.graphBuildMs,
+            datasetLabel: formatDatasetLabel(msg.manifest, false),
+            datasetIsSynthetic: false,
+            solverLabel: "Worker 준비",
+            exploredEdges: msg.totalEdges,
+            unreachable: [],
+          });
+          return;
+        }
+
+        if (msg.type === "PROGRESS") {
+          if (msg.requestId !== reqSeqRef.current) return;
+          setDiagnostic((prev) => ({
+            ...prev,
+            status: "running",
+            phase: msg.progress.phase,
+            progressPercent: msg.progress.percent,
+            elapsedMs: msg.progress.elapsedMs,
+            exploredEdges: msg.progress.evaluatedEdges,
+            error: undefined,
+          }));
+          return;
+        }
+
+        if (msg.type === "RESULT") {
+          if (msg.requestId !== reqSeqRef.current) return;
+          setResult(msg.result);
+          const unreach = mapUnreachable(msg.result);
+          setDiagnostic((prev) => ({
+            ...prev,
+            status: unreach.length > 0 ? "degraded" : "ready",
+            phase: "ready",
+            progressPercent: 100,
+            elapsedMs: msg.result.elapsedMs,
+            solverLabel:
+              msg.result.solverMode === "exact"
+                ? "정확해 (Steiner DP)"
+                : "근사해 (Hub Heuristic)",
+            exploredEdges: msg.result.exploredEdges,
+            unreachable: unreach,
+            error: undefined,
+          }));
+          return;
+        }
+
+        if (msg.type === "ERROR") {
+          if (msg.requestId !== undefined && msg.requestId !== reqSeqRef.current) {
+            return;
+          }
+          setDiagnostic((prev) => ({
+            ...prev,
+            status: "error",
+            phase: "error",
+            error: msg.error,
+          }));
+        }
+      };
+
+      worker.onerror = () => {
+        if (cancelled) return;
+        worker.terminate();
+        workerRef.current = null;
+        void initFallback("Worker 오류");
+      };
+
+      worker.postMessage({ type: "INIT", baseUrl: "" });
+    } catch {
+      void initFallback("Worker 미지원");
+    }
+
+    return () => {
+      cancelled = true;
+      workerRef.current?.terminate();
+      workerRef.current = null;
+    };
+  }, [initTick]);
+
+  const solve = useCallback((request: MultiTargetRequest) => {
+    lastRequestRef.current = request;
+    const reqId = ++reqSeqRef.current;
+
+    if (usingFallbackRef.current && fallbackGraphRef.current) {
+      try {
+        const res = solveMultiTarget(fallbackGraphRef.current, request);
+        setResult(res);
+        const unreach = mapUnreachable(res);
+        setDiagnostic((prev) => ({
+          ...prev,
+          status: unreach.length > 0 ? "degraded" : "ready",
+          phase: "ready",
+          progressPercent: 100,
+          elapsedMs: res.elapsedMs,
+          solverLabel:
+            res.solverMode === "exact"
+              ? "정확해 (Steiner DP · 폴백)"
+              : "근사해 (폴백)",
+          exploredEdges: res.exploredEdges,
+          unreachable: unreach,
+          error: undefined,
+        }));
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        setDiagnostic((prev) => ({
+          ...prev,
+          status: "error",
+          phase: "error",
+          error: {
+            code: "FALLBACK_SOLVE_FAILED",
+            message: detail,
+            hint: "목적지 수나 최대 깊이를 조정한 뒤 다시 시도하세요.",
+          },
+        }));
+      }
+      return;
+    }
+
+    if (!workerRef.current) return;
+
+    setDiagnostic((prev) => ({
+      ...prev,
+      status: "running",
+      phase: "filtering",
+      progressPercent: 14,
+      error: undefined,
+    }));
+
+    workerRef.current.postMessage({
+      type: "SOLVE",
+      requestId: reqId,
+      payload: request,
+    });
+  }, []);
+
+  const cancel = useCallback(() => {
+    const curr = reqSeqRef.current;
+    reqSeqRef.current = curr + 1;
+    workerRef.current?.postMessage({ type: "CANCEL", requestId: curr });
+    setDiagnostic((prev) => ({
+      ...prev,
+      status: "idle",
+      phase: "idle",
+      progressPercent: 0,
+    }));
+  }, []);
+
+  const retryInit = useCallback(() => {
+    if (ready && lastRequestRef.current) {
+      solve(lastRequestRef.current);
+      return;
+    }
+    setInitTick((n) => n + 1);
+  }, [ready, solve]);
+
+  return {
+    ready,
+    species,
+    manifest,
+    result,
+    diagnostic,
+    solve,
+    cancel,
+    retryInit,
+  };
+}

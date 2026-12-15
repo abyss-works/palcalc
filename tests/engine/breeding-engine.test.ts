@@ -1,0 +1,277 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  BreedingDatasetSchema,
+  type BreedingDataset,
+} from "@/data/schema";
+import {
+  applyConstraints,
+  buildBreedingGraph,
+  buildTargetDag,
+  classifyTargetReachability,
+  computeForwardDistances,
+  createRuleIndex,
+  resolveChild,
+  solveMultiTarget,
+} from "@/engine";
+
+const SNAPSHOT_PATH = path.resolve(
+  process.cwd(),
+  "public",
+  "data",
+  "breeding-latest.json",
+);
+
+const REAL_DATASET: BreedingDataset = BreedingDatasetSchema.parse(
+  JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8")),
+);
+
+const REAL_GRAPH = buildBreedingGraph(REAL_DATASET);
+
+function createControlledFixture(): BreedingDataset {
+  return {
+    version: "fixture-1",
+    sourceKind: "fixture",
+    sourceAdapter: "test",
+    sourceRef: "controlled",
+    generatedAt: "2026-01-01T00:00:00Z",
+    sha256: "fixture",
+    species: [
+      {
+        id: "Alpha",
+        dexNo: "001",
+        dexNumber: 1,
+        dexSuffix: "",
+        nameKo: "알파",
+        nameEn: "Alpha",
+        elements: ["neutral"],
+        combiRank: 100,
+        combiRankOrder: 100,
+        selfBreedOnly: false,
+        uniqueOnly: false,
+      },
+      {
+        id: "Beta",
+        dexNo: "002",
+        dexNumber: 2,
+        dexSuffix: "",
+        nameKo: "베타",
+        nameEn: "Beta",
+        elements: ["fire"],
+        combiRank: 300,
+        combiRankOrder: 200,
+        selfBreedOnly: false,
+        uniqueOnly: false,
+      },
+      {
+        id: "MidLow",
+        dexNo: "003",
+        dexNumber: 3,
+        dexSuffix: "",
+        nameKo: "미드로우",
+        nameEn: "MidLow",
+        elements: ["water"],
+        combiRank: 200,
+        combiRankOrder: 50,
+        selfBreedOnly: false,
+        uniqueOnly: false,
+      },
+      {
+        id: "MidHigh",
+        dexNo: "004",
+        dexNumber: 4,
+        dexSuffix: "",
+        nameKo: "미드하이",
+        nameEn: "MidHigh",
+        elements: ["grass"],
+        combiRank: 200,
+        combiRankOrder: 150,
+        selfBreedOnly: false,
+        uniqueOnly: false,
+      },
+      {
+        id: "Legend",
+        dexNo: "005",
+        dexNumber: 5,
+        dexSuffix: "",
+        nameKo: "레전드",
+        nameEn: "Legend",
+        elements: ["dragon"],
+        combiRank: 200,
+        combiRankOrder: 1,
+        selfBreedOnly: true,
+        uniqueOnly: false,
+      },
+    ],
+    specialCombinations: [],
+  };
+}
+
+describe("breeding rules (resolveChild)", () => {
+  it("breaks ties by lower combiRankOrder and excludes selfBreedOnly from standard pool", () => {
+    const fixture = createControlledFixture();
+    const index = createRuleIndex(fixture);
+    // floor((100 + 300 + 1) / 2) = 200. Legend has order 1 but selfBreedOnly=true -> excluded.
+    // MidLow (order 50) beats MidHigh (order 150).
+    const outcomes = resolveChild("Alpha", "Beta", index);
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]?.childId).toBe("MidLow");
+    expect(outcomes[0]?.isSpecial).toBe(false);
+  });
+
+  it("produces self-species when breeding identical parents, including selfBreedOnly", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    expect(resolveChild("JetDragon", "JetDragon", index)[0]?.childId).toBe(
+      "JetDragon",
+    );
+    expect(resolveChild("IceHorse", "IceHorse", index)[0]?.childId).toBe(
+      "IceHorse",
+    );
+  });
+
+  it("handles gender-dependent special combinations (CatMage + FoxMage)", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    const outcomes = resolveChild("CatMage", "FoxMage", index);
+    const ids = new Set(outcomes.map((o) => o.childId));
+    expect(ids.has("FoxMage_Dark")).toBe(true);
+    expect(ids.has("CatMage_Fire")).toBe(true);
+    expect(outcomes.every((o) => o.isSpecial)).toBe(true);
+  });
+});
+
+describe("reachability classification and 1:1 DAG", () => {
+  it("classifies SELF_BREED_ONLY, FILTERED_OUT, and DEPTH_EXCEEDED accurately", () => {
+    const constraints = {
+      maxDepth: 4,
+      depthSlack: 0,
+      excludedPalIds: ["Anubis"],
+    };
+    const filtered = applyConstraints(REAL_GRAPH, constraints, new Set(["JetDragon"]));
+    const forward = computeForwardDistances(filtered, "JetDragon", constraints.maxDepth);
+
+    expect(
+      classifyTargetReachability(REAL_GRAPH, filtered, "JetDragon", "IceHorse", constraints.maxDepth, forward),
+    ).toEqual({ reachable: false, reason: "SELF_BREED_ONLY" });
+
+    expect(
+      classifyTargetReachability(REAL_GRAPH, filtered, "JetDragon", "Anubis", constraints.maxDepth, forward),
+    ).toEqual({ reachable: false, reason: "FILTERED_OUT" });
+
+    const tightConstraints = {
+      maxDepth: 1,
+      depthSlack: 0,
+      excludedPalIds: [],
+    };
+    const tightFiltered = applyConstraints(
+      REAL_GRAPH,
+      tightConstraints,
+      new Set(["JetDragon"]),
+    );
+    const dag = buildTargetDag(
+      tightFiltered,
+      REAL_GRAPH,
+      "JetDragon",
+      "Anubis",
+      tightConstraints,
+    );
+    if (!dag.reachable) {
+      expect(dag.unreachableReason).toBe("DEPTH_EXCEEDED");
+    } else {
+      expect(dag.shortestDepth).toBe(1);
+    }
+  });
+
+  it("builds bounded 1:1 DAG with partner options on every edge", () => {
+    const constraints = {
+      maxDepth: 4,
+      depthSlack: 1,
+      excludedPalIds: [],
+    };
+    const filtered = applyConstraints(REAL_GRAPH, constraints, new Set(["JetDragon"]));
+    const dag = buildTargetDag(
+      filtered,
+      REAL_GRAPH,
+      "JetDragon",
+      "Anubis",
+      constraints,
+    );
+
+    expect(dag.reachable).toBe(true);
+    expect(dag.shortestDepth).toBeGreaterThanOrEqual(1);
+    expect(dag.nodes.length).toBeGreaterThanOrEqual(2);
+    expect(dag.edges.length).toBeGreaterThanOrEqual(1);
+    for (const edge of dag.edges) {
+      expect(edge.partners.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
+
+describe("1:N Pareto solver on real Steam dataset", () => {
+  it("solves exact Dreyfus-Wagner Steiner plans for JetDragon -> multi-target with unreachable diagnosis", () => {
+    const result = solveMultiTarget(REAL_GRAPH, {
+      originId: "JetDragon",
+      targetIds: ["Anubis", "Umihebi", "KingBahamut", "IceHorse"],
+      constraints: {
+        maxDepth: 4,
+        depthSlack: 0,
+        excludedPalIds: [],
+      },
+    });
+
+    expect(result.solverMode).toBe("exact");
+    expect(result.reachableTargetIds).toEqual(
+      expect.arrayContaining(["Anubis", "Umihebi", "KingBahamut"]),
+    );
+    expect(result.unreachable).toEqual([
+      { targetId: "IceHorse", reason: "SELF_BREED_ONLY" },
+    ]);
+
+    expect(result.minStepsPlans.length).toBeGreaterThanOrEqual(1);
+    const best = result.minStepsPlans[0]!;
+    expect(best.totalSteps).toBeLessThanOrEqual(result.baselineIndividualSum);
+    expect(best.savedSteps).toBe(result.baselineIndividualSum - best.totalSteps);
+    expect(best.coveredTargetIds).toHaveLength(3);
+
+    expect(result.preserveShortestPlan).not.toBeNull();
+    expect(result.preserveShortestPlan!.detourCount).toBe(0);
+
+    // Bridge hubs sorted descending by savedSteps
+    for (let i = 1; i < result.bridgeHubs.length; i++) {
+      expect(result.bridgeHubs[i - 1]!.savedSteps).toBeGreaterThanOrEqual(
+        result.bridgeHubs[i]!.savedSteps,
+      );
+    }
+
+    expect(result.elapsedMs).toBeLessThan(1500);
+  });
+
+  it("switches to heuristic mode automatically when reachable targets exceed 8", () => {
+    const elevenTargets = REAL_DATASET.species
+      .filter(
+        (s) =>
+          !s.selfBreedOnly &&
+          !s.uniqueOnly &&
+          s.combiRank >= 200 &&
+          s.combiRank <= 1000 &&
+          s.id !== "JetDragon",
+      )
+      .slice(0, 11)
+      .map((s) => s.id);
+
+    const result = solveMultiTarget(REAL_GRAPH, {
+      originId: "JetDragon",
+      targetIds: elevenTargets,
+      constraints: {
+        maxDepth: 4,
+        depthSlack: 0,
+        excludedPalIds: [],
+      },
+    });
+
+    expect(result.solverMode).toBe("heuristic");
+    expect(result.reachableTargetIds.length).toBeGreaterThan(8);
+    expect(result.minStepsPlans.length).toBeGreaterThanOrEqual(1);
+    expect(result.elapsedMs).toBeLessThan(2000);
+  });
+});

@@ -1,0 +1,94 @@
+/// <reference lib="webworker" />
+
+import { fetchPublishedDataset } from "@/data/loader";
+import {
+  buildBreedingGraph,
+  solveMultiTarget,
+  type BreedingGraph,
+} from "@/engine";
+import type { WorkerRequest, WorkerResponse } from "./protocol";
+
+let cachedGraph: BreedingGraph | null = null;
+let latestRequestId = 0;
+
+function post(msg: WorkerResponse) {
+  self.postMessage(msg);
+}
+
+self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+  const msg = event.data;
+
+  if (msg.type === "CANCEL") {
+    if (msg.requestId >= latestRequestId) {
+      latestRequestId = msg.requestId + 1;
+    }
+    return;
+  }
+
+  if (msg.type === "INIT") {
+    try {
+      const t0 = performance.now();
+      const { dataset, manifest } = await fetchPublishedDataset(msg.baseUrl ?? "");
+      cachedGraph = buildBreedingGraph(dataset);
+      const graphBuildMs = Math.max(1, Math.round(performance.now() - t0));
+      post({
+        type: "INIT_READY",
+        manifest,
+        species: dataset.species,
+        graphBuildMs,
+        totalEdges: cachedGraph.totalEdges,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      post({
+        type: "ERROR",
+        error: {
+          code: "WORKER_INIT_FAILED",
+          message: `교배 데이터 로드 실패: ${detail}`,
+          hint: "public/data/manifest.json 및 breeding-latest.json 상태를 확인한 뒤 다시 시도하세요.",
+        },
+      });
+    }
+    return;
+  }
+
+  if (msg.type === "SOLVE") {
+    const reqId = msg.requestId;
+    latestRequestId = reqId;
+
+    if (!cachedGraph) {
+      post({
+        type: "ERROR",
+        requestId: reqId,
+        error: {
+          code: "GRAPH_NOT_READY",
+          message: "교배 그래프가 아직 초기화되지 않았습니다.",
+          hint: "데이터 로딩이 완료된 뒤 다시 계산을 실행하세요.",
+        },
+      });
+      return;
+    }
+
+    try {
+      const result = solveMultiTarget(cachedGraph, msg.payload, (progress) => {
+        if (latestRequestId !== reqId) return;
+        post({ type: "PROGRESS", requestId: reqId, progress });
+      });
+
+      if (latestRequestId !== reqId) return;
+      post({ type: "RESULT", requestId: reqId, result });
+    } catch (err) {
+      if (latestRequestId !== reqId) return;
+      const detail = err instanceof Error ? err.message : String(err);
+      post({
+        type: "ERROR",
+        requestId: reqId,
+        error: {
+          code: "ENGINE_SOLVE_FAILED",
+          message: `교배 트리 계산 오류: ${detail}`,
+          hint: "목적지 수나 최대 깊이를 줄인 뒤 다시 시도하세요.",
+        },
+      });
+    }
+  }
+};

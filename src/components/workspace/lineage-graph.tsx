@@ -1,0 +1,270 @@
+"use client";
+
+import { useMemo } from "react";
+import {
+  LineageEdgeButton,
+  LineageNode,
+  PalAvatar,
+  type LineageNodeRole,
+} from "@/components/ui";
+import type { PalSpecies } from "@/data/schema";
+import type { PartnerOption } from "@/engine/types";
+
+export interface GraphNodeItem {
+  palId: string;
+  depth: number;
+  role: LineageNodeRole;
+  subtitle: string;
+  savingsBadge?: string;
+}
+
+export interface GraphEdgeItem {
+  id: string;
+  from: string;
+  to: string;
+  partners: readonly PartnerOption[];
+  hasSpecial: boolean;
+  isBridgePath?: boolean;
+}
+
+export interface LineageGraphProps {
+  nodes: readonly GraphNodeItem[];
+  edges: readonly GraphEdgeItem[];
+  speciesById: ReadonlyMap<string, PalSpecies>;
+  selectedEdgeId: string | null;
+  onSelectEdge: (edgeId: string) => void;
+  emptyMessage?: string;
+}
+
+const NODE_W = 196;
+const NODE_H = 92;
+const COL_GAP = 84;
+const ROW_GAP = 22;
+const PAD_X = 24;
+const PAD_Y = 24;
+
+export function LineageGraph({
+  nodes,
+  edges,
+  speciesById,
+  selectedEdgeId,
+  onSelectEdge,
+  emptyMessage = "표시할 교배 경로가 없습니다.",
+}: LineageGraphProps) {
+  const layout = useMemo(() => {
+    const byDepth = new Map<number, GraphNodeItem[]>();
+    for (const node of nodes) {
+      const list = byDepth.get(node.depth) ?? [];
+      list.push(node);
+      byDepth.set(node.depth, list);
+    }
+
+    const depths = Array.from(byDepth.keys()).sort((a, b) => a - b);
+    const maxRows = Math.max(
+      1,
+      ...depths.map((d) => byDepth.get(d)?.length ?? 0),
+    );
+    const totalHeight =
+      PAD_Y * 2 + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP;
+    const totalWidth =
+      PAD_X * 2 +
+      depths.length * NODE_W +
+      Math.max(0, depths.length - 1) * COL_GAP;
+
+    const positions = new Map<string, { x: number; y: number }>();
+    depths.forEach((d, colIdx) => {
+      const colNodes = byDepth.get(d) ?? [];
+      const colHeight =
+        colNodes.length * NODE_H + Math.max(0, colNodes.length - 1) * ROW_GAP;
+      const startY = Math.round((totalHeight - colHeight) / 2);
+      const x = PAD_X + colIdx * (NODE_W + COL_GAP);
+      colNodes.forEach((node, rowIdx) => {
+        const y = startY + rowIdx * (NODE_H + ROW_GAP);
+        positions.set(node.palId, { x, y });
+      });
+    });
+
+    return { positions, totalWidth, totalHeight, depths, byDepth };
+  }, [nodes]);
+
+  if (nodes.length === 0) {
+    return (
+      <div className="py-12 text-center text-[13px] text-[var(--ink-muted)]">
+        {emptyMessage}
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full">
+      {/* Desktop / Tablet horizontal layered DAG */}
+      <div className="hidden md:block overflow-x-auto pb-2">
+        <div
+          className="relative mx-auto"
+          style={{
+            width: Math.max(layout.totalWidth, 640),
+            height: Math.max(layout.totalHeight, 220),
+          }}
+        >
+          <svg
+            width={Math.max(layout.totalWidth, 640)}
+            height={Math.max(layout.totalHeight, 220)}
+            className="absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+          >
+            {edges.map((edge) => {
+              const fromPos = layout.positions.get(edge.from);
+              const toPos = layout.positions.get(edge.to);
+              if (!fromPos || !toPos) return null;
+
+              const x1 = fromPos.x + NODE_W;
+              const y1 = fromPos.y + NODE_H / 2;
+              const x2 = toPos.x;
+              const y2 = toPos.y + NODE_H / 2;
+              const dx = Math.max(36, (x2 - x1) * 0.5);
+              const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+              const isSelected = edge.id === selectedEdgeId;
+              const stroke = isSelected
+                ? "var(--accent-signal)"
+                : edge.isBridgePath
+                  ? "var(--accent-bridge)"
+                  : "var(--border-strong)";
+
+              return (
+                <path
+                  key={edge.id}
+                  d={d}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={isSelected ? 2.5 : edge.isBridgePath ? 2 : 1.5}
+                  strokeOpacity={isSelected ? 1 : 0.85}
+                />
+              );
+            })}
+          </svg>
+
+          {/* Edge partner count pill buttons */}
+          {edges.map((edge) => {
+            const fromPos = layout.positions.get(edge.from);
+            const toPos = layout.positions.get(edge.to);
+            if (!fromPos || !toPos) return null;
+
+            const mx = (fromPos.x + NODE_W + toPos.x) / 2;
+            const my = (fromPos.y + toPos.y) / 2 + NODE_H / 2;
+
+            return (
+              <div
+                key={`pill-${edge.id}`}
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                style={{ left: mx, top: my }}
+              >
+                <LineageEdgeButton
+                  label={`${edge.partners.length}종`}
+                  isSpecial={edge.hasSpecial}
+                  selected={edge.id === selectedEdgeId}
+                  onClick={() => onSelectEdge(edge.id)}
+                />
+              </div>
+            );
+          })}
+
+          {/* LineageNode cards */}
+          {nodes.map((node) => {
+            const pos = layout.positions.get(node.palId);
+            const sp = speciesById.get(node.palId);
+            if (!pos || !sp) return null;
+
+            const linkedEdge = edges.find(
+              (e) => e.to === node.palId || e.from === node.palId,
+            );
+            const isSelected = Boolean(
+              selectedEdgeId &&
+                edges.some(
+                  (e) =>
+                    e.id === selectedEdgeId &&
+                    (e.from === node.palId || e.to === node.palId),
+                ),
+            );
+
+            return (
+              <div
+                key={node.palId}
+                className="absolute z-20"
+                style={{ left: pos.x, top: pos.y }}
+              >
+                <LineageNode
+                  dexNo={sp.dexNo}
+                  nameKo={sp.nameKo}
+                  elements={sp.elements}
+                  iconUrl={sp.iconUrl}
+                  role={node.role}
+                  depthLabel={node.depth === 0 ? "출발" : `D${node.depth}`}
+                  savingsBadge={node.savingsBadge}
+                  subtitle={node.subtitle}
+                  selected={isSelected}
+                  onClick={() => {
+                    if (linkedEdge) onSelectEdge(linkedEdge.id);
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Mobile vertical lineage stepper (< md) */}
+      <div className="md:hidden space-y-2">
+        {edges.map((edge) => {
+          const fromSp = speciesById.get(edge.from);
+          const toSp = speciesById.get(edge.to);
+          if (!fromSp || !toSp) return null;
+          const isSelected = edge.id === selectedEdgeId;
+
+          return (
+            <button
+              key={`mob-${edge.id}`}
+              type="button"
+              onClick={() => onSelectEdge(edge.id)}
+              className={[
+                "w-full text-left p-3 rounded-[var(--radius-md)] border transition-colors cursor-pointer",
+                isSelected
+                  ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
+                  : edge.isBridgePath
+                    ? "bg-[var(--surface-bridge)] border-[var(--accent-bridge)]"
+                    : "bg-[var(--surface-panel)] border-[var(--border-subtle)]",
+              ].join(" ")}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <PalAvatar
+                    nameKo={fromSp.nameKo}
+                    elements={fromSp.elements}
+                    iconUrl={fromSp.iconUrl}
+                    size="sm"
+                  />
+                  <span className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
+                    {fromSp.nameKo}
+                  </span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">→</span>
+                  <PalAvatar
+                    nameKo={toSp.nameKo}
+                    elements={toSp.elements}
+                    iconUrl={toSp.iconUrl}
+                    size="sm"
+                  />
+                  <span className="text-[13px] font-bold text-[var(--ink-primary)] truncate">
+                    {toSp.nameKo}
+                  </span>
+                </div>
+                <span className="shrink-0 font-mono tabular-nums text-[12px] text-[var(--accent-signal)]">
+                  파트너 {edge.partners.length}종
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

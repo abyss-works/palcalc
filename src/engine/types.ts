@@ -1,0 +1,144 @@
+import type {
+  BreedingDataset,
+  GenderRule,
+  PalSpecies,
+  SpecialCombination,
+} from "../data/schema";
+
+export type PalId = string;
+
+export interface PartnerOption {
+  partnerId: PalId;
+  isSpecial: boolean;
+  genderRule: GenderRule;
+}
+
+export interface TransitionEdge {
+  from: PalId;
+  to: PalId;
+  partners: readonly PartnerOption[];
+  hasSpecial: boolean;
+}
+
+export interface BreedingGraph {
+  dataset: BreedingDataset;
+  speciesById: ReadonlyMap<PalId, PalSpecies>;
+  outEdges: ReadonlyMap<PalId, readonly TransitionEdge[]>;
+  inEdges: ReadonlyMap<PalId, readonly TransitionEdge[]>;
+  totalPairsEvaluated: number;
+  totalEdges: number;
+}
+
+export interface BreedingConstraints {
+  maxDepth: number;
+  depthSlack: number;
+  excludedPalIds: readonly PalId[];
+  allowedPartnerIds?: readonly PalId[];
+}
+
+export type UnreachableReason =
+  | "SELF_BREED_ONLY"
+  | "FILTERED_OUT"
+  | "DEPTH_EXCEEDED";
+
+export interface UnreachableTarget {
+  targetId: PalId;
+  reason: UnreachableReason;
+}
+
+export interface DagNode {
+  palId: PalId;
+  depth: number;
+}
+
+export interface TargetDagResult {
+  originId: PalId;
+  targetId: PalId;
+  reachable: boolean;
+  unreachableReason?: UnreachableReason;
+  shortestDepth: number | null;
+  maxIncludedDepth: number | null;
+  nodes: readonly DagNode[];
+  edges: readonly TransitionEdge[];
+  samplePaths: readonly (readonly PalId[])[];
+  totalPathsEstimate: number;
+  truncated: boolean;
+}
+
+export interface BridgeHubCandidate {
+  bridgeId: PalId;
+  coveredTargetIds: readonly PalId[];
+  totalReachableTargets: number;
+  depthFromOrigin: number;
+  depthSumToTargets: number;
+  totalPlanSteps: number;
+  savedSteps: number;
+  detourCount: number;
+}
+
+export interface PlanEdge {
+  from: PalId;
+  to: PalId;
+  depthFrom: number;
+  depthTo: number;
+  partners: readonly PartnerOption[];
+  hasSpecial: boolean;
+}
+
+export interface IntegratedPlan {
+  id: string;
+  label: string;
+  totalSteps: number;
+  savedSteps: number;
+  maxDepthUsed: number;
+  detourCount: number;
+  bridgeIds: readonly PalId[];
+  coveredTargetIds: readonly PalId[];
+  edges: readonly PlanEdge[];
+}
+
+export type SolverMode = "exact" | "heuristic";
+
+export type EnginePhase =
+  | "filtering"
+  | "shortest-path"
+  | "steiner-dp"
+  | "ready";
+
+export interface EngineProgress {
+  phase: EnginePhase;
+  percent: number;
+  elapsedMs: number;
+  visitedNodes: number;
+  evaluatedEdges: number;
+}
+
+export interface MultiTargetRequest {
+  originId: PalId;
+  targetIds: readonly PalId[];
+  constraints: BreedingConstraints;
+  maxEnumeratedPaths?: number;
+}
+
+export interface MultiTargetResult {
+  originId: PalId;
+  targetIds: readonly PalId[];
+  reachableTargetIds: readonly PalId[];
+  unreachable: readonly UnreachableTarget[];
+  individualShortestDepths: Readonly<Record<PalId, number>>;
+  baselineIndividualSum: number;
+  solverMode: SolverMode;
+  minStepsPlans: readonly IntegratedPlan[];
+  preserveShortestPlan: IntegratedPlan | null;
+  bridgeHubs: readonly BridgeHubCandidate[];
+  targetDags: Readonly<Record<PalId, TargetDagResult>>;
+  exploredNodes: number;
+  exploredEdges: number;
+  elapsedMs: number;
+}
+
+export interface RuleIndex {
+  speciesById: ReadonlyMap<PalId, PalSpecies>;
+  standardPool: readonly PalSpecies[];
+  specialByPair: ReadonlyMap<string, readonly SpecialCombination[]>;
+}

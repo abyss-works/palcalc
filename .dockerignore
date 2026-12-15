@@ -1,0 +1,12 @@
+.git
+.gitignore
+.next
+out
+node_modules
+data
+.impeccable/review
+*.log
+.env
+.env.*
+scripts/data-pipeline/pak-extractor/bin
+scripts/data-pipeline/pak-extractor/obj
