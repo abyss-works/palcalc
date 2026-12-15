@@ -1112,7 +1112,7 @@ export function BreedingWorkspace() {
     setSelectedSingleTargetId("");
   };
 
-  const formatTargetTabLabel = useCallback(
+  const formatCompactPalLabel = useCallback(
     (ids: readonly string[]) => {
       if (ids.length === 0) return "";
       const first = speciesById.get(ids[0]!)?.nameKo ?? ids[0]!;
@@ -1132,15 +1132,6 @@ export function BreedingWorkspace() {
       }),
     [originIds, targetIds, excludedPalIds, maxDepth, depthSlack],
   );
-
-  const recentTargetLabelCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const entry of recentHistory) {
-      const label = formatTargetTabLabel(entry.targetIds);
-      counts.set(label, (counts.get(label) ?? 0) + 1);
-    }
-    return counts;
-  }, [recentHistory, formatTargetTabLabel]);
 
   const isCalculating =
     !ready ||
@@ -1494,26 +1485,22 @@ export function BreedingWorkspace() {
             </span>
             <div className="flex-1 min-w-0 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
               {recentHistory.map((entry) => {
-                const targetLabel = formatTargetTabLabel(entry.targetIds);
-                const firstTargetSp = speciesById.get(entry.targetIds[0] ?? "");
-                const isActive = entry.id === currentCombinationId;
-                const needsOriginHint =
-                  entry.originIds.length === 0 ||
-                  (recentTargetLabelCounts.get(targetLabel) ?? 0) > 1;
-                const originHint =
+                const originLabel =
                   entry.originIds.length === 0
                     ? "역탐색"
-                    : (speciesById.get(entry.originIds[0]!)?.nameKo ??
-                        entry.originIds[0]!);
+                    : formatCompactPalLabel(entry.originIds);
+                const targetLabel = formatCompactPalLabel(entry.targetIds);
+                const firstTargetSp = speciesById.get(entry.targetIds[0] ?? "");
+                const isActive = entry.id === currentCombinationId;
 
                 return (
                   <div
                     key={entry.id}
                     className={[
-                      "shrink-0 inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-[var(--radius-sm)] border text-[12px] transition-colors",
+                      "shrink-0 inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-[var(--radius-sm)] border transition-colors",
                       isActive
-                        ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)] font-semibold"
-                        : "bg-[var(--surface-base)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink-primary)]",
+                        ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)]"
+                        : "bg-[var(--surface-base)] border-[var(--border-subtle)] hover:bg-[var(--surface-raised)] hover:border-[var(--border-strong)]",
                     ].join(" ")}
                   >
                     <button
@@ -1521,20 +1508,34 @@ export function BreedingWorkspace() {
                       onClick={() => restoreCombination(entry)}
                       className="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
-                      {firstTargetSp && (
-                        <PalAvatar
-                          nameKo={firstTargetSp.nameKo}
-                          elements={firstTargetSp.elements}
-                          iconUrl={firstTargetSp.iconUrl}
-                          size="sm"
-                        />
-                      )}
-                      <span>{targetLabel}</span>
-                      {needsOriginHint && (
-                        <span className="text-[10px] font-normal text-[var(--ink-muted)]">
-                          {originHint}
+                      <span className="text-[11px] font-normal text-[var(--ink-muted)]">
+                        {originLabel}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-[10px] text-[var(--ink-muted)]/70"
+                      >
+                        →
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        {firstTargetSp && (
+                          <PalAvatar
+                            nameKo={firstTargetSp.nameKo}
+                            elements={firstTargetSp.elements}
+                            iconUrl={firstTargetSp.iconUrl}
+                            size="sm"
+                          />
+                        )}
+                        <span
+                          className={
+                            isActive
+                              ? "text-[12px] font-bold text-[var(--ink-primary)]"
+                              : "text-[12px] font-semibold text-[var(--ink-primary)]"
+                          }
+                        >
+                          {targetLabel}
                         </span>
-                      )}
+                      </span>
                     </button>
                     <button
                       type="button"
