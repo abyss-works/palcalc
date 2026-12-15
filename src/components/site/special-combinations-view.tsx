@@ -58,6 +58,11 @@ export function SpecialCombinationsView({
   const [query, setQuery] = useState("");
   const [elementFilter, setElementFilter] = useState<PalElementId | "all">("all");
   const [genderOnly, setGenderOnly] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (elementFilter !== "all" ? 1 : 0) +
+    (activeTab === "special" && genderOnly ? 1 : 0);
 
   const tabs: readonly TabItem<CombinationTab>[] = [
     {
@@ -206,63 +211,85 @@ export function SpecialCombinationsView({
           )}
         </div>
 
-        <div className="p-4 border-b border-[var(--border-subtle)] space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-3 items-center">
-            <SearchInput
-              label="특수 교배 검색"
-              hideLabel
-              value={query}
-              onChange={setQuery}
-              placeholder="부모 또는 결과 팰 이름 검색"
-            />
-            {activeTab === "special" && (
-              <button
-                type="button"
-                onClick={() => setGenderOnly((v) => !v)}
-                className={[
-                  "px-3 h-9 rounded-[var(--radius-sm)] text-[12px] font-semibold border transition-colors cursor-pointer",
-                  genderOnly
-                    ? "bg-[var(--accent-bridge-tint)] border-[var(--accent-bridge)] text-[var(--ink-primary)]"
-                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-                ].join(" ")}
-              >
-                성별 조건 있음만
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
-              결과 속성
-            </span>
+        <div className="p-3 sm:p-4 border-b border-[var(--border-subtle)] space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <SearchInput
+                label="특수 교배 검색"
+                hideLabel
+                value={query}
+                onChange={setQuery}
+                placeholder="부모 또는 결과 팰 이름 검색"
+              />
+            </div>
             <button
               type="button"
-              onClick={() => setElementFilter("all")}
+              onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
               className={[
-                "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                elementFilter === "all"
+                "h-9 px-3 rounded-[var(--radius-sm)] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0",
+                filtersOpen || activeFilterCount > 0
                   ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                  : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  : "bg-[var(--surface-input)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
               ].join(" ")}
             >
-              전체
+              {activeFilterCount > 0 ? `필터 (${activeFilterCount})` : "필터"}
             </button>
-            {PAL_ELEMENTS.map((el) => (
-              <button
-                key={el.id}
-                type="button"
-                onClick={() => setElementFilter(el.id)}
-                className={[
-                  "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                  elementFilter === el.id
-                    ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-                ].join(" ")}
-              >
-                {el.labelKo}
-              </button>
-            ))}
           </div>
+
+          {filtersOpen && (
+            <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
+                  결과 속성
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setElementFilter("all")}
+                  className={[
+                    "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                    elementFilter === "all"
+                      ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  전체
+                </button>
+                {PAL_ELEMENTS.map((el) => (
+                  <button
+                    key={el.id}
+                    type="button"
+                    onClick={() => setElementFilter(el.id)}
+                    className={[
+                      "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                      elementFilter === el.id
+                        ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                        : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                    ].join(" ")}
+                  >
+                    {el.labelKo}
+                  </button>
+                ))}
+              </div>
+
+              {activeTab === "special" && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setGenderOnly((v) => !v)}
+                    className={[
+                      "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                      genderOnly
+                        ? "bg-[var(--accent-bridge-tint)] border-[var(--accent-bridge)] text-[var(--ink-primary)]"
+                        : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                    ].join(" ")}
+                  >
+                    성별 조건 있음만
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="p-4">

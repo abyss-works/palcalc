@@ -43,6 +43,10 @@ export function CommonAncestorPanel({
   const [query, setQuery] = useState("");
   const [ownedOnlyFilter, setOwnedOnlyFilter] = useState(false);
   const [directOnlyFilter, setDirectOnlyFilter] = useState(false);
+  const [selectedSetIdx, setSelectedSetIdx] = useState(0);
+  const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(
+    null,
+  );
 
   const ownedSet = useMemo(() => new Set(ownedPalIds), [ownedPalIds]);
 
@@ -114,11 +118,40 @@ export function CommonAncestorPanel({
 
       {result && result.recommendedSets.length > 0 && (
         <div className="space-y-2.5">
-          <div className="text-[13px] font-bold text-[var(--ink-primary)]">
-            추천 시작 조합
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[13px] font-bold text-[var(--ink-primary)]">
+              추천 시작 조합
+            </div>
+            {result.recommendedSets.length > 1 && (
+              <div className="xl:hidden flex items-center gap-1">
+                {result.recommendedSets.map((s, idx) => {
+                  const active =
+                    idx ===
+                    Math.min(selectedSetIdx, result.recommendedSets.length - 1);
+                  return (
+                    <button
+                      key={`pick-${s.size}`}
+                      type="button"
+                      onClick={() => setSelectedSetIdx(idx)}
+                      className={[
+                        "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                        active
+                          ? "bg-[var(--accent-bridge-tint)] border-[var(--accent-bridge)] text-[var(--accent-bridge-hover)]"
+                          : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)]",
+                      ].join(" ")}
+                    >
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-            {result.recommendedSets.map((set) => {
+            {result.recommendedSets.map((set, idx) => {
+              const isSelectedMobile =
+                idx ===
+                Math.min(selectedSetIdx, result.recommendedSets.length - 1);
               const groupedByOrigin = new Map<
                 string,
                 Array<{ targetId: string; depth: number }>
@@ -137,7 +170,10 @@ export function CommonAncestorPanel({
               return (
                 <div
                   key={`${set.size}-${set.originIds.join(",")}`}
-                  className="flex flex-col justify-between gap-3 p-3.5 rounded-[var(--radius-md)] bg-[var(--surface-rail)] border border-[var(--border-default)] hover:border-[var(--accent-bridge)] transition-colors"
+                  className={[
+                    "flex-col justify-between gap-3 p-3.5 rounded-[var(--radius-md)] bg-[var(--surface-rail)] border border-[var(--border-default)] hover:border-[var(--accent-bridge)] transition-colors",
+                    isSelectedMobile ? "flex" : "hidden xl:flex",
+                  ].join(" ")}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -368,24 +404,44 @@ export function CommonAncestorPanel({
                       <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--surface-canvas)] font-mono tabular-nums text-[11px] text-[var(--ink-secondary)]">
                         합 {cand.totalStepsSum}단계
                       </span>
-                      {cand.coveredTargetIds.map((tid) => {
-                        const tsp = speciesById.get(tid);
-                        const d = cand.depthByTarget[tid] ?? 0;
-                        return (
-                          <span
-                            key={tid}
-                            className={[
-                              "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-mono tabular-nums",
-                              d <= 1
-                                ? "bg-[var(--accent-signal-tint)] text-[var(--ink-primary)]"
-                                : "bg-[var(--surface-canvas)] text-[var(--ink-muted)]",
-                            ].join(" ")}
-                          >
-                            {tsp?.nameKo ?? tid}{" "}
-                            {d === 0 ? "목표" : `${d}단계`}
-                          </span>
-                        );
-                      })}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedCandidateId((prev) =>
+                            prev === cand.palId ? null : cand.palId,
+                          )
+                        }
+                        className="md:hidden px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-[var(--surface-input)] border border-[var(--border-subtle)] text-[11px] text-[var(--ink-secondary)] cursor-pointer"
+                      >
+                        {expandedCandidateId === cand.palId ? "접기" : "단계 보기"}
+                      </button>
+                      <div
+                        className={[
+                          "flex-wrap items-center gap-1",
+                          expandedCandidateId === cand.palId
+                            ? "flex w-full pt-1 md:w-auto md:pt-0"
+                            : "hidden md:flex",
+                        ].join(" ")}
+                      >
+                        {cand.coveredTargetIds.map((tid) => {
+                          const tsp = speciesById.get(tid);
+                          const d = cand.depthByTarget[tid] ?? 0;
+                          return (
+                            <span
+                              key={tid}
+                              className={[
+                                "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-mono tabular-nums",
+                                d <= 1
+                                  ? "bg-[var(--accent-signal-tint)] text-[var(--ink-primary)]"
+                                  : "bg-[var(--surface-canvas)] text-[var(--ink-muted)]",
+                              ].join(" ")}
+                            >
+                              {tsp?.nameKo ?? tid}{" "}
+                              {d === 0 ? "목표" : `${d}단계`}
+                            </span>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -394,7 +450,7 @@ export function CommonAncestorPanel({
                       type="button"
                       onClick={() => onToggleOwned(cand.palId)}
                       className={[
-                        "px-2 py-1 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
+                        "hidden sm:inline-flex px-2 py-1 rounded-[var(--radius-xs)] border text-[11px] font-semibold transition-colors cursor-pointer",
                         isOwned
                           ? "bg-[var(--status-ok-bg)] border-[var(--status-ok-border)] text-[var(--status-ok-ink)]"
                           : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
@@ -407,7 +463,7 @@ export function CommonAncestorPanel({
                       size="sm"
                       onClick={() => onAddOrigin(cand.palId)}
                     >
-                      + 출발 추가
+                      + 추가
                     </Button>
                     <Button
                       variant="primary"

@@ -80,6 +80,9 @@ export function PalDetailPageClient({
   const [activeTab, setActiveTab] = useState<RecipeTab>("incoming");
   const [recipeQuery, setRecipeQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [mobileSection, setMobileSection] = useState<"info" | "map" | "recipes">(
+    "info",
+  );
 
   const isOrigin = workspace.originIds.includes(pal.id);
   const isTarget = workspace.targetIds.includes(pal.id);
@@ -255,8 +258,51 @@ export function PalDetailPageClient({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-5 items-start">
-        <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] space-y-4">
+      <div className="lg:hidden grid grid-cols-3 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] overflow-hidden">
+        {(
+          [
+            { id: "info", label: "기본 정보" },
+            { id: "map", label: "포획 지도" },
+            { id: "recipes", label: `교배 조합 (${incomingPairs.length})` },
+          ] as const
+        ).map((tab) => {
+          const active = mobileSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileSection(tab.id)}
+              className={[
+                "relative h-10 text-[12px] whitespace-nowrap transition-colors cursor-pointer",
+                active
+                  ? "font-bold text-[var(--ink-primary)] bg-[var(--surface-raised)]/50"
+                  : "font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
+              ].join(" ")}
+            >
+              {tab.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-4 bottom-0 h-[2px] bg-[var(--accent-bridge)] rounded-t-full"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <section
+        className={[
+          "grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-5 items-start",
+          mobileSection === "recipes" ? "hidden lg:grid" : "grid",
+        ].join(" ")}
+      >
+        <div
+          className={[
+            "p-4 sm:p-5 rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] space-y-4",
+            mobileSection === "info" ? "block" : "hidden lg:block",
+          ].join(" ")}
+        >
           <div className="space-y-2">
             <h2 className="text-[13px] font-bold text-[var(--ink-secondary)]">
               작업 적성
@@ -363,7 +409,12 @@ export function PalDetailPageClient({
           )}
         </div>
 
-        <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
+        <div
+          className={[
+            "p-4 sm:p-5 rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]",
+            mobileSection === "map" ? "block" : "hidden lg:block",
+          ].join(" ")}
+        >
           <PalHabitatMap
             detail={detail}
             hasTreeMap={hasTreeMap}
@@ -372,7 +423,12 @@ export function PalDetailPageClient({
         </div>
       </section>
 
-      <section className="rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] overflow-hidden">
+      <section
+        className={[
+          "rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] overflow-hidden",
+          mobileSection === "recipes" ? "block" : "hidden lg:block",
+        ].join(" ")}
+      >
         <div className="px-4 pt-3 pb-2 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
           <Tabs
             items={recipeTabs}

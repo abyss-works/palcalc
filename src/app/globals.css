@@ -103,6 +103,15 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Dot-matrix grid strictly reserved for the interactive lineage DAG canvas */
 .dag-grid-bg {
   background-color: var(--surface-canvas);

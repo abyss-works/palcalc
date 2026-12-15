@@ -21,7 +21,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="flex flex-wrap sm:flex-nowrap items-center gap-1 border-b border-[var(--border-subtle)]"
+      className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1 border-b border-[var(--border-subtle)] max-w-full"
     >
       {items.map((item) => {
         const isActive = item.id === activeId;
@@ -33,7 +33,7 @@ export function Tabs<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
             className={[
-              "relative inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] whitespace-nowrap cursor-pointer",
+              "relative shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 text-[12px] sm:text-[13px] whitespace-nowrap cursor-pointer",
               "border-b-2 -mb-px transition-colors duration-150",
               isActive
                 ? "border-[var(--accent-bridge)] text-[var(--ink-primary)] font-bold"

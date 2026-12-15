@@ -1138,8 +1138,12 @@ export function BreedingWorkspace() {
 
       <AccordionSection
         title="전승 패시브"
-        countText={`${desiredPassiveIds.length}/${MAX_DESIRED_PASSIVES}`}
-        defaultOpen
+        countText={
+          desiredPassiveIds.length > 0
+            ? `${desiredPassiveIds.length}/${MAX_DESIRED_PASSIVES}`
+            : "미설정"
+        }
+        defaultOpen={false}
         actionLabel="+ 선택"
         onAction={() => {
           if (ready) setPassivePickerOpen(true);
@@ -1177,7 +1181,13 @@ export function BreedingWorkspace() {
 
       <AccordionSection
         title="보유 팰"
-        countText={`${ownedPalIds.length}종`}
+        countText={
+          ownedPalIds.length > 0
+            ? ownedPartnersOnly
+              ? `${ownedPalIds.length}종 전용`
+              : `${ownedPalIds.length}종`
+            : "없음"
+        }
         defaultOpen={false}
         actionLabel="+ 추가"
         onAction={() => {
@@ -1225,9 +1235,13 @@ export function BreedingWorkspace() {
       </AccordionSection>
 
       <AccordionSection
-        title="교배 조건"
-        countText={`최대 ${maxDepth}단계`}
-        defaultOpen
+        title="세부 조건"
+        countText={
+          excludedPalIds.length > 0
+            ? `최대 ${maxDepth}단계 / 제외 ${excludedPalIds.length}`
+            : `최대 ${maxDepth}단계 / 여유 +${depthSlack}`
+        }
+        defaultOpen={false}
       >
         <div className="space-y-3 pt-1">
           <div className="space-y-1.5">
@@ -1358,30 +1372,77 @@ export function BreedingWorkspace() {
     <div className="flex-1 bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <h1 className="sr-only">팰월드 교배 계산기</h1>
 
-      <div className="max-w-[1440px] mx-auto px-4 py-5">
-        <div className="lg:hidden mb-4 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
-          <div className="text-[12px] text-[var(--ink-secondary)] font-mono tabular-nums">
-            출발 {originIds.length}종 / 목표 {targetIds.length}종
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setMobileRailOpen((o) => !o)}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-4 sm:py-5">
+        <div className="lg:hidden mb-3 grid grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPickerTarget("origins")}
+            disabled={!ready}
+            className="h-10 px-2 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] text-[12px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
           >
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span>조건 설정</span>
-              <ChevronIcon size={14} direction={mobileRailOpen ? "up" : "down"} />
+            <span>출발</span>
+            <span className="font-mono tabular-nums text-[11px] text-[var(--accent-signal)]">
+              {originIds.length}
             </span>
-          </Button>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPickerTarget("targets")}
+            disabled={!ready}
+            className="h-10 px-2 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-bridge)] text-[12px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
+          >
+            <span>목표</span>
+            <span className="font-mono tabular-nums text-[11px] text-[var(--accent-bridge-hover)]">
+              {targetIds.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetModalOpen(true)}
+            disabled={!ready}
+            className="h-10 px-2 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] whitespace-nowrap cursor-pointer disabled:opacity-50"
+          >
+            프리셋
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileRailOpen(true)}
+            className="h-10 px-2 rounded-[var(--radius-sm)] bg-[var(--surface-raised)] border border-[var(--border-default)] text-[12px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+          >
+            <span>세부 설정</span>
+            <ChevronIcon size={13} direction="down" />
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">
-          {mobileRailOpen && (
-            <aside className="lg:hidden p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
-              {railContent}
-            </aside>
-          )}
+        {mobileRailOpen && (
+          <div
+            role="dialog"
+            aria-label="교배 조건 설정"
+            className="lg:hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/75"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileRailOpen(false);
+            }}
+          >
+            <div className="w-full sm:max-w-[440px] max-h-[85vh] flex flex-col rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] bg-[var(--surface-panel)] border border-[var(--border-strong)] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--surface-rail)] shrink-0">
+                <span className="text-[14px] font-bold text-[var(--ink-primary)]">
+                  교배 설정
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileRailOpen(false)}
+                  aria-label="설정 닫기"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] cursor-pointer"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto">{railContent}</div>
+            </div>
+          </div>
+        )}
 
+        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">
           <aside className="hidden lg:block sticky top-[76px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
             {railContent}
           </aside>
@@ -1456,11 +1517,13 @@ export function BreedingWorkspace() {
 
                 {activeResult && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <MetricChip
-                      label="개별 교배 합"
-                      value={`${activeResult.baselineIndividualSum}단계`}
-                      tone="neutral"
-                    />
+                    <div className="hidden sm:inline-flex">
+                      <MetricChip
+                        label="개별 교배 합"
+                        value={`${activeResult.baselineIndividualSum}단계`}
+                        tone="neutral"
+                      />
+                    </div>
                     {activeMinPlan && (
                       <MetricChip
                         label="최소 교배안"
@@ -1858,8 +1921,8 @@ export function BreedingWorkspace() {
                           </div>
                         ) : (
                           <>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex-1 min-w-[200px]">
+                            <div className="flex flex-wrap items-end justify-between gap-2">
+                              <div className="flex-1 min-w-[180px]">
                                 <SearchInput
                                   label="부모 팰 검색"
                                   value={recipeSearchQuery}
@@ -1868,23 +1931,20 @@ export function BreedingWorkspace() {
                                   autoFocus
                                 />
                               </div>
-                              <div className="flex items-center gap-1 flex-wrap pt-5">
+                              <select
+                                aria-label="조합 정렬 기준"
+                                value={partnerSort}
+                                onChange={(e) =>
+                                  setPartnerSort(e.target.value as PartnerSortKey)
+                                }
+                                className="h-9 px-2.5 rounded-[var(--radius-sm)] bg-[var(--surface-input)] border border-[var(--border-default)] text-[12px] text-[var(--ink-primary)] cursor-pointer"
+                              >
                                 {PARTNER_SORT_OPTIONS.map((opt) => (
-                                  <button
-                                    key={opt.id}
-                                    type="button"
-                                    onClick={() => setPartnerSort(opt.id)}
-                                    className={[
-                                      "px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-medium border transition-colors cursor-pointer",
-                                      partnerSort === opt.id
-                                        ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                                        : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-                                    ].join(" ")}
-                                  >
+                                  <option key={opt.id} value={opt.id}>
                                     {opt.label}
-                                  </button>
+                                  </option>
                                 ))}
-                              </div>
+                              </select>
                             </div>
 
                             {sortedPairs.length === 0 ? (
@@ -2128,27 +2188,24 @@ export function BreedingWorkspace() {
                         }
                         defaultOpen
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                        <div className="flex items-center justify-between gap-2 pb-2">
                           <span className="text-[11px] text-[var(--ink-muted)]">
-                            정렬 기준
+                            상대방 팰 정렬
                           </span>
-                          <div className="flex items-center gap-1 flex-wrap">
+                          <select
+                            aria-label="상대방 팰 정렬 기준"
+                            value={partnerSort}
+                            onChange={(e) =>
+                              setPartnerSort(e.target.value as PartnerSortKey)
+                            }
+                            className="h-7 px-2 rounded-[var(--radius-xs)] bg-[var(--surface-input)] border border-[var(--border-default)] text-[11px] text-[var(--ink-primary)] cursor-pointer"
+                          >
                             {PARTNER_SORT_OPTIONS.map((opt) => (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => setPartnerSort(opt.id)}
-                                className={[
-                                  "px-2 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium border transition-colors cursor-pointer",
-                                  partnerSort === opt.id
-                                    ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                                    : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-                                ].join(" ")}
-                              >
+                              <option key={opt.id} value={opt.id}>
                                 {opt.label}
-                              </button>
+                              </option>
                             ))}
-                          </div>
+                          </select>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-1 pt-1">
                           {sortedPartners.slice(0, 40).map((opt) => {
@@ -2248,7 +2305,7 @@ export function BreedingWorkspace() {
                                           e.stopPropagation();
                                           toggleExcluded(opt.partnerId);
                                         }}
-                                        className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+                                        className="hidden sm:inline-flex px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
                                       >
                                         제외
                                       </button>

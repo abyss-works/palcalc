@@ -56,6 +56,7 @@ export function PalDetailModal({
     null,
   );
   const [loadFailed, setLoadFailed] = useState(false);
+  const [mobileView, setMobileView] = useState<"info" | "map">("info");
 
   useEffect(() => {
     let active = true;
@@ -168,8 +169,45 @@ export function PalDetailModal({
           </button>
         </div>
 
+        <div className="lg:hidden grid grid-cols-2 border-b border-[var(--border-subtle)] bg-[#101A2C] shrink-0">
+          {(
+            [
+              { id: "info", label: "기본 정보" },
+              { id: "map", label: "포획 지도" },
+            ] as const
+          ).map((tab) => {
+            const active = mobileView === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMobileView(tab.id)}
+                className={[
+                  "relative h-10 text-[13px] transition-colors cursor-pointer",
+                  active
+                    ? "font-bold text-[var(--ink-primary)]"
+                    : "font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]",
+                ].join(" ")}
+              >
+                {tab.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-6 bottom-0 h-[2px] bg-[var(--accent-bridge)] rounded-t-full"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex-1 min-h-0 p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-5 overflow-y-auto lg:overflow-hidden">
-          <div className="space-y-3 lg:h-full lg:overflow-y-auto lg:pr-1">
+          <div
+            className={[
+              "space-y-3 lg:h-full lg:overflow-y-auto lg:pr-1",
+              mobileView === "info" ? "block" : "hidden lg:block",
+            ].join(" ")}
+          >
             <div className="space-y-2">
               <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
                 작업 적성
@@ -269,24 +307,31 @@ export function PalDetailModal({
             </div>
 
             {detail?.descriptionKo && (
-              <div className="space-y-1.5">
-                <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
-                  도감 설명
-                </div>
-                <p className="p-2.5 rounded-[var(--radius-sm)] bg-[var(--surface-canvas)] border border-[var(--border-subtle)] text-[12px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-line">
+              <details className="group rounded-[var(--radius-sm)] bg-[var(--surface-canvas)] border border-[var(--border-subtle)]">
+                <summary className="px-3 py-2 text-[12px] font-semibold text-[var(--ink-secondary)] cursor-pointer select-none">
+                  도감 설명 보기
+                </summary>
+                <p className="px-3 pb-2.5 text-[12px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-line">
                   {detail.descriptionKo}
                 </p>
-              </div>
+              </details>
             )}
           </div>
 
-          <PalHabitatMap
-            detail={detail}
-            hasTreeMap={Boolean(detailsDataset?.hasTreeMap)}
-            loading={!detailsDataset && !loadFailed}
-            loadFailed={loadFailed}
-            fitMode="modal"
-          />
+          <div
+            className={[
+              "min-h-0 lg:h-full",
+              mobileView === "map" ? "flex flex-col" : "hidden lg:flex lg:flex-col",
+            ].join(" ")}
+          >
+            <PalHabitatMap
+              detail={detail}
+              hasTreeMap={Boolean(detailsDataset?.hasTreeMap)}
+              loading={!detailsDataset && !loadFailed}
+              loadFailed={loadFailed}
+              fitMode="modal"
+            />
+          </div>
         </div>
 
         <div className="px-5 py-3 border-t border-[var(--border-subtle)] bg-[#131F33] flex flex-wrap items-center justify-between gap-2">

@@ -9,8 +9,8 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-rail)] mt-12">
-      <div className="max-w-[1440px] mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-[var(--ink-muted)]">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--surface-rail)] mt-10 pb-20 md:pb-6">
+      <div className="max-w-[1440px] mx-auto px-4 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-[var(--ink-muted)]">
         <div className="space-y-1">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <Link
@@ -26,7 +26,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <nav aria-label="하단 메뉴" className="flex flex-wrap items-center gap-4">
+        <nav aria-label="하단 메뉴" className="hidden md:flex flex-wrap items-center gap-4">
           {FOOTER_LINKS.map((item) => (
             <Link
               key={item.href}

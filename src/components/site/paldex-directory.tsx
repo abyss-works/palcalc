@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   Button,
   ElementBadge,
+  FilterChip,
   PalAvatar,
   SearchInput,
   WORK_SUITABILITIES,
@@ -32,13 +33,15 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
   const [nocturnalOnly, setNocturnalOnly] = useState(false);
   const [selfBreedOnly, setSelfBreedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>("dex-asc");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const hasActiveFilter =
-    query.trim().length > 0 ||
-    elementFilter !== "all" ||
-    workFilter !== "all" ||
-    nocturnalOnly ||
-    selfBreedOnly;
+  const activeFilterCount =
+    (elementFilter !== "all" ? 1 : 0) +
+    (workFilter !== "all" ? 1 : 0) +
+    (nocturnalOnly ? 1 : 0) +
+    (selfBreedOnly ? 1 : 0);
+
+  const hasActiveFilter = query.trim().length > 0 || activeFilterCount > 0;
 
   const resetFilters = () => {
     setQuery("");
@@ -76,7 +79,7 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
       return true;
     });
 
-    const sorted = [...list].sort((a, b) => {
+    return [...list].sort((a, b) => {
       if (workFilter !== "all") {
         const wa = a.workSuitabilities[workFilter] ?? 0;
         const wb = b.workSuitabilities[workFilter] ?? 0;
@@ -96,155 +99,206 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
       if (a.dexNumber !== b.dexNumber) return a.dexNumber - b.dexNumber;
       return a.dexNo.localeCompare(b.dexNo);
     });
-
-    return sorted;
   }, [species, query, elementFilter, workFilter, nocturnalOnly, selfBreedOnly, sortBy]);
 
-  return (
-    <main className="max-w-[1440px] w-full mx-auto px-4 py-6 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="text-[20px] font-bold tracking-tight text-[var(--ink-primary)]">
-              팰 도감
-            </h1>
-            <span className="font-mono tabular-nums text-[12px] text-[var(--ink-muted)]">
-              {filtered.length} / {species.length}종
-            </span>
-          </div>
-          <p className="text-[13px] text-[var(--ink-secondary)]">
-            속성과 작업 적성으로 팰을 찾고 서식지 지도와 교배 조합을 확인할 수 있습니다.
-          </p>
-        </div>
+  const activeElementLabel =
+    elementFilter !== "all"
+      ? PAL_ELEMENTS.find((e) => e.id === elementFilter)?.labelKo
+      : null;
+  const activeWorkLabel =
+    workFilter !== "all"
+      ? WORK_SUITABILITIES.find((w) => w.id === workFilter)?.labelKo
+      : null;
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {SORT_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setSortBy(opt.id)}
-              className={[
-                "px-2.5 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer border",
-                sortBy === opt.id
-                  ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                  : "bg-[var(--surface-panel)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-              ].join(" ")}
-            >
-              {opt.label}
-            </button>
-          ))}
+  return (
+    <main className="max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h1 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[var(--ink-primary)]">
+            팰 도감
+          </h1>
+          <span className="font-mono tabular-nums text-[12px] text-[var(--ink-muted)]">
+            {filtered.length}/{species.length}종
+          </span>
         </div>
+        <p className="hidden sm:block text-[12px] text-[var(--ink-secondary)]">
+          속성과 작업 적성으로 팰을 찾고 서식지와 교배 조합을 확인하세요.
+        </p>
       </div>
 
-      <section className="p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-3 items-center">
-          <SearchInput
-            label="팰 검색"
-            hideLabel
-            value={query}
-            onChange={setQuery}
-            placeholder="이름 또는 도감번호 검색 (#100, 아누비스)"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setNocturnalOnly((v) => !v)}
-              className={[
-                "px-3 h-9 rounded-[var(--radius-sm)] text-[12px] font-semibold border transition-colors cursor-pointer",
-                nocturnalOnly
-                  ? "bg-indigo-500/20 border-indigo-400 text-indigo-200"
-                  : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-              ].join(" ")}
-            >
-              야행성만
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelfBreedOnly((v) => !v)}
-              className={[
-                "px-3 h-9 rounded-[var(--radius-sm)] text-[12px] font-semibold border transition-colors cursor-pointer",
-                selfBreedOnly
-                  ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                  : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-              ].join(" ")}
-            >
-              동종 전용만
-            </button>
-            {hasActiveFilter && (
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
-                필터 초기화
-              </Button>
+      <section className="p-3 sm:p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] space-y-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div className="flex-1 min-w-[180px]">
+            <SearchInput
+              label="팰 검색"
+              hideLabel
+              value={query}
+              onChange={setQuery}
+              placeholder="이름 또는 도감번호 검색 (#100, 아누비스)"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            className={[
+              "h-9 px-3 rounded-[var(--radius-sm)] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap",
+              filtersOpen || activeFilterCount > 0
+                ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                : "bg-[var(--surface-input)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+            ].join(" ")}
+          >
+            {activeFilterCount > 0 ? `필터 (${activeFilterCount})` : "필터"}
+          </button>
+          <select
+            aria-label="정렬 기준"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortKey)}
+            className="h-9 px-2.5 rounded-[var(--radius-sm)] bg-[var(--surface-input)] border border-[var(--border-default)] text-[12px] text-[var(--ink-primary)] cursor-pointer"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {!filtersOpen && activeFilterCount > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeElementLabel && (
+              <FilterChip
+                label={`속성 ${activeElementLabel}`}
+                onRemove={() => setElementFilter("all")}
+              />
             )}
+            {activeWorkLabel && (
+              <FilterChip
+                label={`적성 ${activeWorkLabel}`}
+                onRemove={() => setWorkFilter("all")}
+              />
+            )}
+            {nocturnalOnly && (
+              <FilterChip
+                label="야행성"
+                onRemove={() => setNocturnalOnly(false)}
+              />
+            )}
+            {selfBreedOnly && (
+              <FilterChip
+                label="동종 전용"
+                onRemove={() => setSelfBreedOnly(false)}
+              />
+            )}
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              초기화
+            </Button>
           </div>
-        </div>
+        )}
 
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
-              속성
-            </span>
-            <button
-              type="button"
-              onClick={() => setElementFilter("all")}
-              className={[
-                "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                elementFilter === "all"
-                  ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                  : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-              ].join(" ")}
-            >
-              전체
-            </button>
-            {PAL_ELEMENTS.map((el) => (
+        {filtersOpen && (
+          <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
+                속성
+              </span>
               <button
-                key={el.id}
                 type="button"
-                onClick={() => setElementFilter(el.id)}
+                onClick={() => setElementFilter("all")}
                 className={[
                   "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                  elementFilter === el.id
-                    ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                  elementFilter === "all"
+                    ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
                     : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
                 ].join(" ")}
               >
-                {el.labelKo}
+                전체
               </button>
-            ))}
-          </div>
+              {PAL_ELEMENTS.map((el) => (
+                <button
+                  key={el.id}
+                  type="button"
+                  onClick={() => setElementFilter(el.id)}
+                  className={[
+                    "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                    elementFilter === el.id
+                      ? "bg-[var(--surface-raised)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
+                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  {el.labelKo}
+                </button>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
-              적성
-            </span>
-            <button
-              type="button"
-              onClick={() => setWorkFilter("all")}
-              className={[
-                "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                workFilter === "all"
-                  ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
-                  : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
-              ].join(" ")}
-            >
-              전체
-            </button>
-            {WORK_SUITABILITIES.map((work) => (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-[var(--ink-muted)] mr-1">
+                적성
+              </span>
               <button
-                key={work.id}
                 type="button"
-                onClick={() => setWorkFilter(work.id)}
+                onClick={() => setWorkFilter("all")}
                 className={[
                   "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
-                  workFilter === work.id
-                    ? "bg-[var(--accent-bridge-tint)] border-[var(--accent-bridge)] text-[var(--ink-primary)]"
+                  workFilter === "all"
+                    ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)]"
                     : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
                 ].join(" ")}
               >
-                {work.labelKo}
+                전체
               </button>
-            ))}
+              {WORK_SUITABILITIES.map((work) => (
+                <button
+                  key={work.id}
+                  type="button"
+                  onClick={() => setWorkFilter(work.id)}
+                  className={[
+                    "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                    workFilter === work.id
+                      ? "bg-[var(--accent-bridge-tint)] border-[var(--accent-bridge)] text-[var(--ink-primary)]"
+                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  {work.labelKo}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNocturnalOnly((v) => !v)}
+                  className={[
+                    "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                    nocturnalOnly
+                      ? "bg-indigo-500/20 border-indigo-400 text-indigo-200"
+                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  야행성만
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelfBreedOnly((v) => !v)}
+                  className={[
+                    "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
+                    selfBreedOnly
+                      ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  동종 전용만
+                </button>
+              </div>
+              {hasActiveFilter && (
+                <Button variant="ghost" size="sm" onClick={resetFilters}>
+                  필터 초기화
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {filtered.length === 0 ? (
@@ -262,7 +316,7 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
           {filtered.map((sp) => {
             const activeWorks = WORK_SUITABILITIES.filter(
               (w) => (sp.workSuitabilities[w.id] ?? 0) > 0,
@@ -271,9 +325,9 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
               <Link
                 key={sp.id}
                 href={`/pals/${sp.id}`}
-                className="group flex flex-col gap-2.5 p-3 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
+                className="group flex flex-col gap-2 p-2.5 sm:p-3 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
               >
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
                   <PalAvatar
                     nameKo={sp.nameKo}
                     elements={sp.elements}
@@ -281,16 +335,16 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
                     size="md"
                   />
                   <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-1.5 min-w-0">
-                        <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
+                    <div className="flex items-baseline justify-between gap-1">
+                      <div className="flex items-baseline gap-1 min-w-0">
+                        <span className="font-mono tabular-nums text-[10px] sm:text-[11px] text-[var(--ink-muted)] shrink-0">
                           {sp.dexNo}
                         </span>
-                        <span className="text-[14px] font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] transition-colors truncate">
+                        <span className="text-[13px] sm:text-[14px] font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] transition-colors truncate">
                           {sp.nameKo}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
+                      <span className="hidden sm:inline font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
                         {sp.combiRank}
                       </span>
                     </div>
@@ -299,13 +353,8 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
                       {sp.elements.map((el) => (
                         <ElementBadge key={el} element={el} />
                       ))}
-                      {sp.nocturnal && (
-                        <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-indigo-500/20 text-[10px] font-semibold text-indigo-200">
-                          야행성
-                        </span>
-                      )}
                       {sp.selfBreedOnly && (
-                        <span className="px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-500/15 text-[10px] font-semibold text-amber-200">
+                        <span className="hidden sm:inline px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-500/15 text-[10px] font-semibold text-amber-200">
                           동종 전용
                         </span>
                       )}
@@ -315,14 +364,14 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
 
                 {activeWorks.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-1 border-t border-[var(--border-subtle)]/70">
-                    {activeWorks.map((w) => {
+                    {activeWorks.slice(0, 4).map((w) => {
                       const lv = sp.workSuitabilities[w.id] ?? 0;
                       const isMatched = workFilter === w.id;
                       return (
                         <span
                           key={w.id}
                           className={[
-                            "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium font-mono tabular-nums",
+                            "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[10px] sm:text-[11px] font-medium font-mono tabular-nums",
                             isMatched
                               ? "bg-[var(--accent-bridge-tint)] text-[var(--accent-bridge-hover)] border border-[var(--accent-bridge)]/60"
                               : "bg-[var(--surface-canvas)] text-[var(--ink-secondary)]",
