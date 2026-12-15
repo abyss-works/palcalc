@@ -6,6 +6,8 @@ import type {
   EngineProgress,
   MultiTargetRequest,
   MultiTargetResult,
+  TargetRoutesRequest,
+  TargetRoutesResult,
 } from "@/engine";
 
 export type WorkerRequest =
@@ -15,6 +17,11 @@ export type WorkerRequest =
       type: "FIND_ANCESTORS";
       requestId: number;
       payload: CommonAncestorRequest;
+    }
+  | {
+      type: "GET_TARGET_ROUTES";
+      requestId: number;
+      payload: TargetRoutesRequest;
     }
   | { type: "GET_DIRECT_RECIPES"; requestId: number; childId: string }
   | { type: "CANCEL"; requestId: number };
@@ -48,6 +55,11 @@ export type WorkerResponse =
       type: "ANCESTOR_RESULT";
       requestId: number;
       result: CommonAncestorResult;
+    }
+  | {
+      type: "TARGET_ROUTES";
+      requestId: number;
+      result: TargetRoutesResult;
     }
   | {
       type: "DIRECT_RECIPES";

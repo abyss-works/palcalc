@@ -40,5 +40,6 @@ pnpm build
 ## 브랜치와 커밋 규칙
 
 - 초기 커밋 이후에는 `main`, `master`, `dev`에 직접 커밋하지 않고 작업 브랜치(`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`)를 분기합니다.
+- 프리뷰 및 개발 통합 브랜치는 `dev`입니다. `main` 릴리즈 브랜치 생성·병합·푸시는 사용자 명시 릴리즈 지시 시에만 수행하며, `.githooks/pre-push`가 무단 `main`/`master`/`release/*` 푸시를 차단합니다.
 - 커밋 메시지는 Conventional Commits(`type(scope): summary`)를 따르고 자동 `Co-authored-by:` 서명을 금지합니다.
 - 로컬 Git 훅 활성화: `git config core.hooksPath .githooks`.

@@ -4,6 +4,7 @@ import { fetchPublishedDataset } from "@/data/loader";
 import {
   buildBreedingGraph,
   findCommonAncestors,
+  findTargetRoutes,
   getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
@@ -13,6 +14,7 @@ import type { WorkerRequest, WorkerResponse } from "./protocol";
 let cachedGraph: BreedingGraph | null = null;
 let latestRequestId = 0;
 let latestAncestorRequestId = 0;
+let latestTargetRoutesRequestId = 0;
 
 function post(msg: WorkerResponse) {
   self.postMessage(msg);
@@ -60,6 +62,30 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (!cachedGraph) return;
     const result = getDirectRecipesForPal(cachedGraph, msg.childId);
     post({ type: "DIRECT_RECIPES", requestId: msg.requestId, result });
+    return;
+  }
+
+  if (msg.type === "GET_TARGET_ROUTES") {
+    const reqId = msg.requestId;
+    latestTargetRoutesRequestId = reqId;
+    if (!cachedGraph) return;
+    try {
+      const result = findTargetRoutes(cachedGraph, msg.payload);
+      if (latestTargetRoutesRequestId !== reqId) return;
+      post({ type: "TARGET_ROUTES", requestId: reqId, result });
+    } catch (err) {
+      if (latestTargetRoutesRequestId !== reqId) return;
+      const detail = err instanceof Error ? err.message : String(err);
+      post({
+        type: "ERROR",
+        requestId: reqId,
+        error: {
+          code: "TARGET_ROUTES_FAILED",
+          message: `개별 경로 탐색 오류: ${detail}`,
+          hint: "최대 단계나 검색 조건을 조정한 뒤 다시 시도하세요.",
+        },
+      });
+    }
     return;
   }
 

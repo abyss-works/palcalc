@@ -13,5 +13,6 @@ export {
   computeReverseDistances,
 } from "./dag";
 export { solveMultiTarget } from "./pareto";
+export { findTargetRoutes } from "./routes";
 export { createRuleIndex, pairKey, resolveChild, type ResolvedOffspring } from "./rules";
 export type * from "./types";

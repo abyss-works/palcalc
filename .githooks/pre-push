@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if [ "${ALLOW_RELEASE_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master|refs/heads/release/*)
+      echo "[pre-push] Direct push to release branch '$remote_ref' is blocked. Use 'dev' for preview/integration; set ALLOW_RELEASE_PUSH=1 only on explicit release instruction." >&2
+      exit 1
+      ;;
+  esac
+done
+
+exit 0

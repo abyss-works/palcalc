@@ -7,6 +7,7 @@ import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
   findCommonAncestors,
+  findTargetRoutes,
   getDirectRecipesForPal,
   solveMultiTarget,
   type BreedingGraph,
@@ -15,6 +16,8 @@ import {
   type DirectRecipeResult,
   type MultiTargetRequest,
   type MultiTargetResult,
+  type TargetRoutesRequest,
+  type TargetRoutesResult,
 } from "@/engine";
 import type { WorkerResponse } from "./protocol";
 
@@ -26,10 +29,14 @@ export interface UseBreedingWorkerReturn {
   result: MultiTargetResult | null;
   ancestorResult: CommonAncestorResult | null;
   ancestorLoading: boolean;
+  targetRoutesResult: TargetRoutesResult | null;
+  targetRoutesLoading: boolean;
   diagnostic: DiagnosticState;
   solve: (request: MultiTargetRequest) => void;
   findAncestors: (request: CommonAncestorRequest) => void;
   clearAncestors: () => void;
+  getTargetRoutes: (request: TargetRoutesRequest) => void;
+  clearTargetRoutes: () => void;
   getDirectRecipes: (childId: string) => Promise<DirectRecipeResult | null>;
   cancel: () => void;
   clearResult: () => void;
@@ -54,6 +61,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const usingFallbackRef = useRef(false);
   const reqSeqRef = useRef(0);
   const ancestorSeqRef = useRef(0);
+  const targetRoutesSeqRef = useRef(0);
   const recipeSeqRef = useRef(0);
   const pendingRecipesRef = useRef<
     Map<number, (result: DirectRecipeResult | null) => void>
@@ -69,6 +77,9 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   const [ancestorResult, setAncestorResult] =
     useState<CommonAncestorResult | null>(null);
   const [ancestorLoading, setAncestorLoading] = useState(false);
+  const [targetRoutesResult, setTargetRoutesResult] =
+    useState<TargetRoutesResult | null>(null);
+  const [targetRoutesLoading, setTargetRoutesLoading] = useState(false);
   const [diagnostic, setDiagnostic] = useState<DiagnosticState>(INITIAL_DIAGNOSTIC);
   const [initTick, setInitTick] = useState(0);
 
@@ -213,6 +224,13 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           return;
         }
 
+        if (msg.type === "TARGET_ROUTES") {
+          if (msg.requestId !== targetRoutesSeqRef.current) return;
+          setTargetRoutesResult(msg.result);
+          setTargetRoutesLoading(false);
+          return;
+        }
+
         if (msg.type === "DIRECT_RECIPES") {
           const resolve = pendingRecipes.get(msg.requestId);
           if (resolve) {
@@ -339,6 +357,31 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     setAncestorLoading(false);
   }, []);
 
+  const getTargetRoutes = useCallback((request: TargetRoutesRequest) => {
+    const reqId = ++targetRoutesSeqRef.current;
+
+    if (usingFallbackRef.current && fallbackGraphRef.current) {
+      const res = findTargetRoutes(fallbackGraphRef.current, request);
+      setTargetRoutesResult(res);
+      setTargetRoutesLoading(false);
+      return;
+    }
+
+    if (!workerRef.current) return;
+    setTargetRoutesLoading(true);
+    workerRef.current.postMessage({
+      type: "GET_TARGET_ROUTES",
+      requestId: reqId,
+      payload: request,
+    });
+  }, []);
+
+  const clearTargetRoutes = useCallback(() => {
+    targetRoutesSeqRef.current += 1;
+    setTargetRoutesResult(null);
+    setTargetRoutesLoading(false);
+  }, []);
+
   const getDirectRecipes = useCallback(
     (childId: string): Promise<DirectRecipeResult | null> => {
       if (usingFallbackRef.current && fallbackGraphRef.current) {
@@ -405,10 +448,14 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
     result,
     ancestorResult,
     ancestorLoading,
+    targetRoutesResult,
+    targetRoutesLoading,
     diagnostic,
     solve,
     findAncestors,
     clearAncestors,
+    getTargetRoutes,
+    clearTargetRoutes,
     getDirectRecipes,
     cancel,
     clearResult,

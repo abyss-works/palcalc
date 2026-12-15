@@ -206,6 +206,7 @@ export function buildTargetDag(
 
   const edges: TransitionEdge[] = [];
   const dagOut = new Map<PalId, TransitionEdge[]>();
+  let maxIncomingToTarget = -1;
   for (const [u, dA] of nodeDepths.entries()) {
     const out = filteredGraph.outEdges.get(u);
     if (!out) continue;
@@ -213,10 +214,20 @@ export function buildTargetDag(
       const dB = reverseDist.get(e.to);
       if (dB !== undefined && dA + 1 + dB <= maxAllowed && nodeDepths.has(e.to)) {
         edges.push(e);
+        if (e.to === targetId && dA > maxIncomingToTarget) {
+          maxIncomingToTarget = dA;
+        }
         const list = dagOut.get(u) ?? [];
         list.push(e);
         dagOut.set(u, list);
       }
+    }
+  }
+
+  if (maxIncomingToTarget >= 0) {
+    const currTargetDepth = nodeDepths.get(targetId) ?? shortestDepth;
+    if (maxIncomingToTarget >= currTargetDepth) {
+      nodeDepths.set(targetId, maxIncomingToTarget + 1);
     }
   }
 

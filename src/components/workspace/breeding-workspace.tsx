@@ -29,7 +29,7 @@ import type {
   DirectBreedingPair,
   DirectRecipeResult,
   IntegratedPlan,
-  TargetDagResult,
+  TargetRouteOption,
 } from "@/engine/types";
 import { useBreedingWorker } from "@/workers/use-breeding-worker";
 import { BreedingChecklistPanel } from "./breeding-checklist-panel";
@@ -45,12 +45,14 @@ import { PalHoverCard, usePalHover } from "./pal-hover-card";
 import { PalPicker } from "./pal-picker";
 import { PassivePicker } from "./passive-picker";
 import { PresetModal } from "./preset-modal";
+import { SingleRouteExplorer } from "./single-route-explorer";
 import {
   getTargetSummary,
   isAncestorResultMatchingInputs,
   isResultMatchingInputs,
 } from "./workspace-state";
 import {
+  buildCombinationKey,
   clearRecentCombinations,
   decodeWorkspaceShareQuery,
   deleteCustomPreset,
@@ -376,68 +378,58 @@ function mergeTributaryBranches(
   return { nodes, edges, partnerLinks };
 }
 
-function buildSingleRouteGraph(
-  route: TargetDagResult,
+function buildLinearRouteGraph(
+  route: TargetRouteOption,
   chained: ChainedTargetInfo | undefined,
   speciesById: ReadonlyMap<string, PalSpecies>,
 ): { nodes: GraphNodeItem[]; edges: GraphEdgeItem[] } {
-  const isSelfRoute = route.originId === route.targetId;
-  const depthOfPal = new Map<string, number>();
-  for (const n of route.nodes) {
-    if (!depthOfPal.has(n.palId) || n.depth < depthOfPal.get(n.palId)!) {
-      depthOfPal.set(n.palId, n.depth);
-    }
-  }
+  const viaName = chained
+    ? (speciesById.get(chained.viaTargetId)?.nameKo ?? chained.viaTargetId)
+    : "";
 
-  const nodes: GraphNodeItem[] = route.nodes.map((n) => {
-    const isOrigin = n.depth === 0 && n.palId === route.originId;
-    const isTarget =
-      (isSelfRoute ? n.depth > 0 : true) && n.palId === route.targetId;
+  const nodes: GraphNodeItem[] = route.palIds.map((palId, idx) => {
+    const isOrigin = idx === 0;
+    const isTarget = idx === route.palIds.length - 1;
+    const isBridge =
+      !isOrigin && !isTarget && Boolean(chained && palId === chained.viaTargetId);
     const role = isOrigin
       ? "origin"
       : isTarget
         ? "target"
-        : chained && n.palId === chained.viaTargetId
+        : isBridge
           ? "bridge"
           : "intermediate";
-    const viaName = chained
-      ? (speciesById.get(chained.viaTargetId)?.nameKo ?? chained.viaTargetId)
-      : "";
-    const subtitle =
-      role === "origin"
-        ? "출발 팰"
-        : role === "bridge"
+    const subtitle = isOrigin
+      ? "출발 팰"
+      : isTarget
+        ? route.isSelfBreed
+          ? "동종 교배 1단계"
+          : chained
+            ? `${viaName} 경유 ${route.steps}단계`
+            : `${route.steps}단계 도달`
+        : isBridge
           ? "보유 경유 팰"
-          : role === "target"
-            ? isSelfRoute
-              ? "동종 교배 1단계"
-              : chained
-                ? `${viaName} 경유 ${route.shortestDepth ?? n.depth}단계`
-                : `최단 ${route.shortestDepth ?? n.depth}단계`
-            : "중간 팰";
+          : `${idx}단계 중간 팰`;
+
     return {
-      id: `${n.palId}@${n.depth}`,
-      palId: n.palId,
-      depth: n.depth,
+      id: `${palId}@${idx}`,
+      palId,
+      depth: idx,
       role,
       subtitle,
     };
   });
 
-  const edges: GraphEdgeItem[] = route.edges.map((e) => {
-    const fromDepth = isSelfRoute && e.from === e.to ? 0 : (depthOfPal.get(e.from) ?? 0);
-    const toDepth = isSelfRoute && e.from === e.to ? 1 : (depthOfPal.get(e.to) ?? 1);
-    return {
-      id: `${e.from}@${fromDepth}->${e.to}@${toDepth}`,
-      from: e.from,
-      to: e.to,
-      fromNodeId: `${e.from}@${fromDepth}`,
-      toNodeId: `${e.to}@${toDepth}`,
-      partners: e.partners,
-      hasSpecial: e.hasSpecial,
-      isBridgePath: e.hasSpecial,
-    };
-  });
+  const edges: GraphEdgeItem[] = route.edges.map((e, idx) => ({
+    id: `${e.from}@${idx}->${e.to}@${idx + 1}`,
+    from: e.from,
+    to: e.to,
+    fromNodeId: `${e.from}@${idx}`,
+    toNodeId: `${e.to}@${idx + 1}`,
+    partners: e.partners,
+    hasSpecial: e.hasSpecial,
+    isBridgePath: e.hasSpecial,
+  }));
 
   return { nodes, edges };
 }
@@ -450,10 +442,14 @@ export function BreedingWorkspace() {
     result,
     ancestorResult,
     ancestorLoading,
+    targetRoutesResult,
+    targetRoutesLoading,
     diagnostic,
     solve,
     findAncestors,
     clearAncestors,
+    getTargetRoutes,
+    clearTargetRoutes,
     getDirectRecipes,
     clearResult,
     retryInit,
@@ -478,6 +474,9 @@ export function BreedingWorkspace() {
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [selectedSingleTargetId, setSelectedSingleTargetId] =
     useState<string>("");
+  const [singleRouteSteps, setSingleRouteSteps] = useState<number | null>(null);
+  const [singleRouteId, setSingleRouteId] = useState<string | null>(null);
+  const [singleRouteSearch, setSingleRouteSearch] = useState("");
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [passivePickerOpen, setPassivePickerOpen] = useState(false);
@@ -717,6 +716,32 @@ export function BreedingWorkspace() {
     });
   }, [activeResult, originIds, targetIds, excludedPalIds, maxDepth, depthSlack]);
 
+  useEffect(() => {
+    if (
+      originIds.length > 0 ||
+      !activeAncestorResult ||
+      targetIds.length === 0
+    ) {
+      return;
+    }
+    recordRecentCombination({
+      originIds: [],
+      targetIds,
+      excludedPalIds,
+      maxDepth,
+      depthSlack,
+      bestSteps: null,
+      savedSteps: 0,
+    });
+  }, [
+    originIds.length,
+    activeAncestorResult,
+    targetIds,
+    excludedPalIds,
+    maxDepth,
+    depthSlack,
+  ]);
+
   const effectiveSingleTarget = useMemo(() => {
     if (
       selectedSingleTargetId &&
@@ -726,6 +751,109 @@ export function BreedingWorkspace() {
     }
     return activeResult?.reachableTargetIds[0] ?? targetIds[0] ?? "";
   }, [selectedSingleTargetId, activeResult, targetIds]);
+
+  const singleRouteFilterPalIds = useMemo(() => {
+    const q = singleRouteSearch.trim().toLowerCase();
+    if (!q) return undefined;
+    const matched = species
+      .filter(
+        (sp) =>
+          sp.nameKo.toLowerCase().includes(q) ||
+          sp.nameEn.toLowerCase().includes(q) ||
+          sp.dexNo.toLowerCase().includes(q),
+      )
+      .map((sp) => sp.id);
+    return matched.length > 0 ? matched : ["__NO_MATCH__"];
+  }, [singleRouteSearch, species]);
+
+  const chainedPrefixForSingleTarget = useMemo(() => {
+    if (!activeResult || !effectiveSingleTarget) return undefined;
+    const chain = activeResult.chainedTargets[effectiveSingleTarget];
+    if (!chain) return undefined;
+    const viaDag = activeResult.targetDags[chain.viaTargetId];
+    return viaDag?.samplePaths[0];
+  }, [activeResult, effectiveSingleTarget]);
+
+  useEffect(() => {
+    if (
+      !ready ||
+      activeTab !== "single-route" ||
+      originIds.length === 0 ||
+      !effectiveSingleTarget
+    ) {
+      clearTargetRoutes();
+      return;
+    }
+    const chain = activeResult?.chainedTargets[effectiveSingleTarget];
+    getTargetRoutes({
+      originIds,
+      targetId: effectiveSingleTarget,
+      constraints: {
+        maxDepth: Number(maxDepth),
+        depthSlack: Number(depthSlack),
+        excludedPalIds,
+        allowedPartnerIds,
+      },
+      ownedPalIds,
+      filterPalIds: singleRouteFilterPalIds,
+      chainedViaTargetId: chain?.viaTargetId,
+      chainedPrefixPath: chainedPrefixForSingleTarget,
+      limitPerDepth: 80,
+    });
+  }, [
+    ready,
+    activeTab,
+    originIds,
+    effectiveSingleTarget,
+    maxDepth,
+    depthSlack,
+    excludedPalIds,
+    allowedPartnerIds,
+    ownedPalIds,
+    singleRouteFilterPalIds,
+    activeResult,
+    chainedPrefixForSingleTarget,
+    getTargetRoutes,
+    clearTargetRoutes,
+  ]);
+
+  const activeTargetRoutes = useMemo(() => {
+    if (!targetRoutesResult || !effectiveSingleTarget) return null;
+    if (targetRoutesResult.targetId !== effectiveSingleTarget) return null;
+    if (
+      targetRoutesResult.originIds.length !== originIds.length ||
+      targetRoutesResult.originIds.some((id, idx) => originIds[idx] !== id)
+    ) {
+      return null;
+    }
+    return targetRoutesResult;
+  }, [targetRoutesResult, effectiveSingleTarget, originIds]);
+
+  const activeRouteBucket = useMemo(() => {
+    if (!activeTargetRoutes || activeTargetRoutes.buckets.length === 0) {
+      return null;
+    }
+    if (singleRouteSteps !== null) {
+      const found = activeTargetRoutes.buckets.find(
+        (b) => b.steps === singleRouteSteps,
+      );
+      if (found) return found;
+    }
+    return activeTargetRoutes.buckets[0] ?? null;
+  }, [activeTargetRoutes, singleRouteSteps]);
+
+  const selectedSingleRoute = useMemo(() => {
+    if (!activeRouteBucket || activeRouteBucket.routes.length === 0) {
+      return null;
+    }
+    if (singleRouteId) {
+      const found = activeRouteBucket.routes.find(
+        (r) => r.id === singleRouteId,
+      );
+      if (found) return found;
+    }
+    return activeRouteBucket.routes[0] ?? null;
+  }, [activeRouteBucket, singleRouteId]);
 
   const activeGraph = useMemo(() => {
     if (!activeResult) {
@@ -751,15 +879,12 @@ export function BreedingWorkspace() {
         activeResult.chainedTargets,
         speciesById,
       );
-    } else if (activeTab === "single-route" && effectiveSingleTarget) {
-      const route = activeResult.targetDags[effectiveSingleTarget];
-      if (route && route.reachable) {
-        base = buildSingleRouteGraph(
-          route,
-          activeResult.chainedTargets[effectiveSingleTarget],
-          speciesById,
-        );
-      }
+    } else if (activeTab === "single-route" && selectedSingleRoute) {
+      base = buildLinearRouteGraph(
+        selectedSingleRoute,
+        activeResult.chainedTargets[effectiveSingleTarget],
+        speciesById,
+      );
     }
     if (base.nodes.length === 0) {
       return { nodes: [], edges: [], partnerLinks: [] as GraphPartnerLink[] };
@@ -776,6 +901,7 @@ export function BreedingWorkspace() {
     activeTab,
     activeMinPlan,
     preservePlan,
+    selectedSingleRoute,
     effectiveSingleTarget,
     selectedPartners,
     tributaryRecipes,
@@ -980,13 +1106,41 @@ export function BreedingWorkspace() {
     });
     setSelectedPlanIdx(0);
     setSelectedEdgeId(null);
+    setRecipeDrill(null);
+    setSingleRouteSteps(null);
+    setSingleRouteId(null);
+    setSelectedSingleTargetId("");
   };
 
-  const formatPalNames = (ids: readonly string[]) => {
-    const names = ids.map((id) => speciesById.get(id)?.nameKo ?? id);
-    if (names.length <= 2) return names.join(", ");
-    return `${names.slice(0, 2).join(", ")} 외 ${names.length - 2}종`;
-  };
+  const formatTargetTabLabel = useCallback(
+    (ids: readonly string[]) => {
+      if (ids.length === 0) return "";
+      const first = speciesById.get(ids[0]!)?.nameKo ?? ids[0]!;
+      return ids.length === 1 ? first : `${first} 외 ${ids.length - 1}종`;
+    },
+    [speciesById],
+  );
+
+  const currentCombinationId = useMemo(
+    () =>
+      buildCombinationKey({
+        originIds,
+        targetIds,
+        excludedPalIds,
+        maxDepth,
+        depthSlack,
+      }),
+    [originIds, targetIds, excludedPalIds, maxDepth, depthSlack],
+  );
+
+  const recentTargetLabelCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of recentHistory) {
+      const label = formatTargetTabLabel(entry.targetIds);
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return counts;
+  }, [recentHistory, formatTargetTabLabel]);
 
   const isCalculating =
     !ready ||
@@ -1308,50 +1462,6 @@ export function BreedingWorkspace() {
         </div>
       </AccordionSection>
 
-      {recentHistory.length > 0 && (
-        <AccordionSection
-          title="최근 기록"
-          countText={`${recentHistory.length}건`}
-          defaultOpen={false}
-          actionLabel="전체 삭제"
-          onAction={clearRecentCombinations}
-        >
-          <div className="space-y-1 pt-1">
-            {recentHistory.map((entry) => (
-              <div
-                key={entry.id}
-                className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--surface-raised)] transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => restoreCombination(entry)}
-                  className="flex-1 min-w-0 text-left cursor-pointer"
-                >
-                  <div className="text-[12px] font-medium text-[var(--ink-primary)] truncate">
-                    {formatPalNames(entry.originIds)} → {formatPalNames(entry.targetIds)}
-                  </div>
-                  {entry.bestSteps !== null && (
-                    <div className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
-                      {entry.savedSteps > 0
-                        ? `${entry.bestSteps}단계 (-${entry.savedSteps})`
-                        : `${entry.bestSteps}단계`}
-                    </div>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeRecentCombination(entry.id)}
-                  aria-label="최근 기록 삭제"
-                  className="p-1 rounded-[var(--radius-xs)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-panel)] cursor-pointer shrink-0"
-                >
-                  <CloseIcon size={12} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </AccordionSection>
-      )}
-
       <Button
         variant="primary"
         size="md"
@@ -1373,6 +1483,86 @@ export function BreedingWorkspace() {
       <h1 className="sr-only">팰월드 교배 계산기</h1>
 
       <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-4 sm:py-5">
+        {recentHistory.length > 0 && (
+          <nav
+            aria-label="최근 검색 조합"
+            data-testid="recent-combinations-bar"
+            className="mb-3 flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]"
+          >
+            <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-muted)]">
+              최근
+            </span>
+            <div className="flex-1 min-w-0 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {recentHistory.map((entry) => {
+                const targetLabel = formatTargetTabLabel(entry.targetIds);
+                const firstTargetSp = speciesById.get(entry.targetIds[0] ?? "");
+                const isActive = entry.id === currentCombinationId;
+                const needsOriginHint =
+                  entry.originIds.length === 0 ||
+                  (recentTargetLabelCounts.get(targetLabel) ?? 0) > 1;
+                const originHint =
+                  entry.originIds.length === 0
+                    ? "역탐색"
+                    : (speciesById.get(entry.originIds[0]!)?.nameKo ??
+                        entry.originIds[0]!);
+
+                return (
+                  <div
+                    key={entry.id}
+                    className={[
+                      "shrink-0 inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-[var(--radius-sm)] border text-[12px] transition-colors",
+                      isActive
+                        ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--ink-primary)] font-semibold"
+                        : "bg-[var(--surface-base)] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink-primary)]",
+                    ].join(" ")}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => restoreCombination(entry)}
+                      className="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    >
+                      {firstTargetSp && (
+                        <PalAvatar
+                          nameKo={firstTargetSp.nameKo}
+                          elements={firstTargetSp.elements}
+                          iconUrl={firstTargetSp.iconUrl}
+                          size="sm"
+                        />
+                      )}
+                      <span>{targetLabel}</span>
+                      {needsOriginHint && (
+                        <span className="text-[10px] font-normal text-[var(--ink-muted)]">
+                          {originHint}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeRecentCombination(entry.id);
+                      }}
+                      aria-label={`${targetLabel} 최근 기록 삭제`}
+                      className="p-0.5 rounded-[var(--radius-xs)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-panel)] cursor-pointer"
+                    >
+                      <CloseIcon size={11} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {recentHistory.length > 1 && (
+              <button
+                type="button"
+                onClick={clearRecentCombinations}
+                className="shrink-0 px-2 py-1 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                전체 삭제
+              </button>
+            )}
+          </nav>
+        )}
+
         <div className="lg:hidden mb-3 grid grid-cols-4 gap-1.5">
           <button
             type="button"
@@ -1574,7 +1764,9 @@ export function BreedingWorkspace() {
                   </div>
                 )}
 
-              {activeTab === "single-route" && activeResult && (
+              {activeTab === "single-route" &&
+                activeResult &&
+                activeResult.reachableTargetIds.length > 1 && (
                 <div className="px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--surface-base)] flex flex-wrap items-center gap-2">
                   <span className="text-[12px] text-[var(--ink-secondary)]">
                     대상 목표 팰:
@@ -1588,6 +1780,8 @@ export function BreedingWorkspace() {
                         type="button"
                         onClick={() => {
                           setSelectedSingleTargetId(tid);
+                          setSingleRouteSteps(null);
+                          setSingleRouteId(null);
                           setSelectedEdgeId(null);
                         }}
                         className={[
@@ -1639,43 +1833,6 @@ export function BreedingWorkspace() {
                         작업 프리셋 (목장 등)
                       </Button>
                     </div>
-                    {recentHistory.length > 0 && (
-                      <div className="w-full max-w-[520px] pt-4 border-t border-[var(--border-subtle)] text-left space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
-                            최근 계산한 조합
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={clearRecentCombinations}
-                          >
-                            전체 삭제
-                          </Button>
-                        </div>
-                        <div className="space-y-1">
-                          {recentHistory.slice(0, 5).map((entry) => (
-                            <button
-                              key={`empty-${entry.id}`}
-                              type="button"
-                              onClick={() => restoreCombination(entry)}
-                              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--surface-base)] hover:bg-[var(--surface-raised)] border border-[var(--border-subtle)] text-left transition-colors cursor-pointer"
-                            >
-                              <span className="text-[13px] font-medium text-[var(--ink-primary)] truncate">
-                                {formatPalNames(entry.originIds)} → {formatPalNames(entry.targetIds)}
-                              </span>
-                              {entry.bestSteps !== null && (
-                                <span className="shrink-0 font-mono tabular-nums text-[12px] text-[var(--accent-bridge)]">
-                                  {entry.savedSteps > 0
-                                    ? `${entry.bestSteps}단계 (-${entry.savedSteps})`
-                                    : `${entry.bestSteps}단계`}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ) : originIds.length === 0 ? (
                   <CommonAncestorPanel
@@ -1758,6 +1915,63 @@ export function BreedingWorkspace() {
                       현재 목표 조합에서 2종 이상을 묶어 단계를 줄이는 공통 중간 팰이 없습니다.
                     </div>
                   )
+                ) : activeTab === "single-route" ? (
+                  <SingleRouteExplorer
+                    result={activeTargetRoutes}
+                    loading={targetRoutesLoading}
+                    speciesById={speciesById}
+                    ownedSet={ownedSet}
+                    activeBucket={activeRouteBucket}
+                    selectedRoute={selectedSingleRoute}
+                    onSelectSteps={(steps) => {
+                      setSingleRouteSteps(steps);
+                      setSingleRouteId(null);
+                      setSelectedEdgeId(null);
+                      setRecipeDrill(null);
+                    }}
+                    onSelectRoute={(route) => {
+                      setSingleRouteSteps(route.steps);
+                      setSingleRouteId(route.id);
+                      setSelectedEdgeId(null);
+                      setRecipeDrill(null);
+                    }}
+                    searchQuery={singleRouteSearch}
+                    onSearchChange={setSingleRouteSearch}
+                    maxDepth={Number(maxDepth)}
+                    onIncreaseMaxDepth={
+                      Number(maxDepth) < 5
+                        ? () => {
+                            const nextDepth = String(
+                              Math.min(5, Number(maxDepth) + 1),
+                            ) as MaxDepthOption;
+                            updateWorkspaceState((prev) => ({
+                              ...prev,
+                              maxDepth: nextDepth,
+                            }));
+                          }
+                        : undefined
+                    }
+                    graphNode={
+                      <LineageGraph
+                        nodes={activeGraph.nodes}
+                        edges={activeGraph.edges}
+                        partnerLinks={activeGraph.partnerLinks}
+                        speciesById={speciesById}
+                        selectedEdgeId={activeEdge?.id ?? null}
+                        onSelectEdge={(id) => {
+                          setSelectedEdgeId(id);
+                          setRecipeDrill(null);
+                        }}
+                        onInspectPal={openDetailModal}
+                        onHoverPal={(sp, rect) => showHover(sp, rect, true)}
+                        onLeavePal={hideHover}
+                        emptyMessage="선택한 경로를 표시할 수 없습니다."
+                      />
+                    }
+                    onInspectPal={openDetailModal}
+                    onHoverPal={(sp, rect, allow) => showHover(sp, rect, allow)}
+                    onLeavePal={hideHover}
+                  />
                 ) : (
                   <LineageGraph
                     nodes={activeGraph.nodes}
@@ -2166,31 +2380,38 @@ export function BreedingWorkspace() {
                                   iconUrl={item.sp?.iconUrl}
                                   density="row"
                                   roleVariant="partner"
-                                  statusBadge={
-                                    canExpand ? (
-                                      <button
-                                        type="button"
-                                        aria-label={`${item.sp?.nameKo ?? item.id} 조합 고르기`}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          openRecipeDrill(
-                                            item.id,
-                                            "",
-                                            `${childName} 재료`,
-                                          );
-                                        }}
-                                        className={[
-                                          "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
-                                          expanded
-                                            ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
-                                            : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)]",
-                                        ].join(" ")}
-                                      >
-                                        {expanded ? "✓" : "+"}
-                                      </button>
-                                    ) : undefined
+                                  rightText={
+                                    expanded
+                                      ? "조합 적용됨"
+                                      : canExpand
+                                        ? "조합 추가"
+                                        : originIds.includes(item.id)
+                                          ? "출발 팰"
+                                          : "동종 전용"
                                   }
-                                  onSelect={() => openDetailModal(item.id)}
+                                  statusBadge={
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openDetailModal(item.id);
+                                      }}
+                                      className="px-2 py-0.5 rounded-[var(--radius-xs)] border bg-[var(--surface-input)] border-[var(--border-subtle)] text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                    >
+                                      상세
+                                    </button>
+                                  }
+                                  onSelect={() => {
+                                    if (canExpand) {
+                                      openRecipeDrill(
+                                        item.id,
+                                        "",
+                                        `${childName} 재료`,
+                                      );
+                                    } else {
+                                      openDetailModal(item.id);
+                                    }
+                                  }}
                                   onMouseEnter={(e) => {
                                     if (item.sp) {
                                       showHover(
@@ -2282,7 +2503,7 @@ export function BreedingWorkspace() {
                           density="row"
                           selected={isSelectedPartner}
                           roleVariant={opt.isSpecial ? "bridge" : "partner"}
-                          rightText={genderLabel}
+                          rightText={hasSubRecipe ? "조합 적용됨" : genderLabel}
                           statusBadge={
                             <div className="flex items-center gap-1">
                               <button
@@ -2315,28 +2536,16 @@ export function BreedingWorkspace() {
                               >
                                 {isSelectedPartner ? "선택됨" : "선택"}
                               </button>
-                              {canDrill && (
-                                <button
-                                  type="button"
-                                  aria-label={`${sp?.nameKo ?? opt.partnerId} 조합 고르기`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    openRecipeDrill(
-                                      opt.partnerId,
-                                      edgeKey,
-                                      `${fromName} → ${toName}`,
-                                    );
-                                  }}
-                                  className={[
-                                    "w-7 h-6 inline-flex items-center justify-center rounded-[var(--radius-xs)] border font-mono text-[13px] font-bold transition-colors cursor-pointer",
-                                    hasSubRecipe
-                                      ? "bg-[var(--accent-signal-tint)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
-                                      : "bg-[var(--surface-input)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-signal)] hover:text-[var(--ink-inverse)] hover:border-[var(--accent-signal)]",
-                                  ].join(" ")}
-                                >
-                                  {hasSubRecipe ? "✓" : "+"}
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openDetailModal(opt.partnerId);
+                                }}
+                                className="px-2 py-0.5 rounded-[var(--radius-xs)] border bg-[var(--surface-input)] border-[var(--border-subtle)] text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                              >
+                                상세
+                              </button>
                               {!isOriginPal && (
                                 <button
                                   type="button"
@@ -2351,7 +2560,17 @@ export function BreedingWorkspace() {
                               )}
                             </div>
                           }
-                          onSelect={() => openDetailModal(opt.partnerId)}
+                          onSelect={() => {
+                            if (canDrill) {
+                              openRecipeDrill(
+                                opt.partnerId,
+                                edgeKey,
+                                `${fromName} → ${toName}`,
+                              );
+                            } else {
+                              openDetailModal(opt.partnerId);
+                            }
+                          }}
                           onMouseEnter={(e) => {
                             if (sp) {
                               showHover(

@@ -81,6 +81,21 @@ function buildPlanFromEdgePairs(
     }
   }
 
+  // Ensure every directed edge strictly moves forward in depth (no same-column or backward edges)
+  const maxPasses = uniqueEdges.size;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    let changed = false;
+    for (const [u, v] of uniqueEdges.values()) {
+      const du = depth.get(u);
+      const dv = depth.get(v);
+      if (du !== undefined && dv !== undefined && du + 1 > dv && du + 1 <= maxPasses) {
+        depth.set(v, du + 1);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+
   const outCount = new Map<PalId, number>();
   const edges: PlanEdge[] = [];
   for (const [u, v] of uniqueEdges.values()) {

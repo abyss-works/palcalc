@@ -13,6 +13,7 @@ import {
   computeForwardDistances,
   createRuleIndex,
   findCommonAncestors,
+  findTargetRoutes,
   getDirectChildRecipesFromPal,
   getDirectRecipesForPal,
   resolveChild,
@@ -244,6 +245,118 @@ describe("reachability classification and 1:1 DAG", () => {
     for (const edge of dag.edges) {
       expect(edge.partners.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it("places target strictly after all incoming intermediates in buildTargetDag", () => {
+    const dag = buildTargetDag(
+      REAL_GRAPH,
+      REAL_GRAPH,
+      "Kelpie_Fire",
+      "GuardianDog",
+      { maxDepth: 4, depthSlack: 1 },
+    );
+    expect(dag.reachable).toBe(true);
+    const depthByPal = new Map(dag.nodes.map((n) => [n.palId, n.depth]));
+    const targetDepth = depthByPal.get("GuardianDog");
+    expect(targetDepth).toBeDefined();
+    for (const e of dag.edges) {
+      if (e.to === "GuardianDog") {
+        expect(depthByPal.get(e.from)!).toBeLessThan(targetDepth!);
+      }
+    }
+  });
+});
+
+describe("stratified single-target routes (findTargetRoutes)", () => {
+  it("groups Kelpie_Fire -> GuardianDog into exact 1-step, 2-step (88), and 3-step simple paths", () => {
+    const index = createRuleIndex(REAL_DATASET);
+    const res = findTargetRoutes(REAL_GRAPH, {
+      originIds: ["Kelpie_Fire"],
+      targetId: "GuardianDog",
+      constraints: { maxDepth: 3, depthSlack: 1, excludedPalIds: [] },
+      limitPerDepth: 100,
+    });
+
+    expect(res.shortestDepth).toBe(1);
+    expect(res.elapsedMs).toBeLessThan(200);
+
+    const b1 = res.buckets.find((b) => b.steps === 1);
+    const b2 = res.buckets.find((b) => b.steps === 2);
+    const b3 = res.buckets.find((b) => b.steps === 3);
+
+    expect(b1?.totalCount).toBe(1);
+    expect(b1?.routes[0]?.edges[0]?.partners).toHaveLength(3);
+
+    expect(b2?.totalCount).toBe(88);
+    expect(b2?.truncated).toBe(false);
+    expect(b2?.routes).toHaveLength(88);
+
+    expect(b3).toBeDefined();
+    expect(b3!.routes.length).toBeGreaterThan(10);
+
+    for (const bucket of [b1!, b2!, b3!]) {
+      for (const route of bucket.routes.slice(0, 15)) {
+        expect(route.palIds).toHaveLength(bucket.steps + 1);
+        expect(new Set(route.palIds).size).toBe(route.palIds.length);
+        for (const edge of route.edges) {
+          const samplePartner = edge.partners[0]!.partnerId;
+          const out = resolveChild(edge.from, samplePartner, index);
+          expect(out.some((o) => o.childId === edge.to)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("discovers 1-step, 2-step (53), and 3-step routes for Mutant -> Plesiosaur", () => {
+    const res = findTargetRoutes(REAL_GRAPH, {
+      originIds: ["Mutant"],
+      targetId: "Plesiosaur",
+      constraints: { maxDepth: 3, depthSlack: 1, excludedPalIds: [] },
+      limitPerDepth: 80,
+    });
+
+    expect(res.shortestDepth).toBe(1);
+    expect(res.buckets.find((b) => b.steps === 1)?.routes[0]?.edges[0]?.partners).toHaveLength(3);
+    expect(res.buckets.find((b) => b.steps === 2)?.totalCount).toBe(53);
+    expect(res.buckets.find((b) => b.steps === 3)?.routes.length).toBeGreaterThan(10);
+  });
+
+  it("supports intermediate/partner filtering, owned ranking, and same-species routes", () => {
+    const filtered = findTargetRoutes(REAL_GRAPH, {
+      originIds: ["Kelpie_Fire"],
+      targetId: "GuardianDog",
+      constraints: { maxDepth: 3, depthSlack: 1, excludedPalIds: [] },
+      filterPalIds: ["Anubis"],
+      limitPerDepth: 50,
+    });
+    expect(filtered.buckets.length).toBeGreaterThanOrEqual(1);
+    for (const bucket of filtered.buckets) {
+      for (const route of bucket.routes) {
+        const hasAnubis =
+          route.palIds.slice(1, -1).includes("Anubis") ||
+          route.edges.some((e) => e.partners.some((p) => p.partnerId === "Anubis"));
+        expect(hasAnubis).toBe(true);
+      }
+    }
+
+    const ownedSample = findTargetRoutes(REAL_GRAPH, {
+      originIds: ["Mutant"],
+      targetId: "Plesiosaur",
+      constraints: { maxDepth: 2, depthSlack: 1, excludedPalIds: [] },
+      ownedPalIds: ["Anubis"],
+    });
+    const b2 = ownedSample.buckets.find((b) => b.steps === 2)!;
+    const topRoute = b2.routes[0]!;
+    expect(topRoute.ownedIntermediateCount + topRoute.ownedPartnerHopCount).toBeGreaterThanOrEqual(1);
+
+    const selfRoute = findTargetRoutes(REAL_GRAPH, {
+      originIds: ["Anubis"],
+      targetId: "Anubis",
+      constraints: { maxDepth: 2, depthSlack: 0, excludedPalIds: [] },
+    });
+    expect(selfRoute.shortestDepth).toBe(1);
+    expect(selfRoute.buckets[0]?.routes[0]?.isSelfBreed).toBe(true);
+    expect(selfRoute.buckets[0]?.routes[0]?.palIds).toEqual(["Anubis", "Anubis"]);
   });
 });
 

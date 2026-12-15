@@ -214,3 +214,52 @@ export interface CommonAncestorResult {
   unreachableTargets: readonly UnreachableTarget[];
   elapsedMs: number;
 }
+
+export interface TargetRouteEdgeSummary {
+  from: PalId;
+  to: PalId;
+  partners: readonly PartnerOption[];
+  hasSpecial: boolean;
+}
+
+export interface TargetRouteOption {
+  id: string;
+  originId: PalId;
+  targetId: PalId;
+  steps: number;
+  palIds: readonly PalId[];
+  edges: readonly TargetRouteEdgeSummary[];
+  ownedIntermediateCount: number;
+  ownedPartnerHopCount: number;
+  minPartnerCount: number;
+  totalPartnerCount: number;
+  hasSpecial: boolean;
+  isSelfBreed: boolean;
+}
+
+export interface TargetRouteDepthBucket {
+  steps: number;
+  totalCount: number;
+  truncated: boolean;
+  routes: readonly TargetRouteOption[];
+}
+
+export interface TargetRoutesRequest {
+  originIds: readonly PalId[];
+  targetId: PalId;
+  constraints: BreedingConstraints;
+  ownedPalIds?: readonly PalId[];
+  filterPalIds?: readonly PalId[];
+  chainedViaTargetId?: PalId;
+  chainedPrefixPath?: readonly PalId[];
+  limitPerDepth?: number;
+}
+
+export interface TargetRoutesResult {
+  originIds: readonly PalId[];
+  targetId: PalId;
+  maxDepthSearched: number;
+  shortestDepth: number | null;
+  buckets: readonly TargetRouteDepthBucket[];
+  elapsedMs: number;
+}

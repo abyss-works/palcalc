@@ -344,6 +344,21 @@ describe("workspace localStorage persistence and recent history", () => {
     clearRecentCombinations();
     expect(getHistorySnapshot()).toHaveLength(0);
     expect(store.has(HISTORY_STORAGE_KEY)).toBe(false);
+
+    // Target-only (origin-free reverse discovery) entries are also persisted
+    recordRecentCombination({
+      originIds: [],
+      targetIds: ["Anubis", "CowPal"],
+      excludedPalIds: [],
+      maxDepth: "4",
+      depthSlack: "1",
+      bestSteps: null,
+      savedSteps: 0,
+    });
+    const targetOnly = getHistorySnapshot();
+    expect(targetOnly).toHaveLength(1);
+    expect(targetOnly[0]?.originIds).toEqual([]);
+    expect(targetOnly[0]?.targetIds).toEqual(["Anubis", "CowPal"]);
   });
 
   it("saves, deduplicates by name, restores, and deletes custom target presets", () => {
