@@ -6,13 +6,16 @@ import {
   BreedingDatasetSchema,
   type GenderRule,
   type PalSpecies,
+  type PassiveSkill,
   type SpecialCombination,
+  type WorkSuitabilityId,
 } from "../../src/data/schema.ts";
 import type { PalElementId } from "../../src/design-system/tokens.ts";
 import {
   gameVersions,
   palLocalizations,
   palSpecies,
+  passiveSkills,
   specialCombinations,
   syncRuns,
 } from "../../src/server/db/schema.ts";
@@ -21,6 +24,7 @@ import { runGoldenChecks } from "./golden.ts";
 
 interface RawMonsterRow {
   OverrideNameTextID?: string;
+  OverridePartnerSkillNameTextID?: string;
   IsPal?: boolean;
   IsBoss?: boolean;
   IsTowerBoss?: boolean;
@@ -34,6 +38,24 @@ interface RawMonsterRow {
   CombiRank?: number;
   CombiDuplicatePriority?: number;
   IgnoreCombi?: boolean;
+  FoodAmount?: number;
+  Nocturnal?: boolean;
+  PassiveSkill1?: string;
+  PassiveSkill2?: string;
+  PassiveSkill3?: string;
+  PassiveSkill4?: string;
+  WorkSuitability_EmitFlame?: number;
+  WorkSuitability_Watering?: number;
+  WorkSuitability_Seeding?: number;
+  WorkSuitability_GenerateElectricity?: number;
+  WorkSuitability_Handcraft?: number;
+  WorkSuitability_Collection?: number;
+  WorkSuitability_Deforest?: number;
+  WorkSuitability_Mining?: number;
+  WorkSuitability_ProductMedicine?: number;
+  WorkSuitability_Cool?: number;
+  WorkSuitability_Transport?: number;
+  WorkSuitability_MonsterFarm?: number;
 }
 
 interface RawCombiUniqueRow {
@@ -90,6 +112,36 @@ function readSteamBuildId(): string {
   return `pak-${new Date().toISOString().slice(0, 10)}`;
 }
 
+function classifyPassiveRank(id: string): number {
+  if (
+    id === "Legend" ||
+    id === "Vampire" ||
+    id === "EternalFlame" ||
+    id === "CraftSpeed_up3" ||
+    id === "MoveSpeed_up_3" ||
+    id === "PAL_ALLAttack_up3" ||
+    id === "PAL_FullStomach_Down_3" ||
+    id === "PAL_Sanity_Down_3" ||
+    id.startsWith("WorldTree_") ||
+    /up3$|_up_3$|_Down_3$/i.test(id)
+  ) {
+    return 4;
+  }
+  if (
+    id === "Rare" ||
+    id === "PAL_CorporateSlave" ||
+    id === "Nocturnal" ||
+    /ElementBoost_.*_2_PAL$/i.test(id) ||
+    /up2$|_up_2$|_Down_2$|_2$/i.test(id)
+  ) {
+    return 3;
+  }
+  if (/down|FullStomach_Up|Sanity_Up|down1|down2/i.test(id)) {
+    return /2$/.test(id) ? -2 : -1;
+  }
+  return 1;
+}
+
 function extractNameText(row?: RawNameRow): string | undefined {
   const str = row?.TextData?.LocalizedString || row?.TextData?.SourceString;
   return str?.trim() || undefined;
@@ -114,6 +166,8 @@ async function main() {
   const cuPath = path.join(rawDir, "DT_PalCombiUnique.json");
   const koPath = path.join(rawDir, "DT_PalNameText_ko.json");
   const enPath = path.join(rawDir, "DT_PalNameText_en.json");
+  const skillKoPath = path.join(rawDir, "DT_SkillNameText_ko.json");
+  const skillEnPath = path.join(rawDir, "DT_SkillNameText_en.json");
   const iconManifestPath = path.join(rawDir, "icons_manifest.json");
 
   for (const p of [mpPath, cuPath, koPath, enPath]) {
@@ -138,6 +192,18 @@ async function main() {
     string,
     RawNameRow
   >;
+  const skillKoNames: Record<string, RawNameRow> = fs.existsSync(skillKoPath)
+    ? (JSON.parse(fs.readFileSync(skillKoPath, "utf8")) as Record<
+        string,
+        RawNameRow
+      >)
+    : {};
+  const skillEnNames: Record<string, RawNameRow> = fs.existsSync(skillEnPath)
+    ? (JSON.parse(fs.readFileSync(skillEnPath, "utf8")) as Record<
+        string,
+        RawNameRow
+      >)
+    : {};
   const iconManifest: Record<string, string> = fs.existsSync(iconManifestPath)
     ? (JSON.parse(fs.readFileSync(iconManifestPath, "utf8")) as Record<
         string,
@@ -253,6 +319,48 @@ async function main() {
         ? `/assets/pals/${id}.webp`
         : undefined;
 
+    const workSuitabilities: Partial<Record<WorkSuitabilityId, number>> = {};
+    const workPairs: Array<[WorkSuitabilityId, number | undefined]> = [
+      ["kindling", row.WorkSuitability_EmitFlame],
+      ["watering", row.WorkSuitability_Watering],
+      ["planting", row.WorkSuitability_Seeding],
+      ["electricity", row.WorkSuitability_GenerateElectricity],
+      ["handiwork", row.WorkSuitability_Handcraft],
+      ["gathering", row.WorkSuitability_Collection],
+      ["lumbering", row.WorkSuitability_Deforest],
+      ["mining", row.WorkSuitability_Mining],
+      ["medicine", row.WorkSuitability_ProductMedicine],
+      ["cooling", row.WorkSuitability_Cool],
+      ["transporting", row.WorkSuitability_Transport],
+      ["farming", row.WorkSuitability_MonsterFarm],
+    ];
+    for (const [workId, level] of workPairs) {
+      if (typeof level === "number" && level >= 1 && level <= 5) {
+        workSuitabilities[workId] = Math.trunc(level);
+      }
+    }
+
+    const innatePassiveIds = [
+      row.PassiveSkill1,
+      row.PassiveSkill2,
+      row.PassiveSkill3,
+      row.PassiveSkill4,
+    ].filter(
+      (p): p is string =>
+        typeof p === "string" && p.trim().length > 0 && p !== "None",
+    );
+
+    const partnerKey =
+      row.OverridePartnerSkillNameTextID &&
+      row.OverridePartnerSkillNameTextID !== "None"
+        ? row.OverridePartnerSkillNameTextID
+        : `PARTNERSKILL_${id}`;
+    const rawPartnerKo =
+      extractNameText(skillKoNames[partnerKey]) ??
+      extractNameText(skillKoNames[`PARTNERSKILL_${id}`]);
+    const partnerSkillNameKo =
+      rawPartnerKo && rawPartnerKo !== "ko_Text" ? rawPartnerKo : undefined;
+
     speciesList.push({
       id,
       dexNo: formatDexNo(row.ZukanIndex!, row.ZukanIndexSuffix ?? ""),
@@ -266,8 +374,36 @@ async function main() {
       selfBreedOnly: isSelfOnly,
       uniqueOnly: isUniqueOnly,
       iconUrl,
+      foodAmount: Math.max(0, Math.min(10, Math.trunc(row.FoodAmount ?? 0))),
+      nocturnal: Boolean(row.Nocturnal),
+      workSuitabilities,
+      innatePassiveIds,
+      partnerSkillNameKo,
     });
   }
+
+  const innateSet = new Set(speciesList.flatMap((s) => s.innatePassiveIds));
+  const passiveSkillList: PassiveSkill[] = [];
+  for (const [key, row] of Object.entries(skillKoNames)) {
+    if (!key.startsWith("PASSIVE_")) continue;
+    const skillId = key.slice("PASSIVE_".length);
+    if (!skillId || /Test|Debug|_ACC_|_Equip|Trainer_|Status_|_Food_|_Meat_/i.test(skillId)) {
+      if (!innateSet.has(skillId)) continue;
+    }
+    const nameKo = extractNameText(row);
+    if (!nameKo || nameKo === "ko_Text" || nameKo === "en Text") continue;
+    const nameEn = extractNameText(skillEnNames[key]) ?? skillId;
+    passiveSkillList.push({
+      id: skillId,
+      nameKo,
+      nameEn,
+      descKo: "",
+      rank: classifyPassiveRank(skillId),
+    });
+  }
+  passiveSkillList.sort(
+    (a, b) => b.rank - a.rank || a.nameKo.localeCompare(b.nameKo, "ko"),
+  );
 
   speciesList.sort(
     (a, b) =>
@@ -292,6 +428,7 @@ async function main() {
   const canonicalPayload = JSON.stringify({
     species: speciesList,
     specialCombinations: dedupedSpecials,
+    passiveSkills: passiveSkillList,
   });
   const sha256 = crypto
     .createHash("sha256")
@@ -307,6 +444,7 @@ async function main() {
     sha256,
     species: speciesList,
     specialCombinations: dedupedSpecials,
+    passiveSkills: passiveSkillList,
   });
 
   // Run Golden Breeding Regression Gate BEFORE writing to DB
@@ -373,12 +511,28 @@ async function main() {
         selfBreedOnly: sp.selfBreedOnly,
         uniqueOnly: sp.uniqueOnly,
         iconPath: sp.iconUrl ?? null,
+        foodAmount: sp.foodAmount,
+        nocturnal: sp.nocturnal,
+        workSuitabilitiesJson: JSON.stringify(sp.workSuitabilities),
+        innatePassivesJson: JSON.stringify(sp.innatePassiveIds),
+        partnerSkillNameKo: sp.partnerSkillNameKo ?? null,
       });
 
       await db.insert(palLocalizations).values([
         { versionId, palId: sp.id, locale: "ko", displayName: sp.nameKo },
         { versionId, palId: sp.id, locale: "en", displayName: sp.nameEn },
       ]);
+    }
+
+    for (const ps of dataset.passiveSkills) {
+      await db.insert(passiveSkills).values({
+        versionId,
+        skillId: ps.id,
+        nameKo: ps.nameKo,
+        nameEn: ps.nameEn,
+        descKo: ps.descKo,
+        rank: ps.rank,
+      });
     }
 
     for (const sc of dataset.specialCombinations) {

@@ -35,6 +35,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         type: "INIT_READY",
         manifest,
         species: dataset.species,
+        passiveSkills: dataset.passiveSkills,
         graphBuildMs,
         totalEdges: cachedGraph.totalEdges,
       });

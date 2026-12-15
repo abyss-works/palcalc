@@ -50,6 +50,10 @@ function createControlledFixture(): BreedingDataset {
         combiRankOrder: 100,
         selfBreedOnly: false,
         uniqueOnly: false,
+        foodAmount: 0,
+        nocturnal: false,
+        workSuitabilities: {},
+        innatePassiveIds: [],
       },
       {
         id: "Beta",
@@ -63,6 +67,10 @@ function createControlledFixture(): BreedingDataset {
         combiRankOrder: 200,
         selfBreedOnly: false,
         uniqueOnly: false,
+        foodAmount: 0,
+        nocturnal: false,
+        workSuitabilities: {},
+        innatePassiveIds: [],
       },
       {
         id: "MidLow",
@@ -76,6 +84,10 @@ function createControlledFixture(): BreedingDataset {
         combiRankOrder: 50,
         selfBreedOnly: false,
         uniqueOnly: false,
+        foodAmount: 0,
+        nocturnal: false,
+        workSuitabilities: {},
+        innatePassiveIds: [],
       },
       {
         id: "MidHigh",
@@ -89,6 +101,10 @@ function createControlledFixture(): BreedingDataset {
         combiRankOrder: 150,
         selfBreedOnly: false,
         uniqueOnly: false,
+        foodAmount: 0,
+        nocturnal: false,
+        workSuitabilities: {},
+        innatePassiveIds: [],
       },
       {
         id: "Legend",
@@ -102,9 +118,14 @@ function createControlledFixture(): BreedingDataset {
         combiRankOrder: 1,
         selfBreedOnly: true,
         uniqueOnly: false,
+        foodAmount: 0,
+        nocturnal: false,
+        workSuitabilities: {},
+        innatePassiveIds: [],
       },
     ],
     specialCombinations: [],
+    passiveSkills: [],
   };
 }
 
@@ -284,13 +305,13 @@ describe("1:N Pareto solver on real Steam dataset", () => {
       generatedAt: "2026-01-01T00:00:00Z",
       sha256: "chain",
       species: [
-        { id: "Origin", dexNo: "001", dexNumber: 1, dexSuffix: "", nameKo: "출발", nameEn: "Origin", elements: ["neutral"], combiRank: 100, combiRankOrder: 1, selfBreedOnly: false, uniqueOnly: false },
-        { id: "Helper1", dexNo: "002", dexNumber: 2, dexSuffix: "", nameKo: "헬퍼1", nameEn: "Helper1", elements: ["neutral"], combiRank: 900, combiRankOrder: 2, selfBreedOnly: true, uniqueOnly: false },
-        { id: "Mid1", dexNo: "003", dexNumber: 3, dexSuffix: "", nameKo: "중간1", nameEn: "Mid1", elements: ["fire"], combiRank: 500, combiRankOrder: 3, selfBreedOnly: false, uniqueOnly: true },
-        { id: "TargetC", dexNo: "004", dexNumber: 4, dexSuffix: "", nameKo: "목표C", nameEn: "TargetC", elements: ["water"], combiRank: 600, combiRankOrder: 4, selfBreedOnly: false, uniqueOnly: true },
-        { id: "Mid2", dexNo: "005", dexNumber: 5, dexSuffix: "", nameKo: "중간2", nameEn: "Mid2", elements: ["grass"], combiRank: 700, combiRankOrder: 5, selfBreedOnly: false, uniqueOnly: true },
-        { id: "TargetB", dexNo: "006", dexNumber: 6, dexSuffix: "", nameKo: "목표B", nameEn: "TargetB", elements: ["dragon"], combiRank: 800, combiRankOrder: 6, selfBreedOnly: false, uniqueOnly: true },
-        { id: "SelfOnly", dexNo: "007", dexNumber: 7, dexSuffix: "", nameKo: "동종전용", nameEn: "SelfOnly", elements: ["ice"], combiRank: 50, combiRankOrder: 7, selfBreedOnly: true, uniqueOnly: false },
+        { id: "Origin", dexNo: "001", dexNumber: 1, dexSuffix: "", nameKo: "출발", nameEn: "Origin", elements: ["neutral"], combiRank: 100, combiRankOrder: 1, selfBreedOnly: false, uniqueOnly: false, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "Helper1", dexNo: "002", dexNumber: 2, dexSuffix: "", nameKo: "헬퍼1", nameEn: "Helper1", elements: ["neutral"], combiRank: 900, combiRankOrder: 2, selfBreedOnly: true, uniqueOnly: false, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "Mid1", dexNo: "003", dexNumber: 3, dexSuffix: "", nameKo: "중간1", nameEn: "Mid1", elements: ["fire"], combiRank: 500, combiRankOrder: 3, selfBreedOnly: false, uniqueOnly: true, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "TargetC", dexNo: "004", dexNumber: 4, dexSuffix: "", nameKo: "목표C", nameEn: "TargetC", elements: ["water"], combiRank: 600, combiRankOrder: 4, selfBreedOnly: false, uniqueOnly: true, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "Mid2", dexNo: "005", dexNumber: 5, dexSuffix: "", nameKo: "중간2", nameEn: "Mid2", elements: ["grass"], combiRank: 700, combiRankOrder: 5, selfBreedOnly: false, uniqueOnly: true, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "TargetB", dexNo: "006", dexNumber: 6, dexSuffix: "", nameKo: "목표B", nameEn: "TargetB", elements: ["dragon"], combiRank: 800, combiRankOrder: 6, selfBreedOnly: false, uniqueOnly: true, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
+        { id: "SelfOnly", dexNo: "007", dexNumber: 7, dexSuffix: "", nameKo: "동종전용", nameEn: "SelfOnly", elements: ["ice"], combiRank: 50, combiRankOrder: 7, selfBreedOnly: true, uniqueOnly: false, foodAmount: 0, nocturnal: false, workSuitabilities: {}, innatePassiveIds: [] },
       ],
       specialCombinations: [
         { parentA: "Origin", parentB: "Helper1", child: "Mid1", genderRule: "ANY" },
@@ -298,6 +319,7 @@ describe("1:N Pareto solver on real Steam dataset", () => {
         { parentA: "TargetC", parentB: "Helper1", child: "Mid2", genderRule: "ANY" },
         { parentA: "Mid2", parentB: "Helper1", child: "TargetB", genderRule: "ANY" },
       ],
+      passiveSkills: [],
     };
     const chainGraph = buildBreedingGraph(chainDataset);
 

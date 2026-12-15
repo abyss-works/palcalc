@@ -3,8 +3,8 @@
   "sourceKind": "published",
   "sourceAdapter": "pak",
   "sourceRef": "Pal-Windows.pak (steam-27199634)",
-  "generatedAt": "2026-12-15T06:11:11.014Z",
-  "sha256": "21c050c4e779b49689bdf7c23dc37c5daab16da14fcdb0be39a930d53b28a50b",
+  "generatedAt": "2026-12-15T07:25:05.480Z",
+  "sha256": "6d60012cc1cd332c653ca54e1d42ce2603bbd55f64c0420b67609fb603713d08",
   "species": [
     {
       "id": "SheepBall",
@@ -20,7 +20,16 @@
       "combiRankOrder": 305000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SheepBall.webp"
+      "iconUrl": "/assets/pals/SheepBall.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "transporting": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "복슬복슬 방패"
     },
     {
       "id": "PinkCat",
@@ -36,7 +45,19 @@
       "combiRankOrder": 276000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PinkCat.webp"
+      "iconUrl": "/assets/pals/PinkCat.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "gathering": 1,
+        "mining": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [
+        "PAL_ALLAttack_down1"
+      ],
+      "partnerSkillNameKo": "고양이 손 빌리기"
     },
     {
       "id": "ChickenPal",
@@ -52,7 +73,15 @@
       "combiRankOrder": 308000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ChickenPal.webp"
+      "iconUrl": "/assets/pals/ChickenPal.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "알 생산"
     },
     {
       "id": "ChickenPal_Gold",
@@ -68,7 +97,14 @@
       "combiRankOrder": 308000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ChickenPal_Gold.webp"
+      "iconUrl": "/assets/pals/ChickenPal_Gold.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "행운의 꼬꼬닭"
     },
     {
       "id": "Carbunclo",
@@ -84,7 +120,18 @@
       "combiRankOrder": 302000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Carbunclo.webp"
+      "iconUrl": "/assets/pals/Carbunclo.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1,
+        "handiwork": 1,
+        "gathering": 1,
+        "lumbering": 1,
+        "medicine": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "큐룰리스 리코일"
     },
     {
       "id": "BluePlatypus",
@@ -100,7 +147,16 @@
       "combiRankOrder": 298000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BluePlatypus.webp"
+      "iconUrl": "/assets/pals/BluePlatypus.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "handiwork": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "서핑 태클"
     },
     {
       "id": "BluePlatypus_Fire",
@@ -117,7 +173,17 @@
       "combiRankOrder": 575,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BluePlatypus_Fire.webp"
+      "iconUrl": "/assets/pals/BluePlatypus_Fire.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 2,
+        "watering": 2,
+        "handiwork": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "파이어 태클"
     },
     {
       "id": "CuteFox",
@@ -133,7 +199,15 @@
       "combiRankOrder": 306000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CuteFox.webp"
+      "iconUrl": "/assets/pals/CuteFox.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "여기를 파자"
     },
     {
       "id": "FlyingManta",
@@ -149,7 +223,15 @@
       "combiRankOrder": 274000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlyingManta.webp"
+      "iconUrl": "/assets/pals/FlyingManta.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "실바람 글라이더"
     },
     {
       "id": "FlyingManta_Thunder",
@@ -166,7 +248,16 @@
       "combiRankOrder": 574,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FlyingManta_Thunder.webp"
+      "iconUrl": "/assets/pals/FlyingManta_Thunder.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "electricity": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "짜릿바람 글라이더"
     },
     {
       "id": "WoolFox",
@@ -182,7 +273,15 @@
       "combiRankOrder": 289000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WoolFox.webp"
+      "iconUrl": "/assets/pals/WoolFox.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "푹신푹신 양털"
     },
     {
       "id": "KendoFrog",
@@ -198,7 +297,17 @@
       "combiRankOrder": 260000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KendoFrog.webp"
+      "iconUrl": "/assets/pals/KendoFrog.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "handiwork": 1,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "도약의 자세"
     },
     {
       "id": "KendoFrog_Dark",
@@ -215,7 +324,17 @@
       "combiRankOrder": 186000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/KendoFrog_Dark.webp"
+      "iconUrl": "/assets/pals/KendoFrog_Dark.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "watering": 1,
+        "handiwork": 2,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "암약의 자세"
     },
     {
       "id": "LeafMomonga",
@@ -232,7 +351,16 @@
       "combiRankOrder": 263000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LeafMomonga.webp"
+      "iconUrl": "/assets/pals/LeafMomonga.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "모몽 펄스"
     },
     {
       "id": "Ganesha",
@@ -248,7 +376,14 @@
       "combiRankOrder": 307000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Ganesha.webp"
+      "iconUrl": "/assets/pals/Ganesha.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "치유의 샤워"
     },
     {
       "id": "PlantSlime",
@@ -265,7 +400,14 @@
       "combiRankOrder": 295000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PlantSlime.webp"
+      "iconUrl": "/assets/pals/PlantSlime.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "나무꾼의 지원"
     },
     {
       "id": "PlantSlime_Flower",
@@ -282,7 +424,13 @@
       "combiRankOrder": 295000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PlantSlime_Flower.webp"
+      "iconUrl": "/assets/pals/PlantSlime_Flower.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1
+      },
+      "innatePassiveIds": []
     },
     {
       "id": "SamuraiDog",
@@ -298,7 +446,16 @@
       "combiRankOrder": 293000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SamuraiDog.webp"
+      "iconUrl": "/assets/pals/SamuraiDog.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "lumbering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "파이팅 서포트"
     },
     {
       "id": "CloverFairy",
@@ -315,7 +472,15 @@
       "combiRankOrder": 297000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CloverFairy.webp"
+      "iconUrl": "/assets/pals/CloverFairy.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1,
+        "gathering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "해피 클로버"
     },
     {
       "id": "Hedgehog",
@@ -331,7 +496,14 @@
       "combiRankOrder": 303000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Hedgehog.webp"
+      "iconUrl": "/assets/pals/Hedgehog.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "찌르르 폭탄"
     },
     {
       "id": "Hedgehog_Ice",
@@ -347,7 +519,14 @@
       "combiRankOrder": 285000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Hedgehog_Ice.webp"
+      "iconUrl": "/assets/pals/Hedgehog_Ice.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "딱딱 폭탄"
     },
     {
       "id": "NegativeKoala",
@@ -363,7 +542,17 @@
       "combiRankOrder": 300000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NegativeKoala.webp"
+      "iconUrl": "/assets/pals/NegativeKoala.webp",
+      "foodAmount": 1,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "mining": 1,
+        "transporting": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "카페인 수혈"
     },
     {
       "id": "Penguin",
@@ -380,7 +569,17 @@
       "combiRankOrder": 296000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Penguin.webp"
+      "iconUrl": "/assets/pals/Penguin.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "handiwork": 1,
+        "cooling": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "펭키 발사기"
     },
     {
       "id": "Penguin_Electric",
@@ -397,7 +596,17 @@
       "combiRankOrder": 572,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Penguin_Electric.webp"
+      "iconUrl": "/assets/pals/Penguin_Electric.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "electricity": 2,
+        "handiwork": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "뎅키 발사기"
     },
     {
       "id": "CaptainPenguin",
@@ -414,7 +623,18 @@
       "combiRankOrder": 207000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CaptainPenguin.webp"
+      "iconUrl": "/assets/pals/CaptainPenguin.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 2,
+        "mining": 3,
+        "cooling": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "용감한 바다의 전사"
     },
     {
       "id": "CaptainPenguin_Black",
@@ -431,7 +651,18 @@
       "combiRankOrder": 573,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/CaptainPenguin_Black.webp"
+      "iconUrl": "/assets/pals/CaptainPenguin_Black.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "electricity": 3,
+        "handiwork": 2,
+        "mining": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "불굴의 전격 수장"
     },
     {
       "id": "WizardOwl",
@@ -447,7 +678,14 @@
       "combiRankOrder": 294000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WizardOwl.webp"
+      "iconUrl": "/assets/pals/WizardOwl.webp",
+      "foodAmount": 1,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "어둠의 예지"
     },
     {
       "id": "Alpaca",
@@ -463,7 +701,14 @@
       "combiRankOrder": 272000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Alpaca.webp"
+      "iconUrl": "/assets/pals/Alpaca.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "털파카파카"
     },
     {
       "id": "KingAlpaca",
@@ -479,7 +724,16 @@
       "combiRankOrder": 222000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KingAlpaca.webp"
+      "iconUrl": "/assets/pals/KingAlpaca.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "파워풀 킹"
     },
     {
       "id": "KingAlpaca_Ice",
@@ -495,7 +749,17 @@
       "combiRankOrder": 153000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/KingAlpaca_Ice.webp"
+      "iconUrl": "/assets/pals/KingAlpaca_Ice.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2,
+        "cooling": 4
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "크루얼 킹"
     },
     {
       "id": "DreamDemon",
@@ -511,7 +775,16 @@
       "combiRankOrder": 291000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DreamDemon.webp"
+      "iconUrl": "/assets/pals/DreamDemon.webp",
+      "foodAmount": 1,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꿈빛 체이서"
     },
     {
       "id": "Monkey",
@@ -527,7 +800,18 @@
       "combiRankOrder": 290000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Monkey.webp"
+      "iconUrl": "/assets/pals/Monkey.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 1,
+        "handiwork": 1,
+        "gathering": 1,
+        "lumbering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "신난 소총"
     },
     {
       "id": "Monkey_Fire",
@@ -543,7 +827,17 @@
       "combiRankOrder": 283000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Monkey_Fire.webp"
+      "iconUrl": "/assets/pals/Monkey_Fire.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 1,
+        "handiwork": 1,
+        "lumbering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "신난 총격"
     },
     {
       "id": "NightFox",
@@ -559,7 +853,14 @@
       "combiRankOrder": 292000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NightFox.webp"
+      "iconUrl": "/assets/pals/NightFox.webp",
+      "foodAmount": 1,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "쿨한 새침데기"
     },
     {
       "id": "LavaGirl",
@@ -575,7 +876,17 @@
       "combiRankOrder": 270000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LavaGirl.webp"
+      "iconUrl": "/assets/pals/LavaGirl.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 1,
+        "handiwork": 1,
+        "transporting": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "마그마 눈물"
     },
     {
       "id": "FlameBambi",
@@ -591,7 +902,15 @@
       "combiRankOrder": 287000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlameBambi.webp"
+      "iconUrl": "/assets/pals/FlameBambi.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "작은 불씨"
     },
     {
       "id": "Bastet",
@@ -607,7 +926,15 @@
       "combiRankOrder": 304000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Bastet.webp"
+      "iconUrl": "/assets/pals/Bastet.webp",
+      "foodAmount": 1,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "금화 수집"
     },
     {
       "id": "Bastet_Ice",
@@ -623,7 +950,15 @@
       "combiRankOrder": 275000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Bastet_Ice.webp"
+      "iconUrl": "/assets/pals/Bastet_Ice.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "청천우박"
     },
     {
       "id": "Boar",
@@ -639,7 +974,14 @@
       "combiRankOrder": 288000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Boar.webp"
+      "iconUrl": "/assets/pals/Boar.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "돌대가리"
     },
     {
       "id": "Kitsunebi",
@@ -655,7 +997,14 @@
       "combiRankOrder": 299000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Kitsunebi.webp"
+      "iconUrl": "/assets/pals/Kitsunebi.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "포옹 파이어"
     },
     {
       "id": "Kitsunebi_Ice",
@@ -671,7 +1020,14 @@
       "combiRankOrder": 250000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Kitsunebi_Ice.webp"
+      "iconUrl": "/assets/pals/Kitsunebi_Ice.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "포옹 프로스트"
     },
     {
       "id": "NegativeOctopus",
@@ -688,7 +1044,16 @@
       "combiRankOrder": 277000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NegativeOctopus.webp"
+      "iconUrl": "/assets/pals/NegativeOctopus.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "watering": 1,
+        "gathering": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "오징어튀김"
     },
     {
       "id": "NegativeOctopus_Neutral",
@@ -705,7 +1070,16 @@
       "combiRankOrder": 571,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/NegativeOctopus_Neutral.webp"
+      "iconUrl": "/assets/pals/NegativeOctopus_Neutral.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "gathering": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꿈튀김"
     },
     {
       "id": "CuteMole",
@@ -721,7 +1095,16 @@
       "combiRankOrder": 279000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CuteMole.webp"
+      "iconUrl": "/assets/pals/CuteMole.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "mining": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "돌 파기 응원"
     },
     {
       "id": "Deer",
@@ -737,7 +1120,14 @@
       "combiRankOrder": 271000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Deer.webp"
+      "iconUrl": "/assets/pals/Deer.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "숲의 수호자"
     },
     {
       "id": "Deer_Ground",
@@ -753,7 +1143,14 @@
       "combiRankOrder": 258000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Deer_Ground.webp"
+      "iconUrl": "/assets/pals/Deer_Ground.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "금빛 숲의 수호자"
     },
     {
       "id": "Garm",
@@ -769,7 +1166,14 @@
       "combiRankOrder": 268000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Garm.webp"
+      "iconUrl": "/assets/pals/Garm.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "질주 본능"
     },
     {
       "id": "BerryGoat",
@@ -785,7 +1189,15 @@
       "combiRankOrder": 261000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BerryGoat.webp"
+      "iconUrl": "/assets/pals/BerryGoat.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "열매 채집"
     },
     {
       "id": "BerryGoat_Dark",
@@ -801,7 +1213,15 @@
       "combiRankOrder": 194000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BerryGoat_Dark.webp"
+      "iconUrl": "/assets/pals/BerryGoat_Dark.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "planting": 2,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "독샘 채집"
     },
     {
       "id": "MopBaby",
@@ -817,7 +1237,15 @@
       "combiRankOrder": 284000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MopBaby.webp"
+      "iconUrl": "/assets/pals/MopBaby.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "cooling": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "복슬복슬"
     },
     {
       "id": "MopKing",
@@ -833,7 +1261,15 @@
       "combiRankOrder": 215000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MopKing.webp"
+      "iconUrl": "/assets/pals/MopKing.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2,
+        "cooling": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "복슬복슬 끝판왕"
     },
     {
       "id": "TentacleTurtle",
@@ -849,7 +1285,16 @@
       "combiRankOrder": 241000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/TentacleTurtle.webp"
+      "iconUrl": "/assets/pals/TentacleTurtle.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "mining": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "따끔따끔 짐 들기"
     },
     {
       "id": "TentacleTurtle_Ground",
@@ -866,7 +1311,16 @@
       "combiRankOrder": 577,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/TentacleTurtle_Ground.webp"
+      "iconUrl": "/assets/pals/TentacleTurtle_Ground.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "mining": 3,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "번쩍번쩍 짐 들기"
     },
     {
       "id": "WindChimes",
@@ -882,7 +1336,16 @@
       "combiRankOrder": 278000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WindChimes.webp"
+      "iconUrl": "/assets/pals/WindChimes.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "gathering": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "하늘 그네"
     },
     {
       "id": "WindChimes_Ice",
@@ -898,7 +1361,17 @@
       "combiRankOrder": 251000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WindChimes_Ice.webp"
+      "iconUrl": "/assets/pals/WindChimes_Ice.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "gathering": 2,
+        "cooling": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "겨울 하늘 그네"
     },
     {
       "id": "SweetsSheep",
@@ -914,7 +1387,14 @@
       "combiRankOrder": 282000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SweetsSheep.webp"
+      "iconUrl": "/assets/pals/SweetsSheep.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "캔디 팝"
     },
     {
       "id": "SweetsSheep_Ground",
@@ -930,7 +1410,14 @@
       "combiRankOrder": 203000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SweetsSheep_Ground.webp"
+      "iconUrl": "/assets/pals/SweetsSheep_Ground.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "비터 팝"
     },
     {
       "id": "CowPal",
@@ -946,7 +1433,14 @@
       "combiRankOrder": 280000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CowPal.webp"
+      "iconUrl": "/assets/pals/CowPal.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "우유 생산"
     },
     {
       "id": "BlueDragon",
@@ -963,7 +1457,14 @@
       "combiRankOrder": 183000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlueDragon.webp"
+      "iconUrl": "/assets/pals/BlueDragon.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "물 위의 춤"
     },
     {
       "id": "BlueDragon_Ice",
@@ -980,7 +1481,14 @@
       "combiRankOrder": 578,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BlueDragon_Ice.webp"
+      "iconUrl": "/assets/pals/BlueDragon_Ice.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "빙상의 춤"
     },
     {
       "id": "ElecCat",
@@ -996,7 +1504,17 @@
       "combiRankOrder": 301000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ElecCat.webp"
+      "iconUrl": "/assets/pals/ElecCat.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 1,
+        "handiwork": 1,
+        "transporting": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "정전기"
     },
     {
       "id": "Kelpie",
@@ -1012,7 +1530,15 @@
       "combiRankOrder": 281000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Kelpie.webp"
+      "iconUrl": "/assets/pals/Kelpie.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "물 뿌리기"
     },
     {
       "id": "Kelpie_Fire",
@@ -1028,7 +1554,15 @@
       "combiRankOrder": 247000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Kelpie_Fire.webp"
+      "iconUrl": "/assets/pals/Kelpie_Fire.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "용암 뿌리기"
     },
     {
       "id": "PinkRabbit",
@@ -1044,7 +1578,16 @@
       "combiRankOrder": 286000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PinkRabbit.webp"
+      "iconUrl": "/assets/pals/PinkRabbit.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "항상 웃는 공주 토끼"
     },
     {
       "id": "PinkRabbit_Grass",
@@ -1060,7 +1603,17 @@
       "combiRankOrder": 246000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/PinkRabbit_Grass.webp"
+      "iconUrl": "/assets/pals/PinkRabbit_Grass.webp",
+      "foodAmount": 1,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "handiwork": 2,
+        "gathering": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "폭력 행사 풀 토끼"
     },
     {
       "id": "JellyfishFairy",
@@ -1076,7 +1629,16 @@
       "combiRankOrder": 265000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/JellyfishFairy.webp"
+      "iconUrl": "/assets/pals/JellyfishFairy.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "플루미 드롭"
     },
     {
       "id": "JellyfishGhost",
@@ -1093,7 +1655,17 @@
       "combiRankOrder": 259000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/JellyfishGhost.webp"
+      "iconUrl": "/assets/pals/JellyfishGhost.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 1,
+        "medicine": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "흘루미 드롭"
     },
     {
       "id": "ClioneTwins",
@@ -1109,7 +1681,16 @@
       "combiRankOrder": 252000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ClioneTwins.webp"
+      "iconUrl": "/assets/pals/ClioneTwins.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 1,
+        "handiwork": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "매지컬 트윈 파워"
     },
     {
       "id": "OctopusGirl",
@@ -1126,7 +1707,16 @@
       "combiRankOrder": 253000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/OctopusGirl.webp"
+      "iconUrl": "/assets/pals/OctopusGirl.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "찰박찰박 공주님"
     },
     {
       "id": "OctopusGirl_Neutral",
@@ -1143,7 +1733,16 @@
       "combiRankOrder": 163000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/OctopusGirl_Neutral.webp"
+      "iconUrl": "/assets/pals/OctopusGirl_Neutral.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "자박자박 공주님"
     },
     {
       "id": "Eagle",
@@ -1159,7 +1758,14 @@
       "combiRankOrder": 257000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Eagle.webp"
+      "iconUrl": "/assets/pals/Eagle.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "질풍의 활공"
     },
     {
       "id": "GhostBlackCat",
@@ -1175,7 +1781,17 @@
       "combiRankOrder": 225000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GhostBlackCat.webp"
+      "iconUrl": "/assets/pals/GhostBlackCat.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "lumbering": 1,
+        "medicine": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "손 씌인 고양이"
     },
     {
       "id": "HawkBird",
@@ -1191,7 +1807,14 @@
       "combiRankOrder": 256000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/HawkBird.webp"
+      "iconUrl": "/assets/pals/HawkBird.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "여행의 동반자"
     },
     {
       "id": "CatBat",
@@ -1207,7 +1830,16 @@
       "combiRankOrder": 234000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CatBat.webp"
+      "iconUrl": "/assets/pals/CatBat.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2,
+        "mining": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "괴묘의 센스"
     },
     {
       "id": "ColorfulBird",
@@ -1223,7 +1855,14 @@
       "combiRankOrder": 273000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ColorfulBird.webp"
+      "iconUrl": "/assets/pals/ColorfulBird.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "알 폭탄 발사기"
     },
     {
       "id": "Kirin",
@@ -1239,7 +1878,15 @@
       "combiRankOrder": 227000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Kirin.webp"
+      "iconUrl": "/assets/pals/Kirin.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 3,
+        "lumbering": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "질풍과 우레"
     },
     {
       "id": "Kirin_Ice",
@@ -1255,7 +1902,14 @@
       "combiRankOrder": 54000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Kirin_Ice.webp"
+      "iconUrl": "/assets/pals/Kirin_Ice.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "동풍난화"
     },
     {
       "id": "SharkKid",
@@ -1271,7 +1925,16 @@
       "combiRankOrder": 255000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SharkKid.webp"
+      "iconUrl": "/assets/pals/SharkKid.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "handiwork": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "삐돌이 상어"
     },
     {
       "id": "SharkKid_Fire",
@@ -1287,7 +1950,16 @@
       "combiRankOrder": 243000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SharkKid_Fire.webp"
+      "iconUrl": "/assets/pals/SharkKid_Fire.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 2,
+        "handiwork": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "삐돌이 상어"
     },
     {
       "id": "Werewolf",
@@ -1303,7 +1975,14 @@
       "combiRankOrder": 211000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Werewolf.webp"
+      "iconUrl": "/assets/pals/Werewolf.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "어둠 속에 번쩍이는 발톱날"
     },
     {
       "id": "Werewolf_Ice",
@@ -1319,7 +1998,15 @@
       "combiRankOrder": 129000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Werewolf_Ice.webp"
+      "iconUrl": "/assets/pals/Werewolf_Ice.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "cooling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "냉기로 번쩍이는 발톱날"
     },
     {
       "id": "DarkCrow",
@@ -1335,7 +2022,15 @@
       "combiRankOrder": 237000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DarkCrow.webp"
+      "iconUrl": "/assets/pals/DarkCrow.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "lumbering": 2,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "밤을 달리는 괴조"
     },
     {
       "id": "FlameBuffalo",
@@ -1351,7 +2046,15 @@
       "combiRankOrder": 232000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlameBuffalo.webp"
+      "iconUrl": "/assets/pals/FlameBuffalo.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 3,
+        "lumbering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "따끈따끈 육체"
     },
     {
       "id": "FluffyBird",
@@ -1367,7 +2070,15 @@
       "combiRankOrder": 248000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FluffyBird.webp"
+      "iconUrl": "/assets/pals/FluffyBird.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "동글동글 푹신푹신 버드"
     },
     {
       "id": "LittleBriarRose",
@@ -1383,7 +2094,18 @@
       "combiRankOrder": 269000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LittleBriarRose.webp"
+      "iconUrl": "/assets/pals/LittleBriarRose.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "handiwork": 2,
+        "gathering": 2,
+        "medicine": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "공주님의 시선"
     },
     {
       "id": "CuteButterfly",
@@ -1399,7 +2121,16 @@
       "combiRankOrder": 262000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CuteButterfly.webp"
+      "iconUrl": "/assets/pals/CuteButterfly.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "gathering": 2,
+        "medicine": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "수수께끼의 비늘 가루"
     },
     {
       "id": "ElecPomeranian",
@@ -1415,7 +2146,15 @@
       "combiRankOrder": 236000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ElecPomeranian.webp"
+      "iconUrl": "/assets/pals/ElecPomeranian.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "짜릿짜릿 부스터"
     },
     {
       "id": "FairyDragon",
@@ -1431,7 +2170,14 @@
       "combiRankOrder": 228000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FairyDragon.webp"
+      "iconUrl": "/assets/pals/FairyDragon.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "마음씨 착한 성룡"
     },
     {
       "id": "FairyDragon_Water",
@@ -1448,7 +2194,15 @@
       "combiRankOrder": 164000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FairyDragon_Water.webp"
+      "iconUrl": "/assets/pals/FairyDragon_Water.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 4,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "아량을 베푸는 수룡"
     },
     {
       "id": "BirdDragon",
@@ -1465,7 +2219,15 @@
       "combiRankOrder": 165000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BirdDragon.webp"
+      "iconUrl": "/assets/pals/BirdDragon.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "하늘에서 온 습격자"
     },
     {
       "id": "BirdDragon_Ice",
@@ -1482,7 +2244,15 @@
       "combiRankOrder": 143000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BirdDragon_Ice.webp"
+      "iconUrl": "/assets/pals/BirdDragon_Ice.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "cooling": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "하늘에서 온 습격자"
     },
     {
       "id": "CatVampire",
@@ -1498,7 +2268,14 @@
       "combiRankOrder": 157000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CatVampire.webp"
+      "iconUrl": "/assets/pals/CatVampire.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "medicine": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "생명 흡수"
     },
     {
       "id": "VioletFairy",
@@ -1514,7 +2291,19 @@
       "combiRankOrder": 148000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/VioletFairy.webp"
+      "iconUrl": "/assets/pals/VioletFairy.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "gathering": 3,
+        "medicine": 3,
+        "transporting": 2,
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "대지 정화"
     },
     {
       "id": "SoldierBee",
@@ -1530,7 +2319,20 @@
       "combiRankOrder": 235000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SoldierBee.webp"
+      "iconUrl": "/assets/pals/SoldierBee.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "handiwork": 2,
+        "gathering": 3,
+        "lumbering": 2,
+        "medicine": 2,
+        "transporting": 2,
+        "farming": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "일벌"
     },
     {
       "id": "QueenBee",
@@ -1546,7 +2348,18 @@
       "combiRankOrder": 179000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/QueenBee.webp"
+      "iconUrl": "/assets/pals/QueenBee.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 4,
+        "handiwork": 4,
+        "gathering": 4,
+        "lumbering": 3,
+        "medicine": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "여왕벌의 통솔"
     },
     {
       "id": "PinkLizard",
@@ -1562,7 +2375,19 @@
       "combiRankOrder": 209000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PinkLizard.webp"
+      "iconUrl": "/assets/pals/PinkLizard.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "mining": 2,
+        "medicine": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [
+        "ElementResist_Normal_1_PAL"
+      ],
+      "partnerSkillNameKo": "하트 드레인"
     },
     {
       "id": "NaughtyCat",
@@ -1578,7 +2403,14 @@
       "combiRankOrder": 212000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NaughtyCat.webp"
+      "iconUrl": "/assets/pals/NaughtyCat.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "번쩍번쩍 캣츠 아이"
     },
     {
       "id": "PurpleSpider",
@@ -1594,7 +2426,17 @@
       "combiRankOrder": 173000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PurpleSpider.webp"
+      "iconUrl": "/assets/pals/PurpleSpider.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "gathering": 3,
+        "medicine": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "스틱 웹"
     },
     {
       "id": "IceSeal",
@@ -1611,7 +2453,15 @@
       "combiRankOrder": 166000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceSeal.webp"
+      "iconUrl": "/assets/pals/IceSeal.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 3,
+        "cooling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "설산의 슬라이더"
     },
     {
       "id": "IceSeal_Ground",
@@ -1628,7 +2478,15 @@
       "combiRankOrder": 110000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/IceSeal_Ground.webp"
+      "iconUrl": "/assets/pals/IceSeal_Ground.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 4,
+        "cooling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "설산의 슬라이더"
     },
     {
       "id": "LizardMan",
@@ -1644,7 +2502,16 @@
       "combiRankOrder": 267000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LizardMan.webp"
+      "iconUrl": "/assets/pals/LizardMan.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "투명화"
     },
     {
       "id": "LizardMan_Fire",
@@ -1660,7 +2527,17 @@
       "combiRankOrder": 264000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/LizardMan_Fire.webp"
+      "iconUrl": "/assets/pals/LizardMan_Fire.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 2,
+        "handiwork": 2,
+        "gathering": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "투명화"
     },
     {
       "id": "Gorilla",
@@ -1676,7 +2553,18 @@
       "combiRankOrder": 214000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Gorilla.webp"
+      "iconUrl": "/assets/pals/Gorilla.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "lumbering": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [
+        "PAL_rude"
+      ],
+      "partnerSkillNameKo": "풀 파워 고릴라 모드"
     },
     {
       "id": "Gorilla_Ground",
@@ -1692,7 +2580,18 @@
       "combiRankOrder": 188000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Gorilla_Ground.webp"
+      "iconUrl": "/assets/pals/Gorilla_Ground.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "mining": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [
+        "PAL_rude"
+      ],
+      "partnerSkillNameKo": "풀 파워 고릴라 암"
     },
     {
       "id": "Serpent",
@@ -1708,7 +2607,15 @@
       "combiRankOrder": 244000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Serpent.webp"
+      "iconUrl": "/assets/pals/Serpent.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 3,
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "쉬익쉬익 스위머"
     },
     {
       "id": "Serpent_Ground",
@@ -1724,7 +2631,14 @@
       "combiRankOrder": 184000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Serpent_Ground.webp"
+      "iconUrl": "/assets/pals/Serpent_Ground.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "스륵스륵 스위머"
     },
     {
       "id": "RobinHood",
@@ -1740,7 +2654,19 @@
       "combiRankOrder": 226000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/RobinHood.webp"
+      "iconUrl": "/assets/pals/RobinHood.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "handiwork": 3,
+        "gathering": 3,
+        "lumbering": 2,
+        "medicine": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "궁술의 달인"
     },
     {
       "id": "RobinHood_Ground",
@@ -1757,7 +2683,18 @@
       "combiRankOrder": 205000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/RobinHood_Ground.webp"
+      "iconUrl": "/assets/pals/RobinHood_Ground.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "gathering": 3,
+        "lumbering": 2,
+        "medicine": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "사예의 달인"
     },
     {
       "id": "FlowerRabbit",
@@ -1773,7 +2710,18 @@
       "combiRankOrder": 266000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlowerRabbit.webp"
+      "iconUrl": "/assets/pals/FlowerRabbit.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "handiwork": 2,
+        "gathering": 2,
+        "medicine": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "도우미 토끼"
     },
     {
       "id": "FoxMage",
@@ -1789,7 +2737,16 @@
       "combiRankOrder": 208000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FoxMage.webp"
+      "iconUrl": "/assets/pals/FoxMage.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 3,
+        "handiwork": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "여우 아가씨"
     },
     {
       "id": "FoxMage_Dark",
@@ -1806,7 +2763,16 @@
       "combiRankOrder": 149000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FoxMage_Dark.webp"
+      "iconUrl": "/assets/pals/FoxMage_Dark.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 4,
+        "handiwork": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "검은 여우 아가씨"
     },
     {
       "id": "CatMage",
@@ -1822,7 +2788,16 @@
       "combiRankOrder": 204000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CatMage.webp"
+      "iconUrl": "/assets/pals/CatMage.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "medicine": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "기괴한 암흑술"
     },
     {
       "id": "CatMage_Fire",
@@ -1839,7 +2814,17 @@
       "combiRankOrder": 180000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/CatMage_Fire.webp"
+      "iconUrl": "/assets/pals/CatMage_Fire.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 3,
+        "handiwork": 3,
+        "medicine": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "정열적 암흑술"
     },
     {
       "id": "HadesBird",
@@ -1855,7 +2840,14 @@
       "combiRankOrder": 113000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/HadesBird.webp"
+      "iconUrl": "/assets/pals/HadesBird.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "명부의 날개"
     },
     {
       "id": "HadesBird_Electric",
@@ -1872,7 +2864,15 @@
       "combiRankOrder": 96000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/HadesBird_Electric.webp"
+      "iconUrl": "/assets/pals/HadesBird_Electric.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "electricity": 4,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "천둥의 날개"
     },
     {
       "id": "GrassMinotaur",
@@ -1888,7 +2888,18 @@
       "combiRankOrder": 202000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrassMinotaur.webp"
+      "iconUrl": "/assets/pals/GrassMinotaur.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "gathering": 2,
+        "lumbering": 3,
+        "mining": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "대자연의 위협"
     },
     {
       "id": "GrassMinotaur_Ice",
@@ -1904,7 +2915,17 @@
       "combiRankOrder": 44000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GrassMinotaur_Ice.webp"
+      "iconUrl": "/assets/pals/GrassMinotaur_Ice.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3,
+        "mining": 3,
+        "cooling": 5,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "영구동토의 위협"
     },
     {
       "id": "Mutant",
@@ -1920,7 +2941,16 @@
       "combiRankOrder": 201000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Mutant.webp"
+      "iconUrl": "/assets/pals/Mutant.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "gathering": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "반중력"
     },
     {
       "id": "FengyunDeeper",
@@ -1936,7 +2966,14 @@
       "combiRankOrder": 196000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FengyunDeeper.webp"
+      "iconUrl": "/assets/pals/FengyunDeeper.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "풍운"
     },
     {
       "id": "FengyunDeeper_Electric",
@@ -1952,7 +2989,15 @@
       "combiRankOrder": 90000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FengyunDeeper_Electric.webp"
+      "iconUrl": "/assets/pals/FengyunDeeper_Electric.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 5,
+        "lumbering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "뇌운"
     },
     {
       "id": "FlowerDinosaur",
@@ -1969,7 +3014,15 @@
       "combiRankOrder": 210000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlowerDinosaur.webp"
+      "iconUrl": "/assets/pals/FlowerDinosaur.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꽃향기 감도는 용"
     },
     {
       "id": "FlowerDinosaur_Electric",
@@ -1986,7 +3039,15 @@
       "combiRankOrder": 189000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FlowerDinosaur_Electric.webp"
+      "iconUrl": "/assets/pals/FlowerDinosaur_Electric.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 3,
+        "lumbering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "찬란한 번개의 용"
     },
     {
       "id": "Ronin",
@@ -2002,7 +3063,18 @@
       "combiRankOrder": 156000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Ronin.webp"
+      "iconUrl": "/assets/pals/Ronin.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 2,
+        "handiwork": 2,
+        "gathering": 1,
+        "lumbering": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "번갯불 일섬"
     },
     {
       "id": "Ronin_Dark",
@@ -2019,7 +3091,18 @@
       "combiRankOrder": 84000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Ronin_Dark.webp"
+      "iconUrl": "/assets/pals/Ronin_Dark.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 2,
+        "handiwork": 2,
+        "gathering": 1,
+        "lumbering": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "비기·번갯불 일섬"
     },
     {
       "id": "IceCrocodile",
@@ -2036,7 +3119,16 @@
       "combiRankOrder": 213000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceCrocodile.webp"
+      "iconUrl": "/assets/pals/IceCrocodile.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "cooling": 3,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "차가운 입"
     },
     {
       "id": "GrassMammoth",
@@ -2053,7 +3145,18 @@
       "combiRankOrder": 134000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrassMammoth.webp"
+      "iconUrl": "/assets/pals/GrassMammoth.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 4,
+        "lumbering": 4,
+        "mining": 4
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "가이아 크래셔"
     },
     {
       "id": "GrassMammoth_Ice",
@@ -2070,7 +3173,18 @@
       "combiRankOrder": 107000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GrassMammoth_Ice.webp"
+      "iconUrl": "/assets/pals/GrassMammoth_Ice.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 5,
+        "mining": 4,
+        "cooling": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "아이스 크래셔"
     },
     {
       "id": "StuffedShark",
@@ -2086,7 +3200,15 @@
       "combiRankOrder": 245000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/StuffedShark.webp"
+      "iconUrl": "/assets/pals/StuffedShark.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "워터 트리거"
     },
     {
       "id": "StuffedShark_Fire",
@@ -2103,7 +3225,16 @@
       "combiRankOrder": 581,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/StuffedShark_Fire.webp"
+      "iconUrl": "/assets/pals/StuffedShark_Fire.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 2,
+        "watering": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "불의 공간"
     },
     {
       "id": "FlowerDoll",
@@ -2119,7 +3250,18 @@
       "combiRankOrder": 172000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlowerDoll.webp"
+      "iconUrl": "/assets/pals/FlowerDoll.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 4,
+        "handiwork": 3,
+        "gathering": 3,
+        "medicine": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꽃의 정령의 축복"
     },
     {
       "id": "FlowerDoll_Fire",
@@ -2136,7 +3278,18 @@
       "combiRankOrder": 82000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FlowerDoll_Fire.webp"
+      "iconUrl": "/assets/pals/FlowerDoll_Fire.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 4,
+        "handiwork": 3,
+        "gathering": 3,
+        "medicine": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꽃 요정의 정열"
     },
     {
       "id": "PandaGirl",
@@ -2152,7 +3305,17 @@
       "combiRankOrder": 141000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PandaGirl.webp"
+      "iconUrl": "/assets/pals/PandaGirl.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "gathering": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "멸사단련"
     },
     {
       "id": "Baphomet",
@@ -2169,7 +3332,17 @@
       "combiRankOrder": 147000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Baphomet.webp"
+      "iconUrl": "/assets/pals/Baphomet.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 3,
+        "handiwork": 2,
+        "mining": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "화염 발톱의 사냥꾼"
     },
     {
       "id": "Baphomet_Dark",
@@ -2185,7 +3358,16 @@
       "combiRankOrder": 131000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Baphomet_Dark.webp"
+      "iconUrl": "/assets/pals/Baphomet_Dark.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "mining": 4,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "암흑 발톱의 사냥꾼"
     },
     {
       "id": "RaijinDaughter",
@@ -2201,7 +3383,16 @@
       "combiRankOrder": 240000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/RaijinDaughter.webp"
+      "iconUrl": "/assets/pals/RaijinDaughter.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 3,
+        "handiwork": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "천둥의 딸"
     },
     {
       "id": "RaijinDaughter_Water",
@@ -2218,7 +3409,17 @@
       "combiRankOrder": 191000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/RaijinDaughter_Water.webp"
+      "iconUrl": "/assets/pals/RaijinDaughter_Water.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "electricity": 1,
+        "handiwork": 1,
+        "medicine": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "어둠의 딸"
     },
     {
       "id": "FireKirin",
@@ -2234,7 +3435,15 @@
       "combiRankOrder": 198000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FireKirin.webp"
+      "iconUrl": "/assets/pals/FireKirin.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 4,
+        "lumbering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "적토마"
     },
     {
       "id": "FireKirin_Dark",
@@ -2251,7 +3460,15 @@
       "combiRankOrder": 187000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/FireKirin_Dark.webp"
+      "iconUrl": "/assets/pals/FireKirin_Dark.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 4,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "흑토마"
     },
     {
       "id": "LazyDragon",
@@ -2268,7 +3485,17 @@
       "combiRankOrder": 109000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LazyDragon.webp"
+      "iconUrl": "/assets/pals/LazyDragon.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [
+        "PAL_FullStomach_Up_1"
+      ],
+      "partnerSkillNameKo": "꾸벅꾸벅 미사일"
     },
     {
       "id": "LazyDragon_Electric",
@@ -2285,7 +3512,15 @@
       "combiRankOrder": 77000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/LazyDragon_Electric.webp"
+      "iconUrl": "/assets/pals/LazyDragon_Electric.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "미사일 파티"
     },
     {
       "id": "IceFox",
@@ -2301,7 +3536,15 @@
       "combiRankOrder": 197000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceFox.webp"
+      "iconUrl": "/assets/pals/IceFox.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 4,
+        "farming": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "오로라의 인도"
     },
     {
       "id": "ThunderBird",
@@ -2317,7 +3560,16 @@
       "combiRankOrder": 169000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ThunderBird.webp"
+      "iconUrl": "/assets/pals/ThunderBird.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4,
+        "gathering": 2,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "천뢰"
     },
     {
       "id": "ThunderBird_Ice",
@@ -2333,7 +3585,16 @@
       "combiRankOrder": 58000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ThunderBird_Ice.webp"
+      "iconUrl": "/assets/pals/ThunderBird_Ice.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2,
+        "cooling": 5,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "천산"
     },
     {
       "id": "GhostAnglerfish",
@@ -2350,7 +3611,15 @@
       "combiRankOrder": 88000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GhostAnglerfish.webp"
+      "iconUrl": "/assets/pals/GhostAnglerfish.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "watering": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "한밤의 인솔자"
     },
     {
       "id": "GhostAnglerfish_Fire",
@@ -2367,7 +3636,16 @@
       "combiRankOrder": 72000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GhostAnglerfish_Fire.webp"
+      "iconUrl": "/assets/pals/GhostAnglerfish_Fire.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5,
+        "watering": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "심해의 인기 셰프"
     },
     {
       "id": "ThunderDog",
@@ -2383,7 +3661,14 @@
       "combiRankOrder": 192000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ThunderDog.webp"
+      "iconUrl": "/assets/pals/ThunderDog.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "라이트닝 독"
     },
     {
       "id": "ThunderDog_Ice",
@@ -2399,7 +3684,14 @@
       "combiRankOrder": 160000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ThunderDog_Ice.webp"
+      "iconUrl": "/assets/pals/ThunderDog_Ice.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "cooling": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "블리자드 독"
     },
     {
       "id": "DarkScorpion",
@@ -2416,7 +3708,15 @@
       "combiRankOrder": 112000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DarkScorpion.webp"
+      "iconUrl": "/assets/pals/DarkScorpion.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "lumbering": 3,
+        "mining": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "스틸 스콜피온"
     },
     {
       "id": "DarkScorpion_Ground",
@@ -2432,7 +3732,14 @@
       "combiRankOrder": 64000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/DarkScorpion_Ground.webp"
+      "iconUrl": "/assets/pals/DarkScorpion_Ground.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "골든 스콜피온"
     },
     {
       "id": "CactusDoll",
@@ -2448,7 +3755,16 @@
       "combiRankOrder": 242000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CactusDoll.webp"
+      "iconUrl": "/assets/pals/CactusDoll.webp",
+      "foodAmount": 2,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "gathering": 3,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "허그미 플리즈"
     },
     {
       "id": "CactusDoll_Dark",
@@ -2465,7 +3781,16 @@
       "combiRankOrder": 158000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/CactusDoll_Dark.webp"
+      "iconUrl": "/assets/pals/CactusDoll_Dark.webp",
+      "foodAmount": 2,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "planting": 3,
+        "gathering": 3,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "허그유 소 머치"
     },
     {
       "id": "IceDeer",
@@ -2481,7 +3806,15 @@
       "combiRankOrder": 193000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceDeer.webp"
+      "iconUrl": "/assets/pals/IceDeer.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "lumbering": 3,
+        "cooling": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "써늘한 육체"
     },
     {
       "id": "GrassPanda",
@@ -2497,7 +3830,17 @@
       "combiRankOrder": 206000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrassPanda.webp"
+      "iconUrl": "/assets/pals/GrassPanda.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 2,
+        "lumbering": 4,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "척탄 판다"
     },
     {
       "id": "GrassPanda_Electric",
@@ -2513,7 +3856,17 @@
       "combiRankOrder": 144000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GrassPanda_Electric.webp"
+      "iconUrl": "/assets/pals/GrassPanda_Electric.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4,
+        "handiwork": 3,
+        "lumbering": 4,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "척탄 판다"
     },
     {
       "id": "WeaselDragon",
@@ -2530,7 +3883,15 @@
       "combiRankOrder": 233000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WeaselDragon.webp"
+      "iconUrl": "/assets/pals/WeaselDragon.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "cooling": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "꿈틀꿈틀 족제비"
     },
     {
       "id": "WeaselDragon_Fire",
@@ -2547,7 +3908,15 @@
       "combiRankOrder": 195000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WeaselDragon_Fire.webp"
+      "iconUrl": "/assets/pals/WeaselDragon_Fire.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 4,
+        "gathering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "타닥타닥 족제비"
     },
     {
       "id": "RedArmorBird",
@@ -2563,7 +3932,15 @@
       "combiRankOrder": 105000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/RedArmorBird.webp"
+      "iconUrl": "/assets/pals/RedArmorBird.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 4,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "화염 날개"
     },
     {
       "id": "VolcanoDragon",
@@ -2580,7 +3957,15 @@
       "combiRankOrder": 75000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/VolcanoDragon.webp"
+      "iconUrl": "/assets/pals/VolcanoDragon.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5,
+        "mining": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "마그마 오버로드"
     },
     {
       "id": "VolcanoDragon_Ice",
@@ -2597,7 +3982,15 @@
       "combiRankOrder": 38000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/VolcanoDragon_Ice.webp"
+      "iconUrl": "/assets/pals/VolcanoDragon_Ice.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 5,
+        "cooling": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "아이스 오버로드"
     },
     {
       "id": "TropicalOstrich",
@@ -2613,7 +4006,16 @@
       "combiRankOrder": 124000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/TropicalOstrich.webp"
+      "iconUrl": "/assets/pals/TropicalOstrich.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 4,
+        "gathering": 4,
+        "mining": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "삼바 스텝"
     },
     {
       "id": "DrillGame",
@@ -2629,7 +4031,16 @@
       "combiRankOrder": 155000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DrillGame.webp"
+      "iconUrl": "/assets/pals/DrillGame.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 4
+      },
+      "innatePassiveIds": [
+        "Deffence_up1"
+      ],
+      "partnerSkillNameKo": "드릴 크래셔"
     },
     {
       "id": "SakuraSaurus",
@@ -2645,7 +4056,16 @@
       "combiRankOrder": 138000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SakuraSaurus.webp"
+      "iconUrl": "/assets/pals/SakuraSaurus.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "첫사랑의 만개용"
     },
     {
       "id": "SakuraSaurus_Water",
@@ -2662,7 +4082,16 @@
       "combiRankOrder": 108000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SakuraSaurus_Water.webp"
+      "iconUrl": "/assets/pals/SakuraSaurus_Water.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "순결의 만개용"
     },
     {
       "id": "LazyCatfish",
@@ -2679,7 +4108,17 @@
       "combiRankOrder": 229000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LazyCatfish.webp"
+      "iconUrl": "/assets/pals/LazyCatfish.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "mining": 2,
+        "transporting": 1,
+        "farming": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "토양 개선"
     },
     {
       "id": "LazyCatfish_Gold",
@@ -2696,7 +4135,17 @@
       "combiRankOrder": 576,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/LazyCatfish_Gold.webp"
+      "iconUrl": "/assets/pals/LazyCatfish_Gold.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 2,
+        "mining": 2,
+        "transporting": 1,
+        "farming": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "골드 하베스트"
     },
     {
       "id": "Plesiosaur",
@@ -2713,7 +4162,18 @@
       "combiRankOrder": 103000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Plesiosaur.webp"
+      "iconUrl": "/assets/pals/Plesiosaur.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 5,
+        "gathering": 5,
+        "mining": 3
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "따끈따끈 날씨"
     },
     {
       "id": "AmaterasuWolf",
@@ -2729,7 +4189,14 @@
       "combiRankOrder": 167000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/AmaterasuWolf.webp"
+      "iconUrl": "/assets/pals/AmaterasuWolf.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "일륜의 늑대"
     },
     {
       "id": "AmaterasuWolf_Dark",
@@ -2745,7 +4212,14 @@
       "combiRankOrder": 80000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/AmaterasuWolf_Dark.webp"
+      "iconUrl": "/assets/pals/AmaterasuWolf_Dark.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "우중충한 늑대"
     },
     {
       "id": "Manticore",
@@ -2761,7 +4235,15 @@
       "combiRankOrder": 136000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Manticore.webp"
+      "iconUrl": "/assets/pals/Manticore.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "지옥불 사자"
     },
     {
       "id": "Manticore_Dark",
@@ -2778,7 +4260,15 @@
       "combiRankOrder": 127000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Manticore_Dark.webp"
+      "iconUrl": "/assets/pals/Manticore_Dark.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 5,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "검은 불 사자"
     },
     {
       "id": "HerculesBeetle",
@@ -2795,7 +4285,19 @@
       "combiRankOrder": 128000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/HerculesBeetle.webp"
+      "iconUrl": "/assets/pals/HerculesBeetle.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "lumbering": 4,
+        "transporting": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up1"
+      ],
+      "partnerSkillNameKo": "공방일체의 흑갑"
     },
     {
       "id": "HerculesBeetle_Ground",
@@ -2811,7 +4313,18 @@
       "combiRankOrder": 63000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/HerculesBeetle_Ground.webp"
+      "iconUrl": "/assets/pals/HerculesBeetle_Ground.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "mining": 5,
+        "transporting": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up1"
+      ],
+      "partnerSkillNameKo": "공방일체의 금갑"
     },
     {
       "id": "SnowPeafowl",
@@ -2827,7 +4340,15 @@
       "combiRankOrder": 86000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SnowPeafowl.webp"
+      "iconUrl": "/assets/pals/SnowPeafowl.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2,
+        "cooling": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "신속한 공작"
     },
     {
       "id": "DarkFlameFox",
@@ -2844,7 +4365,17 @@
       "combiRankOrder": 101000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DarkFlameFox.webp"
+      "iconUrl": "/assets/pals/DarkFlameFox.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 4,
+        "handiwork": 5,
+        "medicine": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "암흑 여우의 비밀 스펠"
     },
     {
       "id": "WhiteMoth",
@@ -2860,7 +4391,16 @@
       "combiRankOrder": 181000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WhiteMoth.webp"
+      "iconUrl": "/assets/pals/WhiteMoth.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "medicine": 3,
+        "cooling": 3,
+        "farming": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "신비한 명주 옷"
     },
     {
       "id": "WhiteMoth_Neutral",
@@ -2876,7 +4416,15 @@
       "combiRankOrder": 65000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WhiteMoth_Neutral.webp"
+      "iconUrl": "/assets/pals/WhiteMoth_Neutral.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "medicine": 3,
+        "farming": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "신비한 금실 옷"
     },
     {
       "id": "GhostBeast",
@@ -2892,7 +4440,15 @@
       "combiRankOrder": 171000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GhostBeast.webp"
+      "iconUrl": "/assets/pals/GhostBeast.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 4,
+        "mining": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "명계의 사자"
     },
     {
       "id": "MushroomDragon",
@@ -2908,7 +4464,18 @@
       "combiRankOrder": 152000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MushroomDragon.webp"
+      "iconUrl": "/assets/pals/MushroomDragon.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 2,
+        "gathering": 3,
+        "lumbering": 2,
+        "farming": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "쑥쑥 포자"
     },
     {
       "id": "MushroomDragon_Dark",
@@ -2925,7 +4492,17 @@
       "combiRankOrder": 145000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MushroomDragon_Dark.webp"
+      "iconUrl": "/assets/pals/MushroomDragon_Dark.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "gathering": 3,
+        "lumbering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "몽글몽글 포자"
     },
     {
       "id": "IceWitch",
@@ -2941,7 +4518,17 @@
       "combiRankOrder": 126000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceWitch.webp"
+      "iconUrl": "/assets/pals/IceWitch.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 5,
+        "medicine": 4,
+        "cooling": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "마녀의 냉기"
     },
     {
       "id": "MummyPal",
@@ -2958,7 +4545,16 @@
       "combiRankOrder": 117000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MummyPal.webp"
+      "iconUrl": "/assets/pals/MummyPal.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 5,
+        "medicine": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "되살아난 미이라"
     },
     {
       "id": "Umihebi",
@@ -2975,7 +4571,14 @@
       "combiRankOrder": 59000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Umihebi.webp"
+      "iconUrl": "/assets/pals/Umihebi.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "ElementBoost_Aqua_2_PAL"
+      ],
+      "partnerSkillNameKo": "폭풍을 부르는 해룡"
     },
     {
       "id": "Umihebi_Fire",
@@ -2992,7 +4595,12 @@
       "combiRankOrder": 17000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Umihebi_Fire.webp"
+      "iconUrl": "/assets/pals/Umihebi_Fire.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "폭풍을 부르는 용암룡"
     },
     {
       "id": "Suzaku",
@@ -3008,7 +4616,14 @@
       "combiRankOrder": 120000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Suzaku.webp"
+      "iconUrl": "/assets/pals/Suzaku.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "화염의 날개"
     },
     {
       "id": "Suzaku_Water",
@@ -3024,7 +4639,12 @@
       "combiRankOrder": 74000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Suzaku_Water.webp"
+      "iconUrl": "/assets/pals/Suzaku_Water.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "물의 날개"
     },
     {
       "id": "FeatherOstrich",
@@ -3040,7 +4660,14 @@
       "combiRankOrder": 221000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FeatherOstrich.webp"
+      "iconUrl": "/assets/pals/FeatherOstrich.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "샌드 대시"
     },
     {
       "id": "SkyDragon",
@@ -3056,7 +4683,17 @@
       "combiRankOrder": 121000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SkyDragon.webp"
+      "iconUrl": "/assets/pals/SkyDragon.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "gathering": 3,
+        "mining": 4,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "천공용의 자애"
     },
     {
       "id": "SkyDragon_Grass",
@@ -3073,7 +4710,18 @@
       "combiRankOrder": 130000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SkyDragon_Grass.webp"
+      "iconUrl": "/assets/pals/SkyDragon_Grass.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 5,
+        "handiwork": 2,
+        "gathering": 4,
+        "mining": 3,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "초룡의 자애"
     },
     {
       "id": "LeafPrincess",
@@ -3089,7 +4737,17 @@
       "combiRankOrder": 199000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LeafPrincess.webp"
+      "iconUrl": "/assets/pals/LeafPrincess.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "gathering": 2,
+        "medicine": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "플로럴 부스트"
     },
     {
       "id": "SmallArmadillo",
@@ -3105,7 +4763,14 @@
       "combiRankOrder": 231000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SmallArmadillo.webp"
+      "iconUrl": "/assets/pals/SmallArmadillo.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "모래사장의 데굴데굴 볼"
     },
     {
       "id": "GuardianDog",
@@ -3121,7 +4786,14 @@
       "combiRankOrder": 223000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GuardianDog.webp"
+      "iconUrl": "/assets/pals/GuardianDog.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "유유상종"
     },
     {
       "id": "SwordCutlassfish",
@@ -3137,7 +4809,16 @@
       "combiRankOrder": 142000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SwordCutlassfish.webp"
+      "iconUrl": "/assets/pals/SwordCutlassfish.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 4,
+        "gathering": 1,
+        "lumbering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "육발골단"
     },
     {
       "id": "SwordCutlassfish_Fire",
@@ -3154,7 +4835,17 @@
       "combiRankOrder": 159000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SwordCutlassfish_Fire.webp"
+      "iconUrl": "/assets/pals/SwordCutlassfish_Fire.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 3,
+        "watering": 2,
+        "gathering": 2,
+        "lumbering": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "육소골단"
     },
     {
       "id": "VolcanicMonster",
@@ -3171,7 +4862,17 @@
       "combiRankOrder": 106000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/VolcanicMonster.webp"
+      "iconUrl": "/assets/pals/VolcanicMonster.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5,
+        "mining": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "광석을 탐하는 야수"
     },
     {
       "id": "VolcanicMonster_Ice",
@@ -3188,7 +4889,17 @@
       "combiRankOrder": 60000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/VolcanicMonster_Ice.webp"
+      "iconUrl": "/assets/pals/VolcanicMonster_Ice.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 5,
+        "cooling": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "얼음덩어리를 탐하는 야수"
     },
     {
       "id": "NightBlueHorse",
@@ -3204,7 +4915,14 @@
       "combiRankOrder": 115000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NightBlueHorse.webp"
+      "iconUrl": "/assets/pals/NightBlueHorse.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "나이트 댄서"
     },
     {
       "id": "NightBlueHorse_Neutral",
@@ -3220,7 +4938,12 @@
       "combiRankOrder": 43000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/NightBlueHorse_Neutral.webp"
+      "iconUrl": "/assets/pals/NightBlueHorse_Neutral.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "라이트 댄서"
     },
     {
       "id": "RockBeast",
@@ -3236,7 +4959,16 @@
       "combiRankOrder": 111000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/RockBeast.webp"
+      "iconUrl": "/assets/pals/RockBeast.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "파워 스톤"
     },
     {
       "id": "RockBeast_Ice",
@@ -3252,7 +4984,16 @@
       "combiRankOrder": 46000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/RockBeast_Ice.webp"
+      "iconUrl": "/assets/pals/RockBeast_Ice.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "파워 크리스탈"
     },
     {
       "id": "WhiteTiger",
@@ -3268,7 +5009,17 @@
       "combiRankOrder": 104000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WhiteTiger.webp"
+      "iconUrl": "/assets/pals/WhiteTiger.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "lumbering": 4,
+        "cooling": 4,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "용 사냥꾼"
     },
     {
       "id": "WhiteTiger_Ground",
@@ -3284,7 +5035,16 @@
       "combiRankOrder": 47000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WhiteTiger_Ground.webp"
+      "iconUrl": "/assets/pals/WhiteTiger_Ground.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "mining": 5,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "폭쇄의 강완"
     },
     {
       "id": "SmallYeti",
@@ -3300,7 +5060,17 @@
       "combiRankOrder": 239000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SmallYeti.webp"
+      "iconUrl": "/assets/pals/SmallYeti.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 2,
+        "mining": 3,
+        "cooling": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "보이지 않는 눈"
     },
     {
       "id": "Yeti",
@@ -3316,7 +5086,18 @@
       "combiRankOrder": 83000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Yeti.webp"
+      "iconUrl": "/assets/pals/Yeti.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "lumbering": 5,
+        "cooling": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "설산의 거인"
     },
     {
       "id": "Yeti_Grass",
@@ -3332,7 +5113,18 @@
       "combiRankOrder": 61000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Yeti_Grass.webp"
+      "iconUrl": "/assets/pals/Yeti_Grass.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 3,
+        "lumbering": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "남방의 거인"
     },
     {
       "id": "CandleGhost",
@@ -3349,7 +5141,18 @@
       "combiRankOrder": 98000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CandleGhost.webp"
+      "iconUrl": "/assets/pals/CandleGhost.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 3,
+        "handiwork": 3,
+        "gathering": 2,
+        "mining": 3,
+        "farming": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "도굴꾼"
     },
     {
       "id": "VenusFlytrap",
@@ -3365,7 +5168,16 @@
       "combiRankOrder": 170000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/VenusFlytrap.webp"
+      "iconUrl": "/assets/pals/VenusFlytrap.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "gathering": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "감아올리는 커다란 혀"
     },
     {
       "id": "KingBahamut",
@@ -3381,7 +5193,14 @@
       "combiRankOrder": 41000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KingBahamut.webp"
+      "iconUrl": "/assets/pals/KingBahamut.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "ElementBoost_Fire_2_PAL"
+      ],
+      "partnerSkillNameKo": "마그마 카이저"
     },
     {
       "id": "KingBahamut_Dragon",
@@ -3398,7 +5217,14 @@
       "combiRankOrder": 10000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KingBahamut_Dragon.webp"
+      "iconUrl": "/assets/pals/KingBahamut_Dragon.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "EternalFlame"
+      ],
+      "partnerSkillNameKo": "드래곤 카이저"
     },
     {
       "id": "GrassGolem",
@@ -3415,7 +5241,18 @@
       "combiRankOrder": 51000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrassGolem.webp"
+      "iconUrl": "/assets/pals/GrassGolem.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "gathering": 3,
+        "lumbering": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "포레스트 레이저"
     },
     {
       "id": "GrassGolem_Dark",
@@ -3432,7 +5269,18 @@
       "combiRankOrder": 25000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GrassGolem_Dark.webp"
+      "iconUrl": "/assets/pals/GrassGolem_Dark.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "planting": 3,
+        "gathering": 3,
+        "lumbering": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "커럽션 레이저"
     },
     {
       "id": "Anubis",
@@ -3448,7 +5296,16 @@
       "combiRankOrder": 48000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Anubis.webp"
+      "iconUrl": "/assets/pals/Anubis.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "transporting": 4
+      },
+      "innatePassiveIds": [
+        "ElementBoost_Earth_2_PAL"
+      ],
+      "partnerSkillNameKo": "사막의 수호신"
     },
     {
       "id": "Sekhmet",
@@ -3464,7 +5321,15 @@
       "combiRankOrder": 87000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Sekhmet.webp"
+      "iconUrl": "/assets/pals/Sekhmet.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "사막의 여제"
     },
     {
       "id": "ScorpionMan",
@@ -3481,7 +5346,16 @@
       "combiRankOrder": 151000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ScorpionMan.webp"
+      "iconUrl": "/assets/pals/ScorpionMan.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2,
+        "lumbering": 4,
+        "medicine": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "독 없는 독 전갈"
     },
     {
       "id": "ScorpionMan_Electric",
@@ -3498,7 +5372,17 @@
       "combiRankOrder": 85000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ScorpionMan_Electric.webp"
+      "iconUrl": "/assets/pals/ScorpionMan_Electric.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 3,
+        "gathering": 2,
+        "lumbering": 4,
+        "medicine": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "저주파 전갈"
     },
     {
       "id": "CubeTurtle",
@@ -3514,7 +5398,14 @@
       "combiRankOrder": 79000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/CubeTurtle.webp"
+      "iconUrl": "/assets/pals/CubeTurtle.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "돌을 쌓는 고대 거북"
     },
     {
       "id": "CubeTurtle_Neutral",
@@ -3530,7 +5421,12 @@
       "combiRankOrder": 20000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/CubeTurtle_Neutral.webp"
+      "iconUrl": "/assets/pals/CubeTurtle_Neutral.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "돌을 쫓는 고대 거북"
     },
     {
       "id": "BadCatgirl",
@@ -3546,7 +5442,17 @@
       "combiRankOrder": 125000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BadCatgirl.webp"
+      "iconUrl": "/assets/pals/BadCatgirl.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "gathering": 4,
+        "lumbering": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "산탄냥 모드"
     },
     {
       "id": "MimicDog",
@@ -3562,7 +5468,15 @@
       "combiRankOrder": 174000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MimicDog.webp"
+      "iconUrl": "/assets/pals/MimicDog.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 1,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "자물쇠 따기"
     },
     {
       "id": "DarkAlien",
@@ -3578,7 +5492,17 @@
       "combiRankOrder": 182000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DarkAlien.webp"
+      "iconUrl": "/assets/pals/DarkAlien.webp",
+      "foodAmount": 4,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "lumbering": 3,
+        "transporting": 2
+      },
+      "innatePassiveIds": [
+        "Alien"
+      ],
+      "partnerSkillNameKo": "언노운 인베이더"
     },
     {
       "id": "WhiteAlienDragon",
@@ -3594,7 +5518,16 @@
       "combiRankOrder": 99000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WhiteAlienDragon.webp"
+      "iconUrl": "/assets/pals/WhiteAlienDragon.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 4
+      },
+      "innatePassiveIds": [
+        "Alien"
+      ],
+      "partnerSkillNameKo": "언노운 인트루더"
     },
     {
       "id": "BlueberryFairy",
@@ -3611,7 +5544,18 @@
       "combiRankOrder": 139000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlueberryFairy.webp"
+      "iconUrl": "/assets/pals/BlueberryFairy.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 1,
+        "gathering": 2,
+        "medicine": 3,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "풍작의 기도"
     },
     {
       "id": "GhostRabbit",
@@ -3627,7 +5571,15 @@
       "combiRankOrder": 123000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GhostRabbit.webp"
+      "iconUrl": "/assets/pals/GhostRabbit.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "영혼을 빼앗는 유령 토끼"
     },
     {
       "id": "GhostRabbit_Grass",
@@ -3643,7 +5595,16 @@
       "combiRankOrder": 132000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GhostRabbit_Grass.webp"
+      "iconUrl": "/assets/pals/GhostRabbit_Grass.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 3,
+        "handiwork": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "영혼을 묶는 유령 토끼"
     },
     {
       "id": "BlackPuppy",
@@ -3659,7 +5620,14 @@
       "combiRankOrder": 176000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlackPuppy.webp"
+      "iconUrl": "/assets/pals/BlackPuppy.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "충견 껌댕이"
     },
     {
       "id": "BlackPuppy_Ice",
@@ -3676,7 +5644,15 @@
       "combiRankOrder": 161000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BlackPuppy_Ice.webp"
+      "iconUrl": "/assets/pals/BlackPuppy_Ice.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2,
+        "cooling": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "충견 눈댕이"
     },
     {
       "id": "MysteryMask",
@@ -3692,7 +5668,14 @@
       "combiRankOrder": 114000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MysteryMask.webp"
+      "iconUrl": "/assets/pals/MysteryMask.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "가면 무도"
     },
     {
       "id": "IceNarwhal",
@@ -3709,7 +5692,14 @@
       "combiRankOrder": 71000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceNarwhal.webp"
+      "iconUrl": "/assets/pals/IceNarwhal.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "썰렁한 고래호"
     },
     {
       "id": "IceNarwhal_Fire",
@@ -3726,7 +5716,14 @@
       "combiRankOrder": 37000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/IceNarwhal_Fire.webp"
+      "iconUrl": "/assets/pals/IceNarwhal_Fire.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "따끈한 고래호"
     },
     {
       "id": "GrassRabbitMan",
@@ -3742,7 +5739,18 @@
       "combiRankOrder": 116000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrassRabbitMan.webp"
+      "iconUrl": "/assets/pals/GrassRabbitMan.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 4,
+        "handiwork": 5,
+        "gathering": 5,
+        "lumbering": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "초원의 아크로바트 스타"
     },
     {
       "id": "GrimGirl",
@@ -3758,7 +5766,18 @@
       "combiRankOrder": 78000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GrimGirl.webp"
+      "iconUrl": "/assets/pals/GrimGirl.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "lumbering": 3,
+        "medicine": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [
+        "PAL_sadist"
+      ],
+      "partnerSkillNameKo": "광애의 칼날"
     },
     {
       "id": "GoldenHorse",
@@ -3774,7 +5793,14 @@
       "combiRankOrder": 73000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GoldenHorse.webp"
+      "iconUrl": "/assets/pals/GoldenHorse.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "모래 먼지의 가호"
     },
     {
       "id": "SifuDog",
@@ -3790,7 +5816,18 @@
       "combiRankOrder": 146000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SifuDog.webp"
+      "iconUrl": "/assets/pals/SifuDog.webp",
+      "foodAmount": 5,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "gathering": 3,
+        "lumbering": 3,
+        "medicine": 2,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "귀환의 기도"
     },
     {
       "id": "SumoDog",
@@ -3806,7 +5843,15 @@
       "combiRankOrder": 119000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SumoDog.webp"
+      "iconUrl": "/assets/pals/SumoDog.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 4,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "요코즈나의 관록"
     },
     {
       "id": "WhiteDeer",
@@ -3822,7 +5867,14 @@
       "combiRankOrder": 57000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WhiteDeer.webp"
+      "iconUrl": "/assets/pals/WhiteDeer.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "정화의 축복"
     },
     {
       "id": "WhiteDeer_Dark",
@@ -3838,7 +5890,14 @@
       "combiRankOrder": 27000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WhiteDeer_Dark.webp"
+      "iconUrl": "/assets/pals/WhiteDeer_Dark.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "혼돈의 축복"
     },
     {
       "id": "BlackMetalDragon",
@@ -3855,7 +5914,16 @@
       "combiRankOrder": 49000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlackMetalDragon.webp"
+      "iconUrl": "/assets/pals/BlackMetalDragon.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3
+      },
+      "innatePassiveIds": [
+        "Deffence_up1"
+      ],
+      "partnerSkillNameKo": "검은 갑옷의 용"
     },
     {
       "id": "WingGolem",
@@ -3871,7 +5939,16 @@
       "combiRankOrder": 26000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WingGolem.webp"
+      "iconUrl": "/assets/pals/WingGolem.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 4
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "강철 가디언 모드"
     },
     {
       "id": "WingGolem_Fire",
@@ -3887,7 +5964,16 @@
       "combiRankOrder": 21000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/WingGolem_Fire.webp"
+      "iconUrl": "/assets/pals/WingGolem_Fire.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "kindling": 5
+      },
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "철혈 가디언 모드"
     },
     {
       "id": "WhiteShieldDragon",
@@ -3903,7 +5989,14 @@
       "combiRankOrder": 56000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WhiteShieldDragon.webp"
+      "iconUrl": "/assets/pals/WhiteShieldDragon.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "이지스 방패"
     },
     {
       "id": "BlueThunderHorse",
@@ -3919,7 +6012,14 @@
       "combiRankOrder": 42000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlueThunderHorse.webp"
+      "iconUrl": "/assets/pals/BlueThunderHorse.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "플라즈마 대시"
     },
     {
       "id": "LongCat",
@@ -3935,7 +6035,14 @@
       "combiRankOrder": 190000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LongCat.webp"
+      "iconUrl": "/assets/pals/LongCat.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "쭉쭉 고양이"
     },
     {
       "id": "ElecSnail",
@@ -3951,7 +6058,14 @@
       "combiRankOrder": 178000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ElecSnail.webp"
+      "iconUrl": "/assets/pals/ElecSnail.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "짠짠 배터리"
     },
     {
       "id": "ElecSnail_Ground",
@@ -3968,7 +6082,14 @@
       "combiRankOrder": 150000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ElecSnail_Ground.webp"
+      "iconUrl": "/assets/pals/ElecSnail_Ground.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "단단 껍데기"
     },
     {
       "id": "DandelionGirl",
@@ -3984,7 +6105,15 @@
       "combiRankOrder": 200000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DandelionGirl.webp"
+      "iconUrl": "/assets/pals/DandelionGirl.webp",
+      "foodAmount": 3,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 2,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "솜털의 요정"
     },
     {
       "id": "BrownRabbit",
@@ -4000,7 +6129,17 @@
       "combiRankOrder": 168000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BrownRabbit.webp"
+      "iconUrl": "/assets/pals/BrownRabbit.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "gathering": 4,
+        "mining": 2,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "대지는 친구"
     },
     {
       "id": "HoodGhost",
@@ -4016,7 +6155,15 @@
       "combiRankOrder": 177000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/HoodGhost.webp"
+      "iconUrl": "/assets/pals/HoodGhost.webp",
+      "foodAmount": 3,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 1,
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "공허 속에 숨는 자"
     },
     {
       "id": "ElecLizard",
@@ -4032,7 +6179,14 @@
       "combiRankOrder": 175000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ElecLizard.webp"
+      "iconUrl": "/assets/pals/ElecLizard.webp",
+      "foodAmount": 4,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "밍기적 스위치"
     },
     {
       "id": "OniGhostGirl",
@@ -4048,7 +6202,16 @@
       "combiRankOrder": 154000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/OniGhostGirl.webp"
+      "iconUrl": "/assets/pals/OniGhostGirl.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "medicine": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "미소를 흩뿌리는 사자"
     },
     {
       "id": "KingSunfish",
@@ -4064,7 +6227,14 @@
       "combiRankOrder": 137000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KingSunfish.webp"
+      "iconUrl": "/assets/pals/KingSunfish.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "카리스마 복치"
     },
     {
       "id": "KingSunfish_Thunder",
@@ -4081,7 +6251,14 @@
       "combiRankOrder": 100000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/KingSunfish_Thunder.webp"
+      "iconUrl": "/assets/pals/KingSunfish_Thunder.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "플라즈마 복치"
     },
     {
       "id": "SleeveRabbit",
@@ -4097,7 +6274,14 @@
       "combiRankOrder": 81000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SleeveRabbit.webp"
+      "iconUrl": "/assets/pals/SleeveRabbit.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "긴 소매 치어"
     },
     {
       "id": "GhostDragon",
@@ -4114,7 +6298,12 @@
       "combiRankOrder": 30000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/GhostDragon.webp"
+      "iconUrl": "/assets/pals/GhostDragon.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "자유로운 익룡"
     },
     {
       "id": "GhostDragon_Fire",
@@ -4131,7 +6320,12 @@
       "combiRankOrder": 14000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/GhostDragon_Fire.webp"
+      "iconUrl": "/assets/pals/GhostDragon_Fire.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "분노하는 익룡"
     },
     {
       "id": "ThunderFluffyBird",
@@ -4147,7 +6341,15 @@
       "combiRankOrder": 140000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ThunderFluffyBird.webp"
+      "iconUrl": "/assets/pals/ThunderFluffyBird.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 3,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "전기 마사지 포란"
     },
     {
       "id": "RedFlowerBird",
@@ -4163,7 +6365,15 @@
       "combiRankOrder": 135000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/RedFlowerBird.webp"
+      "iconUrl": "/assets/pals/RedFlowerBird.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "planting": 5,
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "플라워 댄스"
     },
     {
       "id": "FoxExorcist",
@@ -4179,7 +6389,14 @@
       "combiRankOrder": 39000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FoxExorcist.webp"
+      "iconUrl": "/assets/pals/FoxExorcist.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "버닝 퓨처"
     },
     {
       "id": "LotusDragon",
@@ -4196,7 +6413,14 @@
       "combiRankOrder": 23000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LotusDragon.webp"
+      "iconUrl": "/assets/pals/LotusDragon.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "watering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "영광스러운 안개"
     },
     {
       "id": "ClownRabbit",
@@ -4212,7 +6436,16 @@
       "combiRankOrder": 52000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ClownRabbit.webp"
+      "iconUrl": "/assets/pals/ClownRabbit.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 5,
+        "medicine": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "라피라피 트릭 쇼"
     },
     {
       "id": "ThiefBird",
@@ -4228,7 +6461,15 @@
       "combiRankOrder": 53000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/ThiefBird.webp"
+      "iconUrl": "/assets/pals/ThiefBird.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 5,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "어둠 속에 숨은 괴조"
     },
     {
       "id": "SnakeGirl",
@@ -4244,7 +6485,15 @@
       "combiRankOrder": 97000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SnakeGirl.webp"
+      "iconUrl": "/assets/pals/SnakeGirl.webp",
+      "foodAmount": 6,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "medicine": 5,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "뱀의 지혜"
     },
     {
       "id": "MushroomLady",
@@ -4260,7 +6509,15 @@
       "combiRankOrder": 76000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MushroomLady.webp"
+      "iconUrl": "/assets/pals/MushroomLady.webp",
+      "foodAmount": 7,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 4,
+        "gathering": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "차밍 스포어"
     },
     {
       "id": "LanternButler",
@@ -4277,7 +6534,16 @@
       "combiRankOrder": 89000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LanternButler.webp"
+      "iconUrl": "/assets/pals/LanternButler.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "kindling": 4,
+        "handiwork": 4,
+        "medicine": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "랜턴 인챈트"
     },
     {
       "id": "MoonChild",
@@ -4293,7 +6559,14 @@
       "combiRankOrder": 118000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MoonChild.webp"
+      "iconUrl": "/assets/pals/MoonChild.webp",
+      "foodAmount": 5,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "transporting": 1
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "숨겨진 다크 에너지"
     },
     {
       "id": "MonochromeQueen",
@@ -4310,7 +6583,15 @@
       "combiRankOrder": 28000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/MonochromeQueen.webp"
+      "iconUrl": "/assets/pals/MonochromeQueen.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "물들지 않는 고고한 공주"
     },
     {
       "id": "KabukiMan",
@@ -4326,7 +6607,15 @@
       "combiRankOrder": 29000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KabukiMan.webp"
+      "iconUrl": "/assets/pals/KabukiMan.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 5,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "전투극 한판"
     },
     {
       "id": "DomeArmorDragon",
@@ -4343,7 +6632,14 @@
       "combiRankOrder": 3000,
       "selfBreedOnly": false,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DomeArmorDragon.webp"
+      "iconUrl": "/assets/pals/DomeArmorDragon.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Deffence_up2_2"
+      ],
+      "partnerSkillNameKo": "불괴의 요새용"
     },
     {
       "id": "ElecPanda",
@@ -4359,7 +6655,17 @@
       "combiRankOrder": 102000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ElecPanda.webp"
+      "iconUrl": "/assets/pals/ElecPanda.webp",
+      "foodAmount": 6,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "electricity": 5,
+        "handiwork": 4,
+        "lumbering": 3,
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "노란 중전차"
     },
     {
       "id": "LilyQueen",
@@ -4375,7 +6681,17 @@
       "combiRankOrder": 24000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/LilyQueen.webp"
+      "iconUrl": "/assets/pals/LilyQueen.webp",
+      "foodAmount": 8,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 5,
+        "medicine": 5
+      },
+      "innatePassiveIds": [
+        "ElementBoost_Leaf_2_PAL"
+      ],
+      "partnerSkillNameKo": "풍요의 여신"
     },
     {
       "id": "LilyQueen_Dark",
@@ -4391,7 +6707,14 @@
       "combiRankOrder": 22000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/LilyQueen_Dark.webp"
+      "iconUrl": "/assets/pals/LilyQueen_Dark.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "희미한 빛의 여신"
     },
     {
       "id": "ThunderDragonMan",
@@ -4408,7 +6731,17 @@
       "combiRankOrder": 12000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/ThunderDragonMan.webp"
+      "iconUrl": "/assets/pals/ThunderDragonMan.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "handiwork": 3,
+        "transporting": 4
+      },
+      "innatePassiveIds": [
+        "ElementBoost_Thunder_2_PAL"
+      ],
+      "partnerSkillNameKo": "사나운 번개용"
     },
     {
       "id": "Horus",
@@ -4424,7 +6757,14 @@
       "combiRankOrder": 50000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Horus.webp"
+      "iconUrl": "/assets/pals/Horus.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "작열의 포식자"
     },
     {
       "id": "Horus_Water",
@@ -4440,7 +6780,14 @@
       "combiRankOrder": 45000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/Horus_Water.webp"
+      "iconUrl": "/assets/pals/Horus_Water.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "transporting": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "썰물의 포식자"
     },
     {
       "id": "BlackGriffon",
@@ -4456,7 +6803,14 @@
       "combiRankOrder": 55000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BlackGriffon.webp"
+      "iconUrl": "/assets/pals/BlackGriffon.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "개조 유전자"
     },
     {
       "id": "MoonQueen",
@@ -4473,7 +6827,14 @@
       "combiRankOrder": 36000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/MoonQueen.webp"
+      "iconUrl": "/assets/pals/MoonQueen.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "셀레스티얼 다크니스"
     },
     {
       "id": "SnowTigerBeastman",
@@ -4489,7 +6850,14 @@
       "combiRankOrder": 5000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/SnowTigerBeastman.webp"
+      "iconUrl": "/assets/pals/SnowTigerBeastman.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "mining": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "블리자드 크러시"
     },
     {
       "id": "BlueSkyDragon",
@@ -4506,7 +6874,14 @@
       "combiRankOrder": 4000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/BlueSkyDragon.webp"
+      "iconUrl": "/assets/pals/BlueSkyDragon.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 5
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "창천의 지배자"
     },
     {
       "id": "Mothman",
@@ -4522,7 +6897,15 @@
       "combiRankOrder": 8000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/Mothman.webp"
+      "iconUrl": "/assets/pals/Mothman.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {
+        "gathering": 4,
+        "transporting": 2
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "포자의 파수꾼"
     },
     {
       "id": "FlowerPrince",
@@ -4539,7 +6922,15 @@
       "combiRankOrder": 6000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/FlowerPrince.webp"
+      "iconUrl": "/assets/pals/FlowerPrince.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 5,
+        "transporting": 3
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "안개의 파수꾼"
     },
     {
       "id": "NightLady",
@@ -4555,7 +6946,16 @@
       "combiRankOrder": 62000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/NightLady.webp"
+      "iconUrl": "/assets/pals/NightLady.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "handiwork": 5,
+        "medicine": 5,
+        "transporting": 4
+      },
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "악몽의 눈동자"
     },
     {
       "id": "NightLady_Dark",
@@ -4571,7 +6971,16 @@
       "combiRankOrder": 13000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/NightLady_Dark.webp"
+      "iconUrl": "/assets/pals/NightLady_Dark.webp",
+      "foodAmount": 7,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "transporting": 4
+      },
+      "innatePassiveIds": [
+        "Witch"
+      ],
+      "partnerSkillNameKo": "악몽의 시선"
     },
     {
       "id": "DarkMechaDragon",
@@ -4588,7 +6997,17 @@
       "combiRankOrder": 40000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/DarkMechaDragon.webp"
+      "iconUrl": "/assets/pals/DarkMechaDragon.webp",
+      "foodAmount": 8,
+      "nocturnal": true,
+      "workSuitabilities": {
+        "gathering": 2
+      },
+      "innatePassiveIds": [
+        "Invader",
+        "Alien"
+      ],
+      "partnerSkillNameKo": "메테오 윙"
     },
     {
       "id": "LegendDeer",
@@ -4604,7 +7023,14 @@
       "combiRankOrder": 9000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/LegendDeer.webp"
+      "iconUrl": "/assets/pals/LegendDeer.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Salvation"
+      ],
+      "partnerSkillNameKo": "세이크리드 배리어"
     },
     {
       "id": "SaintCentaur",
@@ -4620,7 +7046,15 @@
       "combiRankOrder": 18000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/SaintCentaur.webp"
+      "iconUrl": "/assets/pals/SaintCentaur.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "ElementBoost_Normal_2_PAL"
+      ],
+      "partnerSkillNameKo": "하늘을 나는 성기사"
     },
     {
       "id": "BlackCentaur",
@@ -4636,7 +7070,15 @@
       "combiRankOrder": 19000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/BlackCentaur.webp"
+      "iconUrl": "/assets/pals/BlackCentaur.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "ElementBoost_Dark_2_PAL"
+      ],
+      "partnerSkillNameKo": "심연의 흑기사"
     },
     {
       "id": "IceHorse",
@@ -4652,7 +7094,15 @@
       "combiRankOrder": 15000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/IceHorse.webp"
+      "iconUrl": "/assets/pals/IceHorse.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "ElementBoost_Ice_2_PAL"
+      ],
+      "partnerSkillNameKo": "빙천마"
     },
     {
       "id": "IceHorse_Dark",
@@ -4668,7 +7118,15 @@
       "combiRankOrder": 11000,
       "selfBreedOnly": false,
       "uniqueOnly": true,
-      "iconUrl": "/assets/pals/IceHorse_Dark.webp"
+      "iconUrl": "/assets/pals/IceHorse_Dark.webp",
+      "foodAmount": 9,
+      "nocturnal": true,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "ElementBoost_Dark_2_PAL"
+      ],
+      "partnerSkillNameKo": "흑천마"
     },
     {
       "id": "PoseidonOrca",
@@ -4684,7 +7142,15 @@
       "combiRankOrder": 16000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/PoseidonOrca.webp"
+      "iconUrl": "/assets/pals/PoseidonOrca.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "Nushi"
+      ],
+      "partnerSkillNameKo": "대해의 패자"
     },
     {
       "id": "JetDragon",
@@ -4700,7 +7166,15 @@
       "combiRankOrder": 7000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/JetDragon.webp"
+      "iconUrl": "/assets/pals/JetDragon.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [
+        "Legend",
+        "ElementBoost_Dragon_2_PAL"
+      ],
+      "partnerSkillNameKo": "공중 미사일"
     },
     {
       "id": "KingWhale",
@@ -4716,7 +7190,12 @@
       "combiRankOrder": 2000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/KingWhale.webp"
+      "iconUrl": "/assets/pals/KingWhale.webp",
+      "foodAmount": 9,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "잔향의 수호자"
     },
     {
       "id": "WorldTreeDragon",
@@ -4732,7 +7211,12 @@
       "combiRankOrder": 1000,
       "selfBreedOnly": true,
       "uniqueOnly": false,
-      "iconUrl": "/assets/pals/WorldTreeDragon.webp"
+      "iconUrl": "/assets/pals/WorldTreeDragon.webp",
+      "foodAmount": 0,
+      "nocturnal": false,
+      "workSuitabilities": {},
+      "innatePassiveIds": [],
+      "partnerSkillNameKo": "아나제네시스"
     }
   ],
   "specialCombinations": [
@@ -5269,6 +7753,2493 @@
       "parentB": "RedArmorBird",
       "child": "WingGolem_Fire",
       "genderRule": "ANY"
+    }
+  ],
+  "passiveSkills": [
+    {
+      "id": "PAL_ALLAttack_up3",
+      "nameKo": "귀신",
+      "nameEn": "Demon God",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "Deffence_up3",
+      "nameKo": "다이아몬드 보디",
+      "nameEn": "Diamond Body",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "PAL_Sanity_Down_3",
+      "nameKo": "부동명왕의 마음",
+      "nameEn": "Heart of the Immovable King",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_Sanity",
+      "nameKo": "선인",
+      "nameEn": "Hermit Sage",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_DEF",
+      "nameKo": "성역의 육벽",
+      "nameEn": "Sanctified Meat Shield",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "MoveSpeed_up_3",
+      "nameKo": "신속",
+      "nameEn": "Swift",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_FullStomach",
+      "nameKo": "신수의 못자리",
+      "nameEn": "World Tree's Bounty",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_CraftSpeed",
+      "nameKo": "악마의 손",
+      "nameEn": "Demon’s Hand",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_ATK",
+      "nameKo": "양날의 성검",
+      "nameEn": "Twin-Edged Holy Blade",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "Stamina_Up_3",
+      "nameKo": "영구기관",
+      "nameEn": "Eternal Engine",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "EternalFlame",
+      "nameKo": "영원한 불꽃",
+      "nameEn": "Eternal Flame",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "Legend",
+      "nameKo": "전설",
+      "nameEn": "Legend",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "PAL_FullStomach_Down_3",
+      "nameKo": "절식의 극의",
+      "nameEn": "Mastery of Fasting",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "CoolTimeReduction_Up_3",
+      "nameKo": "질풍노도",
+      "nameEn": "Tempest Fury",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_MoveSpeed",
+      "nameKo": "차원 도약",
+      "nameEn": "Dimensional Leap",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "CraftSpeed_up3",
+      "nameKo": "초절기교",
+      "nameEn": "Remarkable Craftsmanship",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "MaxInventoryWeight_up3",
+      "nameKo": "최대 소지 중량 증가 Lv3",
+      "nameEn": "Max Carrying Capacity Lv. 3",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "WorldTree_ATK_DEF",
+      "nameKo": "파괴신",
+      "nameEn": "God of Destruction",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "SwimSpeed_up_3",
+      "nameKo": "파도타기 왕",
+      "nameEn": "King of the Waves",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "CaptureLevel_Up_3",
+      "nameKo": "포획력 강화 +3",
+      "nameEn": "Capture Strength +3",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "SelfDeathAddItemDrop_up_3",
+      "nameKo": "호쾌한 대접",
+      "nameEn": "Lavish Hospitality",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "Vampire",
+      "nameKo": "흡혈귀",
+      "nameEn": "Vampiric",
+      "descKo": "",
+      "rank": 4
+    },
+    {
+      "id": "Stamina_Up_2",
+      "nameKo": "건강한 우량아",
+      "nameEn": "Fit as a Fiddle",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "AirDash_2",
+      "nameKo": "공중 대시 +2",
+      "nameEn": "Aerial Dash +2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Thunder_2_PAL",
+      "nameKo": "뇌제",
+      "nameEn": "Lord of Lightning",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "MoveSpeed_up_2",
+      "nameKo": "달리기 왕",
+      "nameEn": "Runner",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Earth_2",
+      "nameKo": "땅 속성 피해 경감 Lv2",
+      "nameEn": "Earth Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Dark_2_PAL",
+      "nameKo": "명왕",
+      "nameEn": "Lord of the Underworld",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "WorkSuitabilityAddRank_MonsterFarm_2",
+      "nameKo": "목장 주인",
+      "nameEn": "Ranch Master",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Normal_2",
+      "nameKo": "무속성 피해 경감 Lv2",
+      "nameEn": "Neutral Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Aqua_2",
+      "nameKo": "물 속성 피해 경감 Lv2",
+      "nameEn": "Water Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Thunder_2",
+      "nameKo": "번개 속성 피해 경감 Lv2",
+      "nameEn": "Electric Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "WoodDrop_Boost_2",
+      "nameKo": "벌목량 증가 Lv2",
+      "nameEn": "Logging Yield Up Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "Nocturnal",
+      "nameKo": "불면",
+      "nameEn": "Insomnia",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_FullStomach_Up_2",
+      "nameKo": "블랙홀 위장",
+      "nameEn": "Bottomless Stomach",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Ice_2_PAL",
+      "nameKo": "빙제",
+      "nameEn": "Ice Emperor",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_ALLAttack_up2",
+      "nameKo": "사나움",
+      "nameEn": "Ferocious",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "SelfDeathAddItemDrop_up_2",
+      "nameKo": "서비스 정신",
+      "nameEn": "Service-Minded",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "CoolTimeReduction_Up_2",
+      "nameKo": "성급함",
+      "nameEn": "Impatient",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Normal_2_PAL",
+      "nameKo": "성천",
+      "nameEn": "Celestial Emperor",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "SwimSpeed_up_2",
+      "nameKo": "수영의 달인",
+      "nameEn": "Ace Swimmer",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_FullStomach_Down_2",
+      "nameKo": "식습관의 달인",
+      "nameEn": "Diet Lover",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Dragon_2_PAL",
+      "nameKo": "신룡",
+      "nameEn": "Divine Dragon",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "BossDefeatReward_SaintCentaur_2",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Dark_2",
+      "nameKo": "어둠 속성 피해 경감 Lv2",
+      "nameEn": "Dark Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "Deffence_up2",
+      "nameKo": "억센 육체",
+      "nameEn": "Burly Body",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Ice_2",
+      "nameKo": "얼음 속성 피해 경감 Lv2",
+      "nameEn": "Ice Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Fire_2_PAL",
+      "nameKo": "염제",
+      "nameEn": "Flame Emperor",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Dragon_2",
+      "nameKo": "용 속성 피해 경감 Lv2",
+      "nameEn": "Dragon Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_CorporateSlave",
+      "nameKo": "일 노예",
+      "nameEn": "Work Slave",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_Sanity_Down_2",
+      "nameKo": "일 중독",
+      "nameEn": "Workaholic",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "CraftSpeed_up2",
+      "nameKo": "장인 기질",
+      "nameEn": "Artisan",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Leaf_2_PAL",
+      "nameKo": "정령왕",
+      "nameEn": "Spirit Emperor",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "SalePrice_Up_2",
+      "nameKo": "좋은 혈통",
+      "nameEn": "Fine Furs",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Earth_2_PAL",
+      "nameKo": "지제",
+      "nameEn": "Earth Emperor",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "StonDrop_Boost_2",
+      "nameKo": "채굴량 증가 Lv2",
+      "nameEn": "Mining Yield Up Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "MaxInventoryWeight_up2",
+      "nameKo": "최대 소지 중량 증가 Lv2",
+      "nameEn": "Max Carrying Capacity Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "PAL_Sanity_Up_2",
+      "nameKo": "파멸 기원",
+      "nameEn": "Destructive",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "CaptureLevel_Up_2",
+      "nameKo": "포획력 강화 +2",
+      "nameEn": "Capture Strength +2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Leaf_2",
+      "nameKo": "풀 속성 피해 경감 Lv2",
+      "nameEn": "Grass Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementBoost_Aqua_2_PAL",
+      "nameKo": "해황",
+      "nameEn": "Lord of the Sea",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "Deffence_up2_2",
+      "nameKo": "헤비급",
+      "nameEn": "Heavyweight",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "ElementResist_Fire_2",
+      "nameKo": "화염 속성 피해 경감 Lv2",
+      "nameEn": "Fire Damage Reduction Lv. 2",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "Rare",
+      "nameKo": "희귀",
+      "nameEn": "Lucky",
+      "descKo": "",
+      "rank": 3
+    },
+    {
+      "id": "RideJumpCount_Increase1",
+      "nameKo": "가벼운 몸",
+      "nameEn": "Lightfooted",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SalePrice_Up_1",
+      "nameKo": "고귀",
+      "nameEn": "Noble",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Ice_1_PAL",
+      "nameKo": "고온 체질",
+      "nameEn": "Heated Body",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "AirDash_1",
+      "nameKo": "공중 대시 +1",
+      "nameEn": "Aerial Dash +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "AirDash_3",
+      "nameKo": "공중 대시 +3",
+      "nameEn": "Aerial Dash +3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "AirDash_4",
+      "nameKo": "공중 대시 +4",
+      "nameEn": "Aerial Dash +4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Sweets",
+      "nameKo": "과자 생산",
+      "nameEn": "Confectioner",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TrainerMining_up1",
+      "nameKo": "광산 관리자",
+      "nameEn": "Mine Foreman",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_MoonQueen_otomo",
+      "nameKo": "광화수월",
+      "nameEn": "Lunatic Bloom",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Salvation",
+      "nameKo": "구세주",
+      "nameEn": "Savior",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Money",
+      "nameKo": "금화 수집",
+      "nameEn": "Gold Digger",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SelfDeathAddItemDrop_up_1",
+      "nameKo": "나누는 마음",
+      "nameEn": "Sharing is Caring",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_rude",
+      "nameKo": "난폭함",
+      "nameEn": "Hooligan",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat1",
+      "nameKo": "내열 Lv1",
+      "nameEn": "Heat Resistance Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat1Cold1",
+      "nameKo": "내열 Lv1 / 내한 Lv1",
+      "nameEn": "Heat Resistance Lv. 1 / Cold Resistance Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat2",
+      "nameKo": "내열 Lv2",
+      "nameEn": "Heat Resistance Lv. 2",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat2Cold2",
+      "nameKo": "내열 Lv2 / 내한 Lv2",
+      "nameEn": "Heat Resistance Lv. 2 / Cold Resistance Lv. 2",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat3",
+      "nameKo": "내열 Lv3",
+      "nameEn": "Heat Resistance Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Heat3Cold3",
+      "nameKo": "내열 Lv3 / 내한 Lv3",
+      "nameEn": "Heat Resistance Lv. 3 / Cold Resistance Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Earth_1_PAL",
+      "nameKo": "내진 구조",
+      "nameEn": "Earthquake Resistant",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Cold1",
+      "nameKo": "내한 Lv1",
+      "nameEn": "Cold Resistance Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Cold2",
+      "nameKo": "내한 Lv2",
+      "nameEn": "Cold Resistance Lv. 2",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TemperatureResist_Cold3",
+      "nameKo": "내한 Lv3",
+      "nameEn": "Cold Resistance Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CoolTimeReduction_Up_1",
+      "nameKo": "냉철함",
+      "nameEn": "Serenity",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Ice_1_PAL",
+      "nameKo": "냉혈",
+      "nameEn": "Coldblooded",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Stamina_Up_1",
+      "nameKo": "넘쳐나는 기력",
+      "nameEn": "Infinite Stamina",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Deffence_up1",
+      "nameKo": "단단한 피부",
+      "nameEn": "Hard Skin",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Sakurajima",
+      "nameKo": "달꽃단 대장",
+      "nameEn": "Leader of the Moonflowers",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GrassBoss",
+      "nameKo": "당장 이리 내!",
+      "nameEn": "Gimme That!",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Earth_1_PAL",
+      "nameKo": "대지의 힘",
+      "nameEn": "Power of Gaia",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TrainerATK_UP_1",
+      "nameKo": "돌격 지휘자",
+      "nameEn": "Vanguard",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TrainerWorkSpeed_UP_1",
+      "nameKo": "동기 부여",
+      "nameEn": "Motivational Leader",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Earth_3_BossDefeat",
+      "nameKo": "땅 속성 피해 강화 (대)",
+      "nameEn": "Ground Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Anubis",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CubeTurtle",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_DarkScorpion_Ground",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_HerculesBeetle",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_LazyCatfish",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_PlantSlime",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_VolcanicMonster",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WingGolem",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Earth_1_BossDefeat",
+      "nameKo": "땅 속성 피해 강화 (소)",
+      "nameEn": "Ground Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GoldenHorse",
+      "nameKo": "땅 속성 피해 강화 (중)",
+      "nameEn": "Ground Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_HerculesBeetle_Ground",
+      "nameKo": "땅 속성 피해 강화 (중)",
+      "nameEn": "Ground Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_RockBeast",
+      "nameKo": "땅 속성 피해 강화 (중)",
+      "nameEn": "Ground Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WhiteTiger_Ground",
+      "nameKo": "땅 속성 피해 강화 (중)",
+      "nameEn": "Ground Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Earth_2_BossDefeat",
+      "nameKo": "땅 속성 피해 강화 (중)",
+      "nameEn": "Ground Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Earth_1",
+      "nameKo": "땅 속성 피해 경감 Lv1",
+      "nameEn": "Earth Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Earth_3",
+      "nameKo": "땅 속성 피해 경감 Lv3",
+      "nameEn": "Earth Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Earth_4",
+      "nameKo": "땅 속성 피해 경감 Lv4",
+      "nameEn": "Ground Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Meadow",
+      "nameKo": "레인 밀렵단 간부",
+      "nameEn": "Rayne Syndicate Boss",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Witch",
+      "nameKo": "마녀",
+      "nameEn": "Siren of the Void",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_masochist",
+      "nameKo": "마조히스트",
+      "nameEn": "Masochist",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SorajimaBoss",
+      "nameKo": "명경지수",
+      "nameEn": "Still Waters",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_Horus_otomo",
+      "nameKo": "모래밭의 주인",
+      "nameEn": "Lord of the Sands",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WorkSuitabilityAddRank_MonsterFarm_1",
+      "nameKo": "목장 아이",
+      "nameEn": "Farmhand",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_SaintCentaur_1",
+      "nameKo": "무속성 피해 강화 (대)",
+      "nameEn": "Neutral Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Normal_3_BossDefeat",
+      "nameKo": "무속성 피해 강화 (대)",
+      "nameEn": "Neutral Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FengyunDeeper",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_HawkBird",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_KingAlpaca",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Mutant",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_NaughtyCat",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Normal_1_BossDefeat",
+      "nameKo": "무속성 피해 강화 (소)",
+      "nameEn": "Neutral Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CubeTurtle_Neutral",
+      "nameKo": "무속성 피해 강화 (중)",
+      "nameEn": "Neutral Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WhiteDeer",
+      "nameKo": "무속성 피해 강화 (중)",
+      "nameEn": "Neutral Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Normal_2_BossDefeat",
+      "nameKo": "무속성 피해 강화 (중)",
+      "nameEn": "Neutral Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Normal_1",
+      "nameKo": "무속성 피해 경감 Lv1",
+      "nameEn": "Neutral Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Normal_3",
+      "nameKo": "무속성 피해 경감 Lv3",
+      "nameEn": "Neutral Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Normal_4",
+      "nameKo": "무속성 피해 경감 Lv4",
+      "nameEn": "Neutral Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Normal_1_PAL",
+      "nameKo": "무의 경지",
+      "nameEn": "Spirit of Zen",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_PoseidonOrca",
+      "nameKo": "물 속성 피해 강화 (대)",
+      "nameEn": "Water Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Water_3_BossDefeat",
+      "nameKo": "물 속성 피해 강화 (대)",
+      "nameEn": "Water Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BlueDragon",
+      "nameKo": "물 속성 피해 강화 (소)",
+      "nameEn": "Water Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CaptainPenguin",
+      "nameKo": "물 속성 피해 강화 (소)",
+      "nameEn": "Water Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_SakuraSaurus_Water",
+      "nameKo": "물 속성 피해 강화 (소)",
+      "nameEn": "Water Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Water_1_BossDefeat",
+      "nameKo": "물 속성 피해 강화 (소)",
+      "nameEn": "Water Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Horus_Water",
+      "nameKo": "물 속성 피해 강화 (중)",
+      "nameEn": "Water Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_LotusDragon",
+      "nameKo": "물 속성 피해 강화 (중)",
+      "nameEn": "Water Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Umihebi",
+      "nameKo": "물 속성 피해 강화 (중)",
+      "nameEn": "Water Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Water_2_BossDefeat",
+      "nameKo": "물 속성 피해 강화 (중)",
+      "nameEn": "Water Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Aqua_1",
+      "nameKo": "물 속성 피해 경감 Lv1",
+      "nameEn": "Water Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Aqua_3",
+      "nameKo": "물 속성 피해 경감 Lv3",
+      "nameEn": "Water Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Aqua_4",
+      "nameKo": "물 속성 피해 경감 Lv4",
+      "nameEn": "Water Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Aqua_1_PAL",
+      "nameKo": "물놀이 선호",
+      "nameEn": "Hydromaniac",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Alien",
+      "nameKo": "미지의 생체세포",
+      "nameEn": "Otherworldly Cells",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dark_1_PAL",
+      "nameKo": "밝은 성격",
+      "nameEn": "Cheery",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "NightOwl",
+      "nameKo": "밤샘",
+      "nameEn": "Night Owl",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dark_1_PAL",
+      "nameKo": "밤의 장막",
+      "nameEn": "Veil of Darkness",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Aqua_1_PAL",
+      "nameKo": "방수 가공",
+      "nameEn": "Waterproof",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Leaf_1_PAL",
+      "nameKo": "방초 효과",
+      "nameEn": "Botanical Barrier",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Electricity_3_BossDefeat",
+      "nameKo": "번개 속성 피해 강화 (대)",
+      "nameEn": "Electric Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ElecLizard",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ElecSnail",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FlowerDinosaur_Electric",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrassPanda_Electric",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Kirin",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ScorpionMan_Electric",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ThunderBird",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ThunderFluffyBird",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Electricity_1_BossDefeat",
+      "nameKo": "번개 속성 피해 강화 (소)",
+      "nameEn": "Electric Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BlueThunderHorse",
+      "nameKo": "번개 속성 피해 강화 (중)",
+      "nameEn": "Electric Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_ElecPanda",
+      "nameKo": "번개 속성 피해 강화 (중)",
+      "nameEn": "Electric Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FengyunDeeper_Electric",
+      "nameKo": "번개 속성 피해 강화 (중)",
+      "nameEn": "Electric Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Electricity_2_BossDefeat",
+      "nameKo": "번개 속성 피해 강화 (중)",
+      "nameEn": "Electric Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Thunder_1",
+      "nameKo": "번개 속성 피해 경감 Lv1",
+      "nameEn": "Electric Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Thunder_3",
+      "nameKo": "번개 속성 피해 경감 Lv3",
+      "nameEn": "Electric Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Thunder_4",
+      "nameKo": "번개 속성 피해 경감 Lv4",
+      "nameEn": "Electric Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TrainerLogging_up1",
+      "nameKo": "벌목 관리자",
+      "nameEn": "Logging Foreman",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "StonWoodDrop_Boost",
+      "nameKo": "벌목 및 채굴량 증가",
+      "nameEn": "Logging/Mining Yield Up",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WoodDrop_Boost_1",
+      "nameKo": "벌목량 증가 Lv1",
+      "nameEn": "Logging Yield Up Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WoodDrop_Boost_3",
+      "nameKo": "벌목량 증가 Lv3",
+      "nameEn": "Logging Yield Up Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WoodDrop_Boost_4",
+      "nameKo": "벌목량 증가 Lv4",
+      "nameEn": "Logging Yield Up Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WoodDrop_Boost_5",
+      "nameKo": "벌목량 증가 Lv5",
+      "nameEn": "Logging Yield Up Lv. 5",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MutationPal_Babysitter",
+      "nameKo": "베이비시터",
+      "nameEn": "Babysitter",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Fire_1_PAL",
+      "nameKo": "불놀이 선호",
+      "nameEn": "Pyromaniac",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_oraora",
+      "nameKo": "불량배",
+      "nameEn": "Aggressive",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MutationPal_Immortal",
+      "nameKo": "불사신",
+      "nameEn": "Immortality",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "VikingBoss",
+      "nameKo": "불요불굴",
+      "nameEn": "Tenacity",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SnowTigerBeastman_otomo",
+      "nameKo": "불퇴전",
+      "nameEn": "Conviction",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "OctaviaArmorVampire",
+      "nameKo": "블러드 퓨얼",
+      "nameEn": "Blood Is Fuel",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Wool_WhiteMoth",
+      "nameKo": "비단 짜기",
+      "nameEn": "Silk Spinner",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_sadist",
+      "nameKo": "사디스트",
+      "nameEn": "Sadist",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_BlackGriffon_otomo",
+      "nameKo": "생체 개변",
+      "nameEn": "Modified Organism",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CraftSpeed_up1",
+      "nameKo": "성실함",
+      "nameEn": "Serious",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Sniper",
+      "nameKo": "스피어 비거리 +1",
+      "nameEn": "Sphere Range +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Sniper2",
+      "nameKo": "스피어 비거리 +2",
+      "nameEn": "Sphere Range +2",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Curve2",
+      "nameKo": "스피어 슬라이더",
+      "nameEn": "Sphere Slider",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Heavy",
+      "nameKo": "스피어 중량 +1",
+      "nameEn": "Sphere Weight +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Curve",
+      "nameKo": "스피어 커브 +1",
+      "nameEn": "Sphere Curve +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SphereModule_Homing",
+      "nameKo": "스피어 호밍",
+      "nameEn": "Sphere Homing",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Egg",
+      "nameKo": "알 생산",
+      "nameEn": "Egg Layer",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ForestBoss",
+      "nameKo": "애호 집행",
+      "nameEn": "Defender's Verdict",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Wool_Alpaca",
+      "nameKo": "양털 생산",
+      "nameEn": "Wool Maker",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Wool_SheepBall",
+      "nameKo": "양털 생산",
+      "nameEn": "Wool Maker",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dark_3_BossDefeat",
+      "nameKo": "어둠 속성 피해 강화 (대)",
+      "nameEn": "Dark Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_AmaterasuWolf_Dark",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BadCatgirl",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BlackPuppy",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CatMage",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CatVampire",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_DarkScorpion",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GhostRabbit",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrimGirl",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_IceHorse_Dark",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_LilyQueen_Dark",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_MysteryMask",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_NightBlueHorse",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_PurpleSpider",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_RaijinDaughter_Water",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dark_1_BossDefeat",
+      "nameKo": "어둠 속성 피해 강화 (소)",
+      "nameEn": "Dark Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrassGolem_Dark",
+      "nameKo": "어둠 속성 피해 강화 (중)",
+      "nameEn": "Dark Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_MoonChild",
+      "nameKo": "어둠 속성 피해 강화 (중)",
+      "nameEn": "Dark Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WhiteDeer_Dark",
+      "nameKo": "어둠 속성 피해 강화 (중)",
+      "nameEn": "Dark Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dark_2_BossDefeat",
+      "nameKo": "어둠 속성 피해 강화 (중)",
+      "nameEn": "Dark Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dark_1",
+      "nameKo": "어둠 속성 피해 경감 Lv1",
+      "nameEn": "Dark Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dark_3",
+      "nameKo": "어둠 속성 피해 경감 Lv3",
+      "nameEn": "Dark Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dark_4",
+      "nameKo": "어둠 속성 피해 경감 Lv4",
+      "nameEn": "Dark Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Normal_1_PAL",
+      "nameKo": "어브노멀",
+      "nameEn": "Abnormal",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_IceHorse",
+      "nameKo": "얼음 속성 피해 강화 (대)",
+      "nameEn": "Ice Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_IceNarwhal",
+      "nameKo": "얼음 속성 피해 강화 (대)",
+      "nameEn": "Ice Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Kitsunebi_Ice",
+      "nameKo": "얼음 속성 피해 강화 (대)",
+      "nameEn": "Ice Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Werewolf_Ice",
+      "nameKo": "얼음 속성 피해 강화 (대)",
+      "nameEn": "Ice Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Ice_3_BossDefeat",
+      "nameKo": "얼음 속성 피해 강화 (대)",
+      "nameEn": "Ice Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_IceFox",
+      "nameKo": "얼음 속성 피해 강화 (소)",
+      "nameEn": "Ice Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_MopKing",
+      "nameKo": "얼음 속성 피해 강화 (소)",
+      "nameEn": "Ice Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WeaselDragon",
+      "nameKo": "얼음 속성 피해 강화 (소)",
+      "nameEn": "Ice Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WhiteMoth",
+      "nameKo": "얼음 속성 피해 강화 (소)",
+      "nameEn": "Ice Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Ice_1_BossDefeat",
+      "nameKo": "얼음 속성 피해 강화 (소)",
+      "nameEn": "Ice Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_KingAlpaca_Ice",
+      "nameKo": "얼음 속성 피해 강화 (중)",
+      "nameEn": "Ice Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_RockBeast_Ice",
+      "nameKo": "얼음 속성 피해 강화 (중)",
+      "nameEn": "Ice Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_VolcanoDragon_Ice",
+      "nameKo": "얼음 속성 피해 강화 (중)",
+      "nameEn": "Ice Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Ice_2_BossDefeat",
+      "nameKo": "얼음 속성 피해 강화 (중)",
+      "nameEn": "Ice Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Ice_1",
+      "nameKo": "얼음 속성 피해 경감 Lv1",
+      "nameEn": "Ice Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Ice_3",
+      "nameKo": "얼음 속성 피해 경감 Lv3",
+      "nameEn": "Ice Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Ice_4",
+      "nameKo": "얼음 속성 피해 경감 Lv4",
+      "nameEn": "Ice Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Berries",
+      "nameKo": "열매 채집",
+      "nameEn": "Berry Picker",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Volcano",
+      "nameKo": "영원한 불꽃의 동지의 영혼 지도자",
+      "nameEn": "Brothers of the Eternal Pyre Soul Leader",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_DomeArmorDragon",
+      "nameKo": "용 속성 피해 강화 (대)",
+      "nameEn": "Dragon Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_JetDragon",
+      "nameKo": "용 속성 피해 강화 (대)",
+      "nameEn": "Dragon Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dragon_3_BossDefeat",
+      "nameKo": "용 속성 피해 강화 (대)",
+      "nameEn": "Dragon Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FairyDragon",
+      "nameKo": "용 속성 피해 강화 (소)",
+      "nameEn": "Dragon Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_LazyDragon_Electric",
+      "nameKo": "용 속성 피해 강화 (소)",
+      "nameEn": "Dragon Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_SkyDragon",
+      "nameKo": "용 속성 피해 강화 (소)",
+      "nameEn": "Dragon Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dragon_1_BossDefeat",
+      "nameKo": "용 속성 피해 강화 (소)",
+      "nameEn": "Dragon Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BlackMetalDragon",
+      "nameKo": "용 속성 피해 강화 (중)",
+      "nameEn": "Dragon Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GhostDragon",
+      "nameKo": "용 속성 피해 강화 (중)",
+      "nameEn": "Dragon Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_WhiteShieldDragon",
+      "nameKo": "용 속성 피해 강화 (중)",
+      "nameEn": "Dragon Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dragon_2_BossDefeat",
+      "nameKo": "용 속성 피해 강화 (중)",
+      "nameEn": "Dragon Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dragon_1",
+      "nameKo": "용 속성 피해 경감 Lv1",
+      "nameEn": "Dragon Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dragon_3",
+      "nameKo": "용 속성 피해 경감 Lv3",
+      "nameEn": "Dragon Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dragon_4",
+      "nameKo": "용 속성 피해 경감 Lv4",
+      "nameEn": "Dragon Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Dragon_1_PAL",
+      "nameKo": "용 학살자",
+      "nameEn": "Dragonkiller",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_ALLAttack_up1",
+      "nameKo": "용감",
+      "nameEn": "Brave",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Dragon_1_PAL",
+      "nameKo": "용의 혈족",
+      "nameEn": "Blood of the Dragon",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CollectItem_Milk",
+      "nameKo": "우유 생산",
+      "nameEn": "Milk Maker",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Noukin",
+      "nameKo": "운동 바보",
+      "nameEn": "Musclehead",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MiniNushi",
+      "nameKo": "월척",
+      "nameEn": "Whopper",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SakurajimaBoss",
+      "nameKo": "월화미인",
+      "nameEn": "Moonflower Blade",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SwimSpeed_up_1",
+      "nameKo": "유연한 헤엄",
+      "nameEn": "Sleek Stroke",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "SnowBoss",
+      "nameKo": "유전자 개조",
+      "nameEn": "DNA Modification",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Fire_1_PAL",
+      "nameKo": "일광욕 선호",
+      "nameEn": "Suntan Lover",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_conceited",
+      "nameKo": "자만심",
+      "nameEn": "Conceited",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_LilyQueen_otomo",
+      "nameKo": "자애로운 격려",
+      "nameEn": "Loving Encouragement",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MoveSpeed_up_1",
+      "nameKo": "재빠름",
+      "nameEn": "Nimble",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ReloadSpeedUp_Passive",
+      "nameKo": "재장전의 달인",
+      "nameEn": "Reload Master",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Thunder_1_PAL",
+      "nameKo": "절연체",
+      "nameEn": "Insulated Body",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "JumpCount_Increase1",
+      "nameKo": "점프 횟수 증가 +1",
+      "nameEn": "Jump Count Increase +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "JumpCount_Increase2",
+      "nameKo": "점프 횟수 증가 +2",
+      "nameEn": "Jump Count Increase +2",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "JumpCount_Increase3",
+      "nameKo": "점프 횟수 증가 +3",
+      "nameEn": "Jump Count Increase +3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "JumpPower_Increase",
+      "nameKo": "점프력 강화",
+      "nameEn": "Jump Power Boost",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MutationPal_ExplosionResist",
+      "nameKo": "중장갑",
+      "nameEn": "Heavily Armored",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "StonDrop_Boost_1",
+      "nameKo": "채굴량 증가 Lv1",
+      "nameEn": "Mining Yield Up Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "StonDrop_Boost_3",
+      "nameKo": "채굴량 증가 Lv3",
+      "nameEn": "Mining Yield Up Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "StonDrop_Boost_4",
+      "nameKo": "채굴량 증가 Lv4",
+      "nameEn": "Mining Yield Up Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "StonDrop_Boost_5",
+      "nameKo": "채굴량 증가 Lv5",
+      "nameEn": "Mining Yield Up Lv. 5",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Viking",
+      "nameKo": "천락의 민족 수령",
+      "nameEn": "Jarl of Feybreak",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_BlueSkyDragon_otomo",
+      "nameKo": "천의무봉",
+      "nameEn": "Flawless",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "TrainerDEF_UP_1",
+      "nameKo": "철옹성의 책사",
+      "nameEn": "Stronghold Strategist",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Leaf_1_PAL",
+      "nameKo": "초목의 향기",
+      "nameEn": "Fragrant Foliage",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MaxInventoryWeight_up",
+      "nameKo": "최대 소지 중량 증가 Lv1",
+      "nameEn": "Max Carrying Capacity Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "DesertBoss",
+      "nameKo": "치외법권",
+      "nameEn": "Above the Law",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Invader",
+      "nameKo": "침략자",
+      "nameEn": "Invader",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Thunder_1_PAL",
+      "nameKo": "콘덴서",
+      "nameEn": "Capacitor",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "Nushi",
+      "nameKo": "터주",
+      "nameEn": "Lunker",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "MutationPal_Mutant",
+      "nameKo": "특이 체질",
+      "nameEn": "Idiosyncratic",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Forest",
+      "nameKo": "팰 애호 단체 창시자",
+      "nameEn": "Free Pal Alliance Founder",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Snow",
+      "nameKo": "팰 유전자 연구 부대 대장",
+      "nameEn": "PAL Genetic Research Unit Commander",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_NAME_Desert",
+      "nameKo": "팰파고스섬 자경단 간부",
+      "nameEn": "PIDF Commander",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CaptureLevel_Up_1",
+      "nameKo": "포획력 강화 +1",
+      "nameEn": "Capture Strength +1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CaptureLevel_Up_4",
+      "nameKo": "포획력 강화 +4",
+      "nameEn": "Capture Strength +4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CaptureLevel_Up_5",
+      "nameKo": "포획력 강화 +5",
+      "nameEn": "Capture Strength +5",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "CaptureLevel_Up_6",
+      "nameKo": "포획력 강화 +6",
+      "nameEn": "Capture Strength +6",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_LilyQueen",
+      "nameKo": "풀 속성 피해 강화 (대)",
+      "nameEn": "Grass Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Leaf_3_BossDefeat",
+      "nameKo": "풀 속성 피해 강화 (대)",
+      "nameEn": "Grass Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_CactusDoll",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FlowerDoll",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrassRabbitMan",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_MushroomLady",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_QueenBee",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_SakuraSaurus",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Yeti_Grass",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Leaf_1_BossDefeat",
+      "nameKo": "풀 속성 피해 강화 (소)",
+      "nameEn": "Grass Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BerryGoat_Dark",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_BlueberryFairy",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrassGolem",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_GrassMammoth",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_PinkRabbit_Grass",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_VioletFairy",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Leaf_2_BossDefeat",
+      "nameKo": "풀 속성 피해 강화 (중)",
+      "nameEn": "Grass Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Leaf_1",
+      "nameKo": "풀 속성 피해 경감 Lv1",
+      "nameEn": "Grass Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Leaf_3",
+      "nameKo": "풀 속성 피해 경감 Lv3",
+      "nameEn": "Grass Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Leaf_4",
+      "nameKo": "풀 속성 피해 경감 Lv4",
+      "nameEn": "Grass Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_ThunderDragonMan_otomo",
+      "nameKo": "프라임 비트",
+      "nameEn": "Prime Beat",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElectricBoss",
+      "nameKo": "플레임 하트",
+      "nameEn": "Flameheart",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PlayerSP_DecreaseRate_Passive",
+      "nameKo": "피로 관리사",
+      "nameEn": "Wellness Watcher",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "RideJumpCount_Increase2",
+      "nameKo": "하늘 뛰기",
+      "nameEn": "Sky Strider",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "GYM_ElecPanda_Otomo",
+      "nameKo": "해치워 버려!",
+      "nameEn": "Get 'Em!",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "WorldTreeDragon",
+      "nameKo": "호메오스타시스",
+      "nameEn": "Homeostasis",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_IceNarwhal_Fire",
+      "nameKo": "화염 속성 피해 강화 (대)",
+      "nameEn": "Fire Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_KingBahamut",
+      "nameKo": "화염 속성 피해 강화 (대)",
+      "nameEn": "Fire Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Suzaku",
+      "nameKo": "화염 속성 피해 강화 (대)",
+      "nameEn": "Fire Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Fire_3_BossDefeat",
+      "nameKo": "화염 속성 피해 강화 (대)",
+      "nameEn": "Fire Damage Enhancement (Large)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FireKirin",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FlameBuffalo",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FoxMage",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Manticore",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_VolcanoDragon",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Fire_1_BossDefeat",
+      "nameKo": "화염 속성 피해 강화 (소)",
+      "nameEn": "Fire Damage Enhancement (Small)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_FoxExorcist",
+      "nameKo": "화염 속성 피해 강화 (중)",
+      "nameEn": "Fire Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_KabukiMan",
+      "nameKo": "화염 속성 피해 강화 (중)",
+      "nameEn": "Fire Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "BossDefeatReward_Ronin",
+      "nameKo": "화염 속성 피해 강화 (중)",
+      "nameEn": "Fire Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementBoost_Fire_2_BossDefeat",
+      "nameKo": "화염 속성 피해 강화 (중)",
+      "nameEn": "Fire Damage Enhancement (Medium)",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Fire_1",
+      "nameKo": "화염 속성 피해 경감 Lv1",
+      "nameEn": "Fire Damage Reduction Lv. 1",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Fire_3",
+      "nameKo": "화염 속성 피해 경감 Lv3",
+      "nameEn": "Fire Damage Reduction Lv. 3",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "ElementResist_Fire_4",
+      "nameKo": "화염 속성 피해 경감 Lv4",
+      "nameEn": "Fire Damage Reduction Lv. 4",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "AutoHPRegeneRate_Passive",
+      "nameKo": "힐링 코치",
+      "nameEn": "Healing Coach",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "NonKilling",
+      "nameKo": "힘 조절",
+      "nameEn": "Mercy Hit",
+      "descKo": "",
+      "rank": 1
+    },
+    {
+      "id": "PAL_ALLAttack_down1",
+      "nameKo": "겁쟁이",
+      "nameEn": "Coward",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "PAL_Sanity_Down_1",
+      "nameKo": "긍정적인 사고",
+      "nameEn": "Positive Thinker",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "CoolTimeReduction_Down_1",
+      "nameKo": "느긋함",
+      "nameEn": "Easygoing",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "PAL_FullStomach_Up_1",
+      "nameKo": "먹보",
+      "nameEn": "Glutton",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "CraftSpeed_down1",
+      "nameKo": "서투름",
+      "nameEn": "Clumsy",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "PAL_FullStomach_Down_1",
+      "nameKo": "소식",
+      "nameEn": "Dainty Eater",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "Deffence_down1",
+      "nameKo": "약한 맷집",
+      "nameEn": "Downtrodden",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "Stamina_Down_1",
+      "nameKo": "은둔형 외톨이",
+      "nameEn": "Sickly",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "PAL_Sanity_Up_1",
+      "nameKo": "정신 불안정",
+      "nameEn": "Unstable",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "SalePrice_Down_1",
+      "nameKo": "초라함",
+      "nameEn": "Shabby",
+      "descKo": "",
+      "rank": -1
+    },
+    {
+      "id": "CraftSpeed_down2",
+      "nameKo": "농땡이치는 버릇",
+      "nameEn": "Slacker",
+      "descKo": "",
+      "rank": -2
+    },
+    {
+      "id": "PAL_ALLAttack_down2",
+      "nameKo": "무사주의자",
+      "nameEn": "Pacifist",
+      "descKo": "",
+      "rank": -2
+    },
+    {
+      "id": "Deffence_down2",
+      "nameKo": "부실한 뼈",
+      "nameEn": "Brittle",
+      "descKo": "",
+      "rank": -2
     }
   ]
 }

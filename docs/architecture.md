@@ -45,7 +45,8 @@
 | 테이블 | 핵심 컬럼 | 역할 |
 |---|---|---|
 | `game_versions` | `id`, `patch_tag`, `source_adapter`, `source_ref`, `imported_at`, `is_active`, `sha256` | 패치별 스냅샷 버전 및 활성 버전 전환·롤백 정본 |
-| `pal_species` | `version_id`, `pal_id`, `dex_no`, `dex_suffix`, `elements_json`, `combi_rank`, `combi_rank_order`, `self_breed_only`, `icon_path` | 종별 교배 계산 핵심 파라미터 및 포트레이트 아이콘 경로 |
+| `pal_species` | `version_id`, `pal_id`, `dex_no`, `dex_suffix`, `elements_json`, `combi_rank`, `combi_rank_order`, `self_breed_only`, `icon_path`, `food_amount`, `nocturnal`, `work_suitabilities_json`, `innate_passives_json`, `partner_skill_name_ko` | 종별 교배 계산 핵심 파라미터, 작업 적성 12종, 식사량, 야행성, 고유 패시브, 포트레이트 아이콘 경로 |
+| `passive_skills` | `version_id`, `passive_id`, `name_ko`, `name_en`, `desc_ko`, `rank` | 공식 패시브 스킬 목록 및 등급(무지개·골드·일반·부정) |
 | `pal_localizations` | `version_id`, `pal_id`, `locale`, `display_name` | 한국어(`ko`)·영어(`en`) 표시명 분리 저장 |
 | `special_combinations` | `version_id`, `parent_a_id`, `parent_b_id`, `child_id`, `gender_rule` | 일반 공식을 덮어쓰는 고유 교배 예외 |
 | `sync_runs` | `id`, `started_at`, `finished_at`, `source_adapter`, `status`, `diff_summary_json`, `error_message` | 수집·검증 실행 이력과 직전 버전 대비 diff 감사 로그 |
@@ -60,9 +61,10 @@
 
 | 타입 | 핵심 필드 | 설명 |
 |---|---|---|
-| `PalSpecies` | `id`, `dexNo`, `nameKo`, `nameEn`, `elements`, `combiRank`, `combiRankOrder`, `selfBreedOnly`, `iconUrl` | 팰 1종의 정적 메타데이터, 교배 순위, 포트레이트 아이콘 URL(`public/assets/pals/<id>.webp`, 미존재 시 `PalAvatar` 속성 엠블럼 폴백) |
+| `PalSpecies` | `id`, `dexNo`, `nameKo`, `nameEn`, `elements`, `combiRank`, `combiRankOrder`, `selfBreedOnly`, `iconUrl`, `foodAmount`, `nocturnal`, `workSuitabilities`, `innatePassiveIds`, `partnerSkillNameKo` | 팰 1종의 정적 메타데이터, 교배 순위, 작업 적성 12종, 식사량, 고유 패시브, 파트너 스킬, 포트레이트 아이콘 URL(`public/assets/pals/<id>.webp`, 미존재 시 `PalAvatar` 속성 엠블럼 폴백) |
+| `PassiveSkill` | `id`, `nameKo`, `nameEn`, `descKo`, `rank` | 공식 패시브 스킬(한/영 명칭 및 등급) |
 | `SpecialCombination` | `parentA`, `parentB`, `child`, `genderRule` | 일반 공식보다 우선하는 고유 교배 예외(`ANY`, `PARENT_A_MALE` 등) |
-| `BreedingDataset` | `version`, `sourceKind`, `generatedAt`, `sha256`, `species`, `specialCombinations` | `sourceKind`로 `fixture`(부트스트랩 시안)와 `published`(DB 발행 실데이터)를 명시 구분 |
+| `BreedingDataset` | `version`, `sourceKind`, `generatedAt`, `sha256`, `species`, `specialCombinations`, `passiveSkills` | `sourceKind`로 `fixture`(부트스트랩 시안)와 `published`(DB 발행 실데이터)를 명시 구분 |
 | `TransitionEdge` | `from`, `to`, `partners`, `hasSpecial`, `minPartnerDifficulty` | 종 `from`에서 파트너 목록 중 하나와 교배해 `to`를 만드는 압축 방향 간선 |
 
 - 사전 계산 그래프(`BreedingGraph`): 데이터 로드 시 `N`개 종의 모든 쌍을 1회 평가해 정방향 인접 리스트 `outEdges[u]`와 역방향 인접 리스트 `inEdges[v]`를 구축합니다. 약 287종 기준 약 41,000쌍 평가이므로 수 밀리초 내 구축이 완료됩니다.

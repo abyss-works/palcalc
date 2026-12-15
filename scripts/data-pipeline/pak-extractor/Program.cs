@@ -84,6 +84,17 @@ DumpDataTable("DT_PalCombiUnique", "DT_PalCombiUnique.json");
 DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_PalNameText_Common", "DT_PalNameText_ko.json");
 DumpDataTable("L10N/en/Pal/DataTable/Text/DT_PalNameText_Common", "DT_PalNameText_en.json");
 DumpDataTable("Pal/Content/Pal/DataTable/Text/DT_PalNameText_Common", "DT_PalNameText_default.json");
+DumpDataTable("DT_PassiveSkill_Main", "DT_PassiveSkill_Main.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_SkillNameText_Common", "DT_SkillNameText_ko.json");
+DumpDataTable("L10N/ko/Pal/DataTable/Text/DT_SkillDescText_Common", "DT_SkillDescText_ko.json");
+DumpDataTable("L10N/en/Pal/DataTable/Text/DT_SkillNameText_Common", "DT_SkillNameText_en.json");
+
+var skipIcons = args.Contains("--skip-icons", StringComparer.OrdinalIgnoreCase);
+if (skipIcons)
+{
+    Console.WriteLine("[pal-extractor] --skip-icons set; skipping WebP icon export.");
+    return;
+}
 
 var iconKeys = provider.Files.Keys
     .Where(k => k.Contains("/Texture/PalIcon/Normal/", StringComparison.OrdinalIgnoreCase)

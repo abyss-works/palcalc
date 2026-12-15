@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DiagnosticState } from "@/components/ui";
 import { fetchPublishedDataset } from "@/data/loader";
-import type { DatasetManifest, PalSpecies } from "@/data/schema";
+import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import {
   buildBreedingGraph,
   solveMultiTarget,
@@ -16,6 +16,7 @@ import type { WorkerResponse } from "./protocol";
 export interface UseBreedingWorkerReturn {
   ready: boolean;
   species: readonly PalSpecies[];
+  passiveSkills: readonly PassiveSkill[];
   manifest: DatasetManifest | null;
   result: MultiTargetResult | null;
   diagnostic: DiagnosticState;
@@ -47,6 +48,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
 
   const [ready, setReady] = useState(false);
   const [species, setSpecies] = useState<readonly PalSpecies[]>([]);
+  const [passiveSkills, setPassiveSkills] = useState<readonly PassiveSkill[]>([]);
   const [manifest, setManifest] = useState<DatasetManifest | null>(null);
   const [result, setResult] = useState<MultiTargetResult | null>(null);
   const [diagnostic, setDiagnostic] = useState<DiagnosticState>(INITIAL_DIAGNOSTIC);
@@ -80,6 +82,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
         for (const sp of dataset.species) map.set(sp.id, sp);
         speciesMapRef.current = map;
         setSpecies(dataset.species);
+        setPassiveSkills(dataset.passiveSkills);
         setManifest(m);
         setReady(true);
         setDiagnostic({
@@ -132,6 +135,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
           for (const sp of msg.species) map.set(sp.id, sp);
           speciesMapRef.current = map;
           setSpecies(msg.species);
+          setPassiveSkills(msg.passiveSkills);
           setManifest(msg.manifest);
           setReady(true);
           setDiagnostic({
@@ -310,6 +314,7 @@ export function useBreedingWorker(): UseBreedingWorkerReturn {
   return {
     ready,
     species,
+    passiveSkills,
     manifest,
     result,
     diagnostic,

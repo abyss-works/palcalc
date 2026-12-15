@@ -7,14 +7,17 @@ import {
 } from "@/components/workspace/workspace-state";
 import {
   clearRecentCombinations,
+  deleteCustomPreset,
   EMPTY_WORKSPACE_STATE,
   getHistorySnapshot,
+  getPresetsSnapshot,
   getWorkspaceSnapshot,
   HISTORY_STORAGE_KEY,
   MAX_RECENT_HISTORY,
   recordRecentCombination,
   removeRecentCombination,
   resetStorageCacheForTest,
+  saveCustomPreset,
   saveWorkspaceState,
   WORKSPACE_STORAGE_KEY,
 } from "@/components/workspace/workspace-storage";
@@ -212,6 +215,7 @@ describe("workspace localStorage persistence and recent history", () => {
       originIds: ["JetDragon", "Anubis"],
       targetIds: ["Umihebi"],
       excludedPalIds: ["SheepBall"],
+      desiredPassiveIds: ["CraftSpeed_up3", "CraftSpeed_up2", "Legend", "Vampire", "ExtraIgnored"],
       maxDepth: "3",
       depthSlack: "2",
     });
@@ -222,6 +226,7 @@ describe("workspace localStorage persistence and recent history", () => {
       originIds: ["JetDragon", "Anubis"],
       targetIds: ["Umihebi"],
       excludedPalIds: ["SheepBall"],
+      desiredPassiveIds: ["CraftSpeed_up3", "CraftSpeed_up2", "Legend", "Vampire"],
       maxDepth: "3",
       depthSlack: "2",
     });
@@ -267,5 +272,24 @@ describe("workspace localStorage persistence and recent history", () => {
     clearRecentCombinations();
     expect(getHistorySnapshot()).toHaveLength(0);
     expect(store.has(HISTORY_STORAGE_KEY)).toBe(false);
+  });
+
+  it("saves, deduplicates by name, restores, and deletes custom target presets", () => {
+    const saved = saveCustomPreset({
+      name: "목장 거점",
+      targetIds: ["CowPal", "ChickenPal", "SoldierBee"],
+      desiredPassiveIds: ["Vampire", "PAL_FullStomach_Down_3"],
+    });
+    expect(saved).not.toBeNull();
+    expect(getPresetsSnapshot()).toHaveLength(1);
+
+    resetStorageCacheForTest();
+    const restored = getPresetsSnapshot();
+    expect(restored[0]?.name).toBe("목장 거점");
+    expect(restored[0]?.targetIds).toEqual(["CowPal", "ChickenPal", "SoldierBee"]);
+    expect(restored[0]?.desiredPassiveIds).toEqual(["Vampire", "PAL_FullStomach_Down_3"]);
+
+    deleteCustomPreset(restored[0]!.id);
+    expect(getPresetsSnapshot()).toHaveLength(0);
   });
 });

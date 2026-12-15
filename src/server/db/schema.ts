@@ -34,8 +34,28 @@ export const palSpecies = sqliteTable(
       .notNull()
       .default(false),
     iconPath: text("icon_path"),
+    foodAmount: integer("food_amount").notNull().default(0),
+    nocturnal: integer("nocturnal", { mode: "boolean" }).notNull().default(false),
+    workSuitabilitiesJson: text("work_suitabilities_json").notNull().default("{}"),
+    innatePassivesJson: text("innate_passives_json").notNull().default("[]"),
+    partnerSkillNameKo: text("partner_skill_name_ko"),
   },
   (table) => [primaryKey({ columns: [table.versionId, table.palId] })],
+);
+
+export const passiveSkills = sqliteTable(
+  "passive_skills",
+  {
+    versionId: integer("version_id")
+      .notNull()
+      .references(() => gameVersions.id, { onDelete: "cascade" }),
+    skillId: text("skill_id").notNull(),
+    nameKo: text("name_ko").notNull(),
+    nameEn: text("name_en").notNull(),
+    descKo: text("desc_ko").notNull().default(""),
+    rank: integer("rank").notNull().default(1),
+  },
+  (table) => [primaryKey({ columns: [table.versionId, table.skillId] })],
 );
 
 export const palLocalizations = sqliteTable(

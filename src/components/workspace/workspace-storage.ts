@@ -9,8 +9,17 @@ export interface PersistedWorkspaceState {
   originIds: readonly string[];
   targetIds: readonly string[];
   excludedPalIds: readonly string[];
+  desiredPassiveIds: readonly string[];
   maxDepth: MaxDepthOption;
   depthSlack: DepthSlack;
+}
+
+export interface CustomTargetPreset {
+  id: string;
+  name: string;
+  targetIds: readonly string[];
+  desiredPassiveIds: readonly string[];
+  createdAt: number;
 }
 
 export interface RecentCombinationEntry {
@@ -27,7 +36,10 @@ export interface RecentCombinationEntry {
 
 export const WORKSPACE_STORAGE_KEY = "palcalc.workspace.v1";
 export const HISTORY_STORAGE_KEY = "palcalc.history.v1";
+export const PRESETS_STORAGE_KEY = "palcalc.presets.v1";
 export const MAX_RECENT_HISTORY = 8;
+export const MAX_DESIRED_PASSIVES = 4;
+export const MAX_CUSTOM_PRESETS = 20;
 
 const VALID_DEPTH_SLACKS = new Set<DepthSlack>(["0", "1", "2"]);
 const VALID_MAX_DEPTHS = new Set<MaxDepthOption>(["2", "3", "4", "5"]);
@@ -36,11 +48,13 @@ export const EMPTY_WORKSPACE_STATE: PersistedWorkspaceState = Object.freeze({
   originIds: Object.freeze([]),
   targetIds: Object.freeze([]),
   excludedPalIds: Object.freeze([]),
+  desiredPassiveIds: Object.freeze([]),
   maxDepth: "4",
   depthSlack: "1",
 });
 
 export const EMPTY_HISTORY: readonly RecentCombinationEntry[] = Object.freeze([]);
+export const EMPTY_PRESETS: readonly CustomTargetPreset[] = Object.freeze([]);
 
 function sanitizeIdList(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
@@ -78,6 +92,10 @@ export function sanitizeWorkspaceState(input: unknown): PersistedWorkspaceState 
     originIds: sanitizeIdList(obj.originIds),
     targetIds: sanitizeIdList(obj.targetIds),
     excludedPalIds: sanitizeIdList(obj.excludedPalIds),
+    desiredPassiveIds: sanitizeIdList(obj.desiredPassiveIds).slice(
+      0,
+      MAX_DESIRED_PASSIVES,
+    ),
     maxDepth,
     depthSlack,
   };
@@ -165,8 +183,12 @@ let lastWorkspaceSnapshot: PersistedWorkspaceState = EMPTY_WORKSPACE_STATE;
 let lastHistoryRaw: string | null = null;
 let lastHistorySnapshot: readonly RecentCombinationEntry[] = EMPTY_HISTORY;
 
+let lastPresetsRaw: string | null = null;
+let lastPresetsSnapshot: readonly CustomTargetPreset[] = EMPTY_PRESETS;
+
 const workspaceListeners = new Set<() => void>();
 const historyListeners = new Set<() => void>();
+const presetsListeners = new Set<() => void>();
 
 function notifyWorkspaceListeners() {
   for (const listener of workspaceListeners) listener();
@@ -174,6 +196,40 @@ function notifyWorkspaceListeners() {
 
 function notifyHistoryListeners() {
   for (const listener of historyListeners) listener();
+}
+
+function notifyPresetsListeners() {
+  for (const listener of presetsListeners) listener();
+}
+
+export function sanitizeCustomPresets(input: unknown): CustomTargetPreset[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  const out: CustomTargetPreset[] = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== "object") continue;
+    const obj = raw as Record<string, unknown>;
+    const id = typeof obj.id === "string" ? obj.id.trim() : "";
+    const name = typeof obj.name === "string" ? obj.name.trim() : "";
+    const targetIds = sanitizeIdList(obj.targetIds);
+    if (!id || !name || targetIds.length === 0 || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      name: name.slice(0, 40),
+      targetIds,
+      desiredPassiveIds: sanitizeIdList(obj.desiredPassiveIds).slice(
+        0,
+        MAX_DESIRED_PASSIVES,
+      ),
+      createdAt:
+        typeof obj.createdAt === "number" && Number.isFinite(obj.createdAt)
+          ? obj.createdAt
+          : 0,
+    });
+    if (out.length >= MAX_CUSTOM_PRESETS) break;
+  }
+  return out;
 }
 
 export function getWorkspaceSnapshot(): PersistedWorkspaceState {
@@ -232,6 +288,93 @@ export function getHistorySnapshot(): readonly RecentCombinationEntry[] {
 
 export function getServerHistorySnapshot(): readonly RecentCombinationEntry[] {
   return EMPTY_HISTORY;
+}
+
+export function getPresetsSnapshot(): readonly CustomTargetPreset[] {
+  const storage = getSafeStorage();
+  if (!storage) return EMPTY_PRESETS;
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(PRESETS_STORAGE_KEY);
+  } catch {
+    return EMPTY_PRESETS;
+  }
+  if (raw === lastPresetsRaw) {
+    return lastPresetsSnapshot;
+  }
+  lastPresetsRaw = raw;
+  if (!raw) {
+    lastPresetsSnapshot = EMPTY_PRESETS;
+    return lastPresetsSnapshot;
+  }
+  try {
+    lastPresetsSnapshot = sanitizeCustomPresets(JSON.parse(raw));
+  } catch {
+    lastPresetsSnapshot = EMPTY_PRESETS;
+  }
+  return lastPresetsSnapshot;
+}
+
+export function getServerPresetsSnapshot(): readonly CustomTargetPreset[] {
+  return EMPTY_PRESETS;
+}
+
+export function saveCustomPreset(input: {
+  name: string;
+  targetIds: readonly string[];
+  desiredPassiveIds?: readonly string[];
+}): CustomTargetPreset | null {
+  const name = input.name.trim().slice(0, 40);
+  const targetIds = sanitizeIdList(input.targetIds);
+  if (!name || targetIds.length === 0) return null;
+
+  const desiredPassiveIds = sanitizeIdList(input.desiredPassiveIds ?? []).slice(
+    0,
+    MAX_DESIRED_PASSIVES,
+  );
+  const current = getPresetsSnapshot();
+  const nextPreset: CustomTargetPreset = {
+    id: `preset-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    name,
+    targetIds,
+    desiredPassiveIds,
+    createdAt: Date.now(),
+  };
+  const nextList = [
+    nextPreset,
+    ...current.filter((item) => item.name !== name),
+  ].slice(0, MAX_CUSTOM_PRESETS);
+  const raw = JSON.stringify(nextList);
+
+  const storage = getSafeStorage();
+  if (storage) {
+    try {
+      storage.setItem(PRESETS_STORAGE_KEY, raw);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  lastPresetsRaw = raw;
+  lastPresetsSnapshot = nextList;
+  notifyPresetsListeners();
+  return nextPreset;
+}
+
+export function deleteCustomPreset(id: string): void {
+  const current = getPresetsSnapshot();
+  const nextList = current.filter((item) => item.id !== id);
+  const raw = JSON.stringify(nextList);
+  const storage = getSafeStorage();
+  if (storage) {
+    try {
+      storage.setItem(PRESETS_STORAGE_KEY, raw);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  lastPresetsRaw = raw;
+  lastPresetsSnapshot = nextList;
+  notifyPresetsListeners();
 }
 
 export function saveWorkspaceState(next: PersistedWorkspaceState): void {
@@ -333,6 +476,8 @@ export function resetStorageCacheForTest(): void {
   lastWorkspaceSnapshot = EMPTY_WORKSPACE_STATE;
   lastHistoryRaw = null;
   lastHistorySnapshot = EMPTY_HISTORY;
+  lastPresetsRaw = null;
+  lastPresetsSnapshot = EMPTY_PRESETS;
 }
 
 function subscribeWorkspace(listener: () => void): () => void {
@@ -371,6 +516,24 @@ function subscribeHistory(listener: () => void): () => void {
   };
 }
 
+function subscribePresets(listener: () => void): () => void {
+  presetsListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === PRESETS_STORAGE_KEY || e.key === null) {
+      listener();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    presetsListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
 export function usePersistedWorkspace(): PersistedWorkspaceState {
   return useSyncExternalStore(
     subscribeWorkspace,
@@ -384,5 +547,13 @@ export function useRecentCombinations(): readonly RecentCombinationEntry[] {
     subscribeHistory,
     getHistorySnapshot,
     getServerHistorySnapshot,
+  );
+}
+
+export function useCustomPresets(): readonly CustomTargetPreset[] {
+  return useSyncExternalStore(
+    subscribePresets,
+    getPresetsSnapshot,
+    getServerPresetsSnapshot,
   );
 }

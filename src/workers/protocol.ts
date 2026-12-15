@@ -1,4 +1,4 @@
-import type { DatasetManifest, PalSpecies } from "@/data/schema";
+import type { DatasetManifest, PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
   EngineProgress,
   MultiTargetRequest,
@@ -21,6 +21,7 @@ export type WorkerResponse =
       type: "INIT_READY";
       manifest: DatasetManifest;
       species: readonly PalSpecies[];
+      passiveSkills: readonly PassiveSkill[];
       graphBuildMs: number;
       totalEdges: number;
     }

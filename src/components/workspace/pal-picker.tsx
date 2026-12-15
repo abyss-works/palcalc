@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Button, CloseIcon, PalToken, SearchInput } from "@/components/ui";
-import type { PalSpecies } from "@/data/schema";
+import {
+  Button,
+  CloseIcon,
+  PalToken,
+  SearchInput,
+  WORK_SUITABILITIES,
+  WorkSuitabilityIcon,
+} from "@/components/ui";
+import type { PalSpecies, WorkSuitabilityId } from "@/data/schema";
 import { PAL_ELEMENTS, type PalElementId } from "@/design-system/tokens";
 
 export interface PalPickerProps {
@@ -26,6 +33,7 @@ export function PalPicker({
 }: PalPickerProps) {
   const [query, setQuery] = useState("");
   const [elementFilter, setElementFilter] = useState<PalElementId | "all">("all");
+  const [workFilter, setWorkFilter] = useState<WorkSuitabilityId | "all">("all");
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -43,9 +51,12 @@ export function PalPicker({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return species.filter((sp) => {
+    const list = species.filter((sp) => {
       if (disabledSet.has(sp.id)) return false;
       if (elementFilter !== "all" && !sp.elements.includes(elementFilter)) {
+        return false;
+      }
+      if (workFilter !== "all" && (sp.workSuitabilities[workFilter] ?? 0) < 1) {
         return false;
       }
       if (!q) return true;
@@ -56,11 +67,22 @@ export function PalPicker({
         sp.id.toLowerCase().includes(q)
       );
     });
-  }, [species, disabledSet, elementFilter, query]);
+    if (workFilter !== "all") {
+      return [...list].sort((a, b) => {
+        const lvDiff =
+          (b.workSuitabilities[workFilter] ?? 0) -
+          (a.workSuitabilities[workFilter] ?? 0);
+        if (lvDiff !== 0) return lvDiff;
+        return a.foodAmount - b.foodAmount;
+      });
+    }
+    return list;
+  }, [species, disabledSet, elementFilter, workFilter, query]);
 
   const resetFilters = () => {
     setQuery("");
     setElementFilter("all");
+    setWorkFilter("all");
   };
 
   return (
@@ -145,6 +167,41 @@ export function PalPicker({
                   ].join(" ")}
                 >
                   {el.labelKo}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setWorkFilter("all")}
+              className={[
+                "shrink-0 px-2 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer",
+                workFilter === "all"
+                  ? "bg-[var(--accent-signal)] text-[var(--ink-inverse)] font-semibold"
+                  : "bg-[var(--surface-input)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]",
+              ].join(" ")}
+            >
+              적성 전체
+            </button>
+            {WORK_SUITABILITIES.map((work) => {
+              const active = workFilter === work.id;
+              return (
+                <button
+                  key={work.id}
+                  type="button"
+                  onClick={() => setWorkFilter(active ? "all" : work.id)}
+                  aria-label={`${work.labelKo} 필터`}
+                  className={[
+                    "shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium transition-colors cursor-pointer border",
+                    active
+                      ? "bg-[var(--surface-raised)] text-[var(--ink-primary)] border-[var(--accent-signal)]"
+                      : "bg-[var(--surface-input)] text-[var(--ink-secondary)] border-transparent hover:text-[var(--ink-primary)]",
+                  ].join(" ")}
+                >
+                  <WorkSuitabilityIcon id={work.id} size={13} active={active} />
+                  <span>{work.labelKo}</span>
                 </button>
               );
             })}

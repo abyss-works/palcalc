@@ -28,6 +28,7 @@ export interface PalTokenProps {
   statusBadge?: ReactNode;
   selected?: boolean;
   onSelect?: () => void;
+  onInspect?: () => void;
   onRemove?: () => void;
 }
 
@@ -63,6 +64,7 @@ export function PalToken({
   statusBadge,
   selected = false,
   onSelect,
+  onInspect,
   onRemove,
 }: PalTokenProps) {
   const interactive = Boolean(onSelect);
@@ -119,6 +121,19 @@ export function PalToken({
           </span>
         ) : null}
         {statusBadge}
+        {onInspect ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInspect();
+            }}
+            aria-label={`${nameKo} 상세 정보`}
+            className="px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[11px] font-medium text-[var(--ink-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--ink-primary)] cursor-pointer"
+          >
+            정보
+          </button>
+        ) : null}
         {onRemove ? (
           <button
             type="button"

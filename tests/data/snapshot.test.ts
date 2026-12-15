@@ -43,4 +43,23 @@ describe("published breeding snapshot", () => {
       expect(fs.statSync(iconPath).size).toBeGreaterThan(100);
     }
   });
+
+  it("includes work suitabilities, food amount, ranch pals, and official passive skills", () => {
+    const dataset = BreedingDatasetSchema.parse(
+      JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8")),
+    );
+
+    const ranchPals = dataset.species.filter(
+      (sp) => (sp.workSuitabilities.farming ?? 0) >= 1,
+    );
+    expect(ranchPals.length).toBeGreaterThanOrEqual(20);
+
+    const withFood = dataset.species.filter((sp) => sp.foodAmount > 0);
+    expect(withFood.length).toBeGreaterThanOrEqual(250);
+
+    expect(dataset.passiveSkills.length).toBeGreaterThanOrEqual(50);
+    const passiveMap = new Map(dataset.passiveSkills.map((p) => [p.id, p]));
+    expect(passiveMap.get("Legend")?.nameKo).toBe("전설");
+    expect(passiveMap.get("CraftSpeed_up2")?.nameKo).toBe("장인 기질");
+  });
 });

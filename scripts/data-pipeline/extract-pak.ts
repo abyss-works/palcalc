@@ -54,6 +54,10 @@ async function main() {
     process.exit(build.status ?? 1);
   }
 
+  const skipIcons = process.argv.includes("--skip-icons");
+  const containerArgs = ["/paks", "/out"];
+  if (skipIcons) containerArgs.push("--skip-icons");
+
   console.log(`[data:extract] Extracting from ${pakDir} -> ${outDir}...`);
   const run = spawnSync(
     "docker",
@@ -65,8 +69,7 @@ async function main() {
       "-v",
       `${outDir}:/out`,
       "palcalc-pak-extractor",
-      "/paks",
-      "/out",
+      ...containerArgs,
     ],
     { stdio: "inherit" },
   );

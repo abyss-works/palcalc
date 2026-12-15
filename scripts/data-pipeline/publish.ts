@@ -7,13 +7,16 @@ import {
   DatasetManifestSchema,
   type GenderRule,
   type PalSpecies,
+  type PassiveSkill,
   type SpecialCombination,
+  type WorkSuitabilityId,
 } from "../../src/data/schema.ts";
 import type { PalElementId } from "../../src/design-system/tokens.ts";
 import {
   gameVersions,
   palLocalizations,
   palSpecies,
+  passiveSkills,
   specialCombinations,
 } from "../../src/server/db/schema.ts";
 import { openPipelineDb } from "./db.ts";
@@ -74,6 +77,10 @@ async function main() {
       .select()
       .from(specialCombinations)
       .where(eq(specialCombinations.versionId, active.id));
+    const psRows = await db
+      .select()
+      .from(passiveSkills)
+      .where(eq(passiveSkills.versionId, active.id));
 
     const koByPal = new Map<string, string>();
     const enByPal = new Map<string, string>();
@@ -122,6 +129,13 @@ async function main() {
           selfBreedOnly: r.selfBreedOnly,
           uniqueOnly: r.uniqueOnly,
           iconUrl,
+          foodAmount: r.foodAmount,
+          nocturnal: r.nocturnal,
+          workSuitabilities: JSON.parse(
+            r.workSuitabilitiesJson,
+          ) as Partial<Record<WorkSuitabilityId, number>>,
+          innatePassiveIds: JSON.parse(r.innatePassivesJson) as string[],
+          partnerSkillNameKo: r.partnerSkillNameKo ?? undefined,
         };
       })
       .sort(
@@ -145,9 +159,20 @@ async function main() {
           a.parentB.localeCompare(b.parentB),
       );
 
+    const passiveList: PassiveSkill[] = psRows
+      .map((r) => ({
+        id: r.skillId,
+        nameKo: r.nameKo,
+        nameEn: r.nameEn,
+        descKo: r.descKo,
+        rank: r.rank,
+      }))
+      .sort((a, b) => b.rank - a.rank || a.nameKo.localeCompare(b.nameKo, "ko"));
+
     const canonicalPayload = JSON.stringify({
       species,
       specialCombinations: specials,
+      passiveSkills: passiveList,
     });
     const sha256 = crypto
       .createHash("sha256")
@@ -163,6 +188,7 @@ async function main() {
       sha256,
       species,
       specialCombinations: specials,
+      passiveSkills: passiveList,
     });
 
     const golden = runGoldenChecks(dataset);

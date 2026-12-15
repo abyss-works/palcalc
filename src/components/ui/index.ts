@@ -52,3 +52,12 @@ export {
 } from "./pal-token";
 export { GraphSkeleton, SkeletonLine, TableSkeleton } from "./skeleton";
 export { Tabs, type TabItem } from "./tabs";
+export {
+  FoodAmountMeter,
+  PassiveTierBadge,
+  WORK_SUITABILITIES,
+  WORK_SUITABILITY_MAP,
+  WorkSuitabilityIcon,
+  WorkSuitabilityStrip,
+  type WorkSuitabilityMeta,
+} from "./work-icons";

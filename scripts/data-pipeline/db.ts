@@ -65,7 +65,32 @@ export async function openPipelineDb(dbPath = DEFAULT_DB_PATH) {
       diff_summary_json TEXT NOT NULL,
       error_message TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS passive_skills (
+      version_id INTEGER NOT NULL REFERENCES game_versions(id) ON DELETE CASCADE,
+      skill_id TEXT NOT NULL,
+      name_ko TEXT NOT NULL,
+      name_en TEXT NOT NULL,
+      desc_ko TEXT NOT NULL DEFAULT '',
+      rank INTEGER NOT NULL DEFAULT 1,
+      PRIMARY KEY (version_id, skill_id)
+    );
   `);
+
+  const info = await client.execute("PRAGMA table_info(pal_species)");
+  const existingCols = new Set(info.rows.map((r) => String(r.name)));
+  const migrations: Array<[string, string]> = [
+    ["food_amount", "ALTER TABLE pal_species ADD COLUMN food_amount INTEGER NOT NULL DEFAULT 0"],
+    ["nocturnal", "ALTER TABLE pal_species ADD COLUMN nocturnal INTEGER NOT NULL DEFAULT 0"],
+    ["work_suitabilities_json", "ALTER TABLE pal_species ADD COLUMN work_suitabilities_json TEXT NOT NULL DEFAULT '{}'"],
+    ["innate_passives_json", "ALTER TABLE pal_species ADD COLUMN innate_passives_json TEXT NOT NULL DEFAULT '[]'"],
+    ["partner_skill_name_ko", "ALTER TABLE pal_species ADD COLUMN partner_skill_name_ko TEXT"],
+  ];
+  for (const [col, sql] of migrations) {
+    if (!existingCols.has(col)) {
+      await client.execute(sql);
+    }
+  }
 
   const db = drizzle(client, { schema });
   return { db, client };

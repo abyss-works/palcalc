@@ -12,11 +12,37 @@ export const PalElementSchema = z.enum([
   "dragon",
 ]);
 
+export const WORK_SUITABILITY_IDS = [
+  "kindling",
+  "watering",
+  "planting",
+  "electricity",
+  "handiwork",
+  "gathering",
+  "lumbering",
+  "mining",
+  "medicine",
+  "cooling",
+  "transporting",
+  "farming",
+] as const;
+
+export const WorkSuitabilityIdSchema = z.enum(WORK_SUITABILITY_IDS);
+export type WorkSuitabilityId = z.infer<typeof WorkSuitabilityIdSchema>;
+
 export const GenderRuleSchema = z.enum([
   "ANY",
   "PARENT_A_MALE_PARENT_B_FEMALE",
   "PARENT_A_FEMALE_PARENT_B_MALE",
 ]);
+
+export const PassiveSkillSchema = z.object({
+  id: z.string().min(1),
+  nameKo: z.string().min(1),
+  nameEn: z.string().min(1),
+  descKo: z.string().default(""),
+  rank: z.number().int(),
+});
 
 export const PalSpeciesSchema = z.object({
   id: z.string().min(1),
@@ -31,6 +57,13 @@ export const PalSpeciesSchema = z.object({
   selfBreedOnly: z.boolean(),
   uniqueOnly: z.boolean(),
   iconUrl: z.string().optional(),
+  foodAmount: z.number().int().min(0).max(10).default(0),
+  nocturnal: z.boolean().default(false),
+  workSuitabilities: z
+    .partialRecord(WorkSuitabilityIdSchema, z.number().int().min(1).max(5))
+    .default({}),
+  innatePassiveIds: z.array(z.string()).default([]),
+  partnerSkillNameKo: z.string().optional(),
 });
 
 export const SpecialCombinationSchema = z.object({
@@ -49,6 +82,7 @@ export const BreedingDatasetSchema = z.object({
   sha256: z.string().min(1),
   species: z.array(PalSpeciesSchema).min(1),
   specialCombinations: z.array(SpecialCombinationSchema),
+  passiveSkills: z.array(PassiveSkillSchema).default([]),
 });
 
 export const DatasetManifestSchema = z.object({
@@ -64,6 +98,7 @@ export const DatasetManifestSchema = z.object({
 });
 
 export type PalSpecies = z.infer<typeof PalSpeciesSchema>;
+export type PassiveSkill = z.infer<typeof PassiveSkillSchema>;
 export type SpecialCombination = z.infer<typeof SpecialCombinationSchema>;
 export type GenderRule = z.infer<typeof GenderRuleSchema>;
 export type BreedingDataset = z.infer<typeof BreedingDatasetSchema>;

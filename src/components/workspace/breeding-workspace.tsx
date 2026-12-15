@@ -12,6 +12,7 @@ import {
   MetricChip,
   PalAvatar,
   PalToken,
+  PassiveTierBadge,
   RefreshIcon,
   SegmentedControl,
   StatusIcon,
@@ -20,7 +21,7 @@ import {
   type SegmentedOption,
   type TabItem,
 } from "@/components/ui";
-import type { PalSpecies } from "@/data/schema";
+import type { PalSpecies, PassiveSkill } from "@/data/schema";
 import type {
   BridgeHubCandidate,
   ChainedTargetInfo,
@@ -33,14 +34,21 @@ import {
   type GraphEdgeItem,
   type GraphNodeItem,
 } from "./lineage-graph";
+import { PalDetailOverlay } from "./pal-detail-overlay";
 import { PalPicker } from "./pal-picker";
+import { PassivePicker } from "./passive-picker";
+import { PresetModal } from "./preset-modal";
 import { getTargetSummary, isResultMatchingInputs } from "./workspace-state";
 import {
   clearRecentCombinations,
+  deleteCustomPreset,
+  MAX_DESIRED_PASSIVES,
   recordRecentCombination,
   removeRecentCombination,
+  saveCustomPreset,
   saveWorkspaceState,
   updateWorkspaceState,
+  useCustomPresets,
   usePersistedWorkspace,
   useRecentCombinations,
   type DepthSlack,
@@ -225,12 +233,28 @@ function buildSingleRouteGraph(
 }
 
 export function BreedingWorkspace() {
-  const { ready, species, result, diagnostic, solve, clearResult, retryInit } =
-    useBreedingWorker();
+  const {
+    ready,
+    species,
+    passiveSkills,
+    result,
+    diagnostic,
+    solve,
+    clearResult,
+    retryInit,
+  } = useBreedingWorker();
 
   const persisted = usePersistedWorkspace();
   const recentHistory = useRecentCombinations();
-  const { originIds, targetIds, excludedPalIds, depthSlack, maxDepth } = persisted;
+  const customPresets = useCustomPresets();
+  const {
+    originIds,
+    targetIds,
+    excludedPalIds,
+    desiredPassiveIds,
+    depthSlack,
+    maxDepth,
+  } = persisted;
 
   const [activeTab, setActiveTab] = useState<PlanTab>("min-steps");
   const [selectedPlanIdx, setSelectedPlanIdx] = useState<number>(0);
@@ -238,6 +262,9 @@ export function BreedingWorkspace() {
   const [selectedSingleTargetId, setSelectedSingleTargetId] =
     useState<string>("");
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
+  const [presetModalOpen, setPresetModalOpen] = useState(false);
+  const [passivePickerOpen, setPassivePickerOpen] = useState(false);
+  const [inspectedPalId, setInspectedPalId] = useState<string | null>(null);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
 
   const speciesById = useMemo(() => {
@@ -245,6 +272,12 @@ export function BreedingWorkspace() {
     for (const sp of species) map.set(sp.id, sp);
     return map;
   }, [species]);
+
+  const passiveById = useMemo(() => {
+    const map = new Map<string, PassiveSkill>();
+    for (const p of passiveSkills) map.set(p.id, p);
+    return map;
+  }, [passiveSkills]);
 
   const triggerSolve = useCallback(() => {
     if (!ready) return;
@@ -408,7 +441,11 @@ export function BreedingWorkspace() {
         render: (row) => {
           const sp = speciesById.get(row.bridgeId);
           return (
-            <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setInspectedPalId(row.bridgeId)}
+              className="flex items-center gap-2 min-w-0 text-left hover:underline cursor-pointer"
+            >
               <PalAvatar
                 nameKo={sp?.nameKo ?? row.bridgeId}
                 elements={sp?.elements ?? ["neutral"]}
@@ -423,7 +460,7 @@ export function BreedingWorkspace() {
                   {sp?.dexNo ?? "#???"}
                 </div>
               </div>
-            </div>
+            </button>
           );
         },
       },
@@ -503,6 +540,7 @@ export function BreedingWorkspace() {
       originIds: entry.originIds,
       targetIds: entry.targetIds,
       excludedPalIds: entry.excludedPalIds,
+      desiredPassiveIds,
       maxDepth: entry.maxDepth,
       depthSlack: entry.depthSlack,
     });
@@ -546,6 +584,7 @@ export function BreedingWorkspace() {
                 combiRank={sp?.combiRank}
                 roleVariant="origin"
                 density="row"
+                onInspect={() => setInspectedPalId(oid)}
                 onRemove={() =>
                   updateWorkspaceState((prev) => ({
                     ...prev,
@@ -612,6 +651,7 @@ export function BreedingWorkspace() {
                     setActiveTab("single-route");
                   }
                 }}
+                onInspect={() => setInspectedPalId(tid)}
                 onRemove={() =>
                   updateWorkspaceState((prev) => ({
                     ...prev,
@@ -621,18 +661,66 @@ export function BreedingWorkspace() {
               />
             );
           })}
-          {targetIds.length === 0 && (
-            <div className="pt-1">
+          <div className="pt-1 flex items-center gap-1.5">
+            {targetIds.length === 0 && (
               <Button
                 variant="secondary"
                 size="sm"
-                className="w-full"
+                className="flex-1"
                 onClick={() => setPickerTarget("targets")}
                 disabled={!ready}
               >
                 + 목표 팰 추가
               </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              className={targetIds.length === 0 ? "flex-1" : "w-full"}
+              onClick={() => setPresetModalOpen(true)}
+              disabled={!ready}
+            >
+              목표 프리셋
+            </Button>
+          </div>
+        </div>
+      </AccordionSection>
+
+      <AccordionSection
+        title="전승 패시브"
+        countText={`${desiredPassiveIds.length}/${MAX_DESIRED_PASSIVES}`}
+        defaultOpen
+        actionLabel="+ 선택"
+        onAction={() => {
+          if (ready) setPassivePickerOpen(true);
+        }}
+      >
+        <div className="pt-1 space-y-2">
+          {desiredPassiveIds.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {desiredPassiveIds.map((pid) => {
+                const p = passiveById.get(pid);
+                if (!p) return null;
+                return (
+                  <PassiveTierBadge
+                    key={pid}
+                    passive={p}
+                    onRemove={() =>
+                      updateWorkspaceState((prev) => ({
+                        ...prev,
+                        desiredPassiveIds: prev.desiredPassiveIds.filter(
+                          (id) => id !== pid,
+                        ),
+                      }))
+                    }
+                  />
+                );
+              })}
             </div>
+          ) : (
+            <p className="text-[12px] text-[var(--ink-muted)]">
+              출발 팰에서 이어갈 패시브를 최대 {MAX_DESIRED_PASSIVES}개 기록할 수 있습니다.
+            </p>
           )}
         </div>
       </AccordionSection>
@@ -980,6 +1068,14 @@ export function BreedingWorkspace() {
                       >
                         목표 팰 선택
                       </Button>
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        onClick={() => setPresetModalOpen(true)}
+                        disabled={!ready}
+                      >
+                        작업 프리셋 (목장 등)
+                      </Button>
                     </div>
                     {recentHistory.length > 0 && (
                       <div className="w-full max-w-[520px] pt-4 border-t border-[var(--border-subtle)] text-left space-y-2">
@@ -1039,14 +1135,24 @@ export function BreedingWorkspace() {
                     <p className="text-[14px] text-[var(--ink-secondary)]">
                       목표 팰을 선택하면 교배 경로와 공통 중간 팰을 계산합니다.
                     </p>
-                    <Button
-                      variant="primary"
-                      size="md"
-                      onClick={() => setPickerTarget("targets")}
-                      disabled={!ready}
-                    >
-                      목표 팰 선택
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Button
+                        variant="primary"
+                        size="md"
+                        onClick={() => setPickerTarget("targets")}
+                        disabled={!ready}
+                      >
+                        목표 팰 선택
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        onClick={() => setPresetModalOpen(true)}
+                        disabled={!ready}
+                      >
+                        작업 프리셋
+                      </Button>
+                    </div>
                   </div>
                 ) : activeTab === "hub-ranking" ? (
                   activeResult && activeResult.bridgeHubs.length > 0 ? (
@@ -1121,6 +1227,7 @@ export function BreedingWorkspace() {
                           density="row"
                           roleVariant={opt.isSpecial ? "bridge" : "partner"}
                           rightText={genderLabel}
+                          onInspect={() => setInspectedPalId(opt.partnerId)}
                         />
                       );
                     })}
@@ -1166,6 +1273,56 @@ export function BreedingWorkspace() {
           mode="multi"
           onSelect={toggleExcluded}
           onClose={() => setPickerTarget(null)}
+        />
+      )}
+      {presetModalOpen && (
+        <PresetModal
+          species={species}
+          passiveById={passiveById}
+          currentTargetIds={targetIds}
+          currentPassiveIds={desiredPassiveIds}
+          customPresets={customPresets}
+          onApplyTargets={(nextTargets, nextPassives) => {
+            updateWorkspaceState((prev) => ({
+              ...prev,
+              targetIds: nextTargets,
+              desiredPassiveIds:
+                nextPassives !== undefined ? nextPassives : prev.desiredPassiveIds,
+            }));
+          }}
+          onSaveCustomPreset={(name) => {
+            saveCustomPreset({
+              name,
+              targetIds,
+              desiredPassiveIds,
+            });
+          }}
+          onDeleteCustomPreset={deleteCustomPreset}
+          onClose={() => setPresetModalOpen(false)}
+        />
+      )}
+      {passivePickerOpen && (
+        <PassivePicker
+          passiveSkills={passiveSkills}
+          selectedIds={desiredPassiveIds}
+          onChange={(nextIds) =>
+            updateWorkspaceState((prev) => ({
+              ...prev,
+              desiredPassiveIds: nextIds,
+            }))
+          }
+          onClose={() => setPassivePickerOpen(false)}
+        />
+      )}
+      {inspectedPalId && speciesById.get(inspectedPalId) && (
+        <PalDetailOverlay
+          pal={speciesById.get(inspectedPalId)!}
+          passiveById={passiveById}
+          isOrigin={originIds.includes(inspectedPalId)}
+          isTarget={targetIds.includes(inspectedPalId)}
+          onToggleOrigin={toggleOrigin}
+          onToggleTarget={toggleTarget}
+          onClose={() => setInspectedPalId(null)}
         />
       )}
     </div>
