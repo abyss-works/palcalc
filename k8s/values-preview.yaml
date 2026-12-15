@@ -1,0 +1,52 @@
+app: palcalc
+environment: preview
+replicas: 1
+
+image:
+  repository: ghcr.io/abyss-works/palcalc
+  tag: git-initial
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+startupProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 24
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+env:
+  - name: NODE_ENV
+    value: production
+  - name: PORT
+    value: "3000"
+  - name: HOSTNAME
+    value: "0.0.0.0"
+
+ingress:
+  enabled: true
+  className: nginx
+  host: pal-preview.abyssworks.dev
+  tls:
+    enabled: true
+    issuerName: cloudflare-dns01
+    issuerKind: ClusterIssuer
+
+database:
+  cnpg:
+    enabled: false
