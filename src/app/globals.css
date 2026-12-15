@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-rail: var(--surface-rail);
+  --color-panel: var(--surface-panel);
+  --color-raised: var(--surface-raised);
+  --color-bridge-surface: var(--surface-bridge);
+  --color-input-bg: var(--surface-input);
+
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
+
+  --color-bridge: var(--accent-bridge);
+  --color-bridge-hover: var(--accent-bridge-hover);
+  --color-bridge-active: var(--accent-bridge-active);
+  --color-bridge-tint: var(--accent-bridge-tint);
+
+  --color-signal: var(--accent-signal);
+  --color-signal-hover: var(--accent-signal-hover);
+  --color-signal-tint: var(--accent-signal-tint);
+
+  --color-status-ok: var(--status-ok);
+  --color-status-running: var(--status-running);
+  --color-status-warn: var(--status-warn);
+  --color-status-error: var(--status-error);
+
+  --font-sans: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  caret-color: var(--accent-signal);
+}
+
+::selection {
+  background-color: rgba(56, 189, 248, 0.28);
+  color: var(--ink-primary);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Custom subtle dark scrollbars matching the Paldeck surface */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) var(--surface-canvas);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--surface-canvas);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: var(--radius-xs);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dot-matrix grid strictly reserved for the interactive lineage DAG canvas */
+.dag-grid-bg {
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(circle at 1px 1px, #21304c 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes palcalc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes palcalc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-status-pulse {
+  animation: palcalc-pulse 1.4s var(--ease-out-expo) infinite;
+}
+
+.animate-spin-crisp {
+  animation: palcalc-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

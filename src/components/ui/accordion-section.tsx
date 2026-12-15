@@ -1,0 +1,63 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { ChevronIcon } from "./icons";
+
+export interface AccordionSectionProps {
+  title: string;
+  countText?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}
+
+export function AccordionSection({
+  title,
+  countText,
+  actionLabel,
+  onAction,
+  defaultOpen = true,
+  children,
+}: AccordionSectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const contentId = useId();
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={() => setOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 text-left py-0.5 text-[13px] font-bold text-[var(--ink-primary)] hover:text-[var(--accent-signal-hover)] transition-colors duration-150 cursor-pointer"
+        >
+          <ChevronIcon
+            size={14}
+            direction={open ? "down" : "right"}
+            className="text-[var(--ink-muted)]"
+          />
+          <span>{title}</span>
+          {countText ? (
+            <span className="font-mono tabular-nums text-[12px] font-medium text-[var(--ink-muted)] ml-0.5">
+              {countText}
+            </span>
+          ) : null}
+        </button>
+
+        {actionLabel && onAction ? (
+          <button
+            type="button"
+            onClick={onAction}
+            className="text-[12px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-raised)] transition-colors duration-150 cursor-pointer"
+          >
+            {actionLabel}
+          </button>
+        ) : null}
+      </div>
+
+      {open ? <div id={contentId}>{children}</div> : null}
+    </section>
+  );
+}

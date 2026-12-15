@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T05:44:00.000Z",
+  "title": "Design System: palcalc — Paldeck Nocturne Atlas",
+  "extensions": {
+    "colorMeta": {
+      "surface-canvas": {
+        "role": "neutral",
+        "displayName": "Nocturne Canvas",
+        "canonical": "#0b101c",
+        "tonalRamp": ["#060911", "#0b101c", "#111829", "#162033", "#1d2940", "#314261", "#8496b0", "#f1f5f9"]
+      },
+      "accent-bridge": {
+        "role": "primary",
+        "displayName": "Pal-Sphere Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#2a2010", "#523608", "#925b0a", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fef3c7"]
+      },
+      "accent-signal": {
+        "role": "secondary",
+        "displayName": "Pal-Cyan Signal",
+        "canonical": "#38bdf8",
+        "tonalRamp": ["#0b253a", "#103a59", "#0369a1", "#0284c7", "#38bdf8", "#7dd3fc", "#bae6fd", "#e0f2fe"]
+      },
+      "status-ok": {
+        "role": "tertiary",
+        "displayName": "Status Ready Emerald",
+        "canonical": "#10b981",
+        "tonalRamp": ["#072b24", "#0c4236", "#115e49", "#059669", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+      },
+      "status-error": {
+        "role": "tertiary",
+        "displayName": "Status Unreachable Rose",
+        "canonical": "#f43f5e",
+        "tonalRamp": ["#2d0d19", "#4c0519", "#881337", "#be123c", "#f43f5e", "#fb7185", "#fda4af", "#ffe4e6"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Catalog page title and major view headers." },
+      "headline": { "displayName": "Headline", "purpose": "Active workspace plan heading." },
+      "title": { "displayName": "Title", "purpose": "Panel titles, accordion headers, Pal names, and buttons." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, diagnostics, and recovery hints." },
+      "label": { "displayName": "Label", "purpose": "Form labels, table headers, and status pills." },
+      "mono-data": { "displayName": "Tabular Telemetry", "purpose": "Dex numbers, CombiRank, depths, and ms timings." }
+    },
+    "shadows": [
+      {
+        "name": "shadow-overlay",
+        "value": "0 12px 28px rgba(3, 7, 18, 0.55)",
+        "purpose": "Floating popovers and overlays only; resting surfaces stay flat with 1px borders."
+      }
+    ],
+    "motion": [
+      { "name": "duration-fast", "value": "150ms", "purpose": "Button, row hover, tab, and chip state transitions." },
+      { "name": "duration-normal", "value": "220ms", "purpose": "Panel reveal and progress bar updates." },
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Crisp state transitions honoring prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pal-Sphere Amber primary CTA for recalculating 1:N breeding trees.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.2 8a5.2 5.2 0 1 1-1.4-3.6\"/><path d=\"M13.4 2.8v2.9h-2.9\"/></svg><span>1:N 교배 트리 재계산</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-sm, 6px); background: var(--accent-bridge, #f59e0b); color: var(--ink-inverse, #090e1a); font-size: 13px; font-weight: 700; cursor: pointer; transition: background 150ms; } .ds-btn-primary:hover { background: var(--accent-bridge-hover, #fbbf24); } .ds-btn-primary:active { background: var(--accent-bridge-active, #d97706); } .ds-btn-primary:focus-visible { outline: 2px solid var(--border-focus, #38bdf8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Flat slate secondary button for auxiliary actions and drawer toggles.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">진단 상세</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid var(--border-default, #314261); border-radius: var(--radius-sm, 6px); background: var(--surface-panel, #162033); color: var(--ink-primary, #f1f5f9); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 150ms, border-color 150ms; } .ds-btn-secondary:hover { background: var(--surface-raised, #1d2940); border-color: var(--border-strong, #4a6085); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--border-focus, #38bdf8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Element Badge",
+      "kind": "chip",
+      "refersTo": "el-fire",
+      "description": "Palworld elemental badge with authored 1.75px SVG emblem and tinted full border.",
+      "html": "<span class=\"ds-el-badge\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 2C9.5 4.8 12 6 12 9.2a4 4 0 1 1-8 0c0-2 1.2-3.4 2.4-4.7.1 1.3.8 2 1.7 2.2C7.8 5 7.9 3.4 8.5 2Z\"/></svg><span>화염</span></span>",
+      "css": ".ds-el-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--radius-xs, 4px); border: 1px solid var(--el-fire-border, #9a3412); background: var(--el-fire-bg, #31170c); color: var(--el-fire-fg, #fb923c); font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Status Lamp",
+      "kind": "chip",
+      "refersTo": "status-ok",
+      "description": "Zero-DevTools engine telemetry pill showing status dot, label, and tabular latency.",
+      "html": "<span class=\"ds-status-lamp\"><span class=\"ds-lamp-dot\"></span><span>Worker 완료</span><span class=\"ds-lamp-metric\">18ms</span></span>",
+      "css": ".ds-status-lamp { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-xs, 4px); border: 1px solid var(--status-ok-border, #115e49); background: var(--status-ok-bg, #072b24); color: var(--status-ok-ink, #6ee7b7); font-size: 12px; font-weight: 500; } .ds-lamp-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--status-ok, #10b981); } .ds-lamp-metric { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; }"
+    },
+    {
+      "name": "Pal Token Compact Row",
+      "kind": "custom",
+      "refersTo": "pal-token-row",
+      "description": "Borderless icon-first matte row for target and 2-column partner lists.",
+      "html": "<div class=\"ds-pal-row\"><div class=\"ds-pal-left\"><span class=\"ds-pal-avatar\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.2 12.2 6.5 4.8l2.7 4.4 1.6-2.4 3 5.4H2.2Z\"/></svg></span><div><div class=\"ds-pal-title\"><span class=\"ds-pal-dex\">#100</span><span>아누비스</span></div><div class=\"ds-pal-sub\">땅</div></div></div><span class=\"ds-pal-right\">2단계</span></div>",
+      "css": ".ds-pal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink-primary, #f1f5f9); transition: background 150ms; cursor: pointer; } .ds-pal-row:hover { background: var(--surface-raised, #1d2940); } .ds-pal-left { display: flex; align-items: center; gap: 10px; } .ds-pal-avatar { width: 24px; height: 24px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: var(--el-ground-bg, #2b1d0d); color: var(--el-ground-fg, #d99b52); } .ds-pal-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; } .ds-pal-dex { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--ink-muted, #8496b0); } .ds-pal-sub { font-size: 12px; color: var(--ink-secondary, #b4c2d6); } .ds-pal-right { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-secondary, #b4c2d6); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "High-contrast dark search field for Korean, English, and dex number lookup.",
+      "html": "<div class=\"ds-input-wrap\"><svg class=\"ds-input-ico\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"7.2\" cy=\"7.2\" r=\"4.7\"/><path d=\"m10.7 10.7 3 3\"/></svg><input class=\"ds-input\" type=\"text\" placeholder=\"목적지 검색 (#100, 아누비스)\" /></div>",
+      "css": ".ds-input-wrap { position: relative; display: flex; align-items: center; width: 260px; } .ds-input-ico { position: absolute; left: 12px; color: var(--ink-muted, #8496b0); pointer-events: none; } .ds-input { width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--border-default, #314261); background: var(--surface-input, #0d1422); color: var(--ink-primary, #f1f5f9); font-size: 13px; transition: border-color 150ms; } .ds-input::placeholder { color: var(--ink-muted, #8496b0); } .ds-input:hover { border-color: var(--border-strong, #4a6085); } .ds-input:focus-visible { outline: 2px solid var(--border-focus, #38bdf8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Accordion Section Header",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Collapsible section header with chevron, bold title, monospace count, and right quick action.",
+      "html": "<div class=\"ds-acc-head\"><button type=\"button\" class=\"ds-acc-toggle\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m4.2 6.2 3.8 3.8 3.8-3.8\"/></svg><span>목적지 팰 집합</span><span class=\"ds-acc-cnt\">3/4</span></button><button type=\"button\" class=\"ds-acc-act\">초기화</button></div>",
+      "css": ".ds-acc-head { display: flex; align-items: center; justify-content: space-between; width: 280px; } .ds-acc-toggle { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; color: var(--ink-primary, #f1f5f9); font-size: 13px; font-weight: 700; cursor: pointer; } .ds-acc-toggle:hover { color: var(--accent-signal-hover, #7dd3fc); } .ds-acc-cnt { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--ink-muted, #8496b0); } .ds-acc-act { border: none; background: transparent; color: var(--ink-secondary, #b4c2d6); font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 4px; cursor: pointer; } .ds-acc-act:hover { background: var(--surface-raised, #1d2940); color: var(--ink-primary, #f1f5f9); }"
+    },
+    {
+      "name": "Lineage Bridge Node",
+      "kind": "card",
+      "refersTo": "lineage-bridge-node",
+      "description": "Steiner common-bridge DAG node highlighted with committed 2px amber border and savings badge.",
+      "html": "<button type=\"button\" class=\"ds-bridge-node\"><div class=\"ds-bn-top\"><span class=\"ds-bn-dex\">#098</span><span class=\"ds-bn-badge\">-2 단계</span></div><div class=\"ds-bn-name\">아그니드라</div><div class=\"ds-bn-sub\">화염/용 · 3/3 타겟 공통 분기</div></button>",
+      "css": ".ds-bridge-node { width: 196px; text-align: left; padding: 10px; border-radius: var(--radius-md, 10px); border: 2px solid var(--accent-bridge, #f59e0b); background: var(--surface-bridge, #232333); color: var(--ink-primary, #f1f5f9); cursor: pointer; transition: background 150ms; } .ds-bridge-node:hover { background: var(--surface-raised, #1d2940); } .ds-bridge-node:focus-visible { outline: 2px solid var(--border-focus, #38bdf8); outline-offset: 2px; } .ds-bn-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; } .ds-bn-dex { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--ink-muted, #8496b0); } .ds-bn-badge { padding: 2px 6px; border-radius: 4px; background: var(--accent-bridge, #f59e0b); color: var(--ink-inverse, #090e1a); font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; } .ds-bn-name { font-size: 14px; font-weight: 700; } .ds-bn-sub { margin-top: 2px; font-size: 11px; color: var(--ink-secondary, #b4c2d6); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Paldeck Nocturne Atlas",
+    "overview": "`palcalc` is a solo-player Operate tool built for dual-monitor Palworld breeding sessions. The interface draws from creature-dex field guides and nocturnal lineage charts: deep midnight-indigo surfaces keep eye strain low alongside the game window, while high-contrast typography, 9 authored elemental emblems, and a single amber beacon color surface common intermediate bridge Pals (`M`) immediately inside complex 1:N breeding graphs.\n\nRather than decorating every list row with heavy boxes or hiding runtime behavior in browser DevTools, the system pairs borderless icon-first compact lists (`PalAvatar` + `PalToken` row density + `AccordionSection`) with an always-visible `DiagnosticBar` that streams engine phase, elapsed milliseconds, dataset provenance, unreachable target reasons, and recovery actions directly in the UI.",
+    "keyCharacteristics": [
+      "Midnight-indigo tonal surface hierarchy (`#0B101C` canvas, `#111829` rail, `#162033` panel, `#1D2940` raised hover, `#232333` bridge highlight).",
+      "Strict accent discipline reserving Pal-Sphere Amber (`#F59E0B`) for primary CTA, Steiner common-bridge hubs, and saved-step KPIs.",
+      "Icon-first borderless compact rows paired with collapsible accordion headers for dense target and partner lists.",
+      "Always-on zero-DevTools observability via live status lamps, phase progression, unreachable diagnosis, and explicit synthetic/real dataset labeling."
+    ],
+    "rules": [
+      {
+        "name": "The Bridge Amber Reserve Rule",
+        "body": "Pal-Sphere Amber (`#F59E0B`) occupies at most 10% of the viewport and is restricted to the primary CTA, active tab indicator, Steiner common-bridge nodes, and step-savings metrics.",
+        "section": "colors"
+      },
+      {
+        "name": "The Borderless List Rhythm Rule",
+        "body": "Dense target lists and 2-column partner grids omit resting item borders and rely on `PalAvatar` alignment, typography weight, and subtle hover surface shifts (`#1D2940`) to prevent visual noise.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Monospace typography is used exclusively for data and measurements (dex numbers, `CombiRank`, depth counts, `ms` timings, error codes) with `font-variant-numeric: tabular-nums`, never as decorative prose styling.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Resting panels use tonal background steps and a single `1px` border (or `2px` solid amber for Steiner common-bridge nodes). Zero-offset colored glow rings and border-plus-shadow ghost cards are prohibited.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Pal-Sphere Amber (`#F59E0B`) under 10% of the screen for primary CTA, common-bridge hubs, and step-savings metrics.",
+      "Do surface engine phase, elapsed `ms`, dataset provenance (explicitly marking synthetic fixtures), unreachable reasons, and worker errors in `DiagnosticBar` without requiring DevTools.",
+      "Do use `PalAvatar` with `density=\"row\"` borderless compact rows and `AccordionSection` for target and partner lists.",
+      "Do theme browser surfaces (`::selection`, `caret-color`, dark scrollbars, `:focus-visible` cyan ring) and honor `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't place kickers or eyebrows above headings (`ORIGIN A`, `DEPTH 0` micro-labels above titles are banned).",
+      "Don't use one-sided colored border stripes (`border-left: 4px solid ...`) on rounded boxes; express elements through `PalAvatar` and `ElementBadge`.",
+      "Don't apply zero-offset colored glow halos (`box-shadow: 0 0 0 4px ...`), gradient text, unicode emoji icons, or nested bordered cards.",
+      "Don't render functional UI copy below `11px` or body/hint prose below `12px`."
+    ]
+  }
+}

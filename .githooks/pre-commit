@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  branch=$(git symbolic-ref --short HEAD 2>/dev/null || true)
+  case "$branch" in
+    main|master|dev)
+      echo "[pre-commit] Direct commits to protected branch '$branch' are blocked. Create a feature branch." >&2
+      exit 1
+      ;;
+  esac
+fi
+
+staged_diff=$(git diff --cached -U0 --no-color --diff-filter=ACMR 2>/dev/null || true)
+if [ -z "$staged_diff" ]; then
+  exit 0
+fi
+
+added_lines=$(printf '%s\n' "$staged_diff" | grep -E '^\+[^+]' || true)
+if [ -z "$added_lines" ]; then
+  exit 0
+fi
+
+if printf '%s\n' "$added_lines" | grep -Eq '(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|gl(pat|rt|oft)-[A-Za-z0-9_-]{20,}|sk-(ant-|proj-)?[A-Za-z0-9_-]{20,}|(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----)'; then
+  echo "[pre-commit] Potential secret or private key detected in staged changes." >&2
+  exit 1
+fi
+
+path_hits=$(printf '%s\n' "$added_lines" | grep -E '([A-Za-z]:\\Users\\[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+)' || true)
+if [ -n "$path_hits" ] && printf '%s\n' "$path_hits" | grep -Evq '(/Users/|/home/|\\Users\\)(user|username|your-user|your_user|example)($|[^A-Za-z0-9._-])'; then
+  echo "[pre-commit] Host-specific user absolute path detected in staged changes." >&2
+  exit 1
+fi
+
+tracker_hits=$(printf '%s\n' "$added_lines" | grep -Eo '(^|[^A-Za-z0-9_-])[A-Z]{2,6}-[0-9]{1,5}([^A-Za-z0-9_.-]|$)' | grep -Ev '(UTF|ISO|SHA|AES|RSA|TLS|SSL|RFC|IEEE|CRC|HMAC|MD|UTC|GPT|HTTP|PEP|CVE|BCP|WCAG|ANSI|ECMA|UUID|JWT|POSIX|KEY|EX|CWE|GHSA|GPL|LGPL|AGPL|MPL|BSD|SOC|SSH|DNS|CP|PKCS|SAML|OAUTH|OIDC|FIPS|ASN)-' || true)
+if [ -n "$tracker_hits" ]; then
+  echo "[pre-commit] Internal issue tracker key detected in staged changes." >&2
+  exit 1
+fi
+
+if printf '%s\n' "$added_lines" | grep -Eq '(^|[^A-Za-z0-9_./-])(project[-]meta\.json|MANAGE[M]ENT\.md|[_](inbox|outbox)/)'; then
+  echo "[pre-commit] Internal management path or legacy metadata reference detected in staged changes." >&2
+  exit 1
+fi
+
+exit 0

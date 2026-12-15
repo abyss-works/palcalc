@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+msg_file="${1:-}"
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+  echo "[commit-msg] Commit message file not found." >&2
+  exit 1
+fi
+
+if grep -Eiq '^[[:space:]]*co-authored-by[[:space:]]*:' "$msg_file"; then
+  echo "[commit-msg] Automated Co-authored-by trailers are not allowed." >&2
+  exit 1
+fi
+
+if grep -Eiq 'generated[[:space:]]+with' "$msg_file"; then
+  echo "[commit-msg] Automated tool attribution lines are not allowed." >&2
+  exit 1
+fi
+
+subject=$(grep -Ev '^[[:space:]]*#' "$msg_file" | head -n 1 || true)
+case "$subject" in
+  "Merge "*|"Revert "*)
+    exit 0
+    ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([A-Za-z0-9._/-]+\))?!?: .+'; then
+  echo "[commit-msg] Subject must follow Conventional Commits: type(scope): summary" >&2
+  echo "[commit-msg] Received: $subject" >&2
+  exit 1
+fi
+
+exit 0

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "size_limits": {
+    "green_max_changed_lines": 300,
+    "yellow_max_changed_lines": 800,
+    "max_files": 25
+  },
+  "tiers": {
+    "green": {
+      "description": "Low-risk documentation, tests, and isolated utilities",
+      "paths": [
+        "docs/**",
+        "tests/**",
+        "**/*_test.*",
+        "**/test_*.*"
+      ],
+      "required_reviews": 1
+    },
+    "yellow": {
+      "description": "Core application modules and public interfaces",
+      "paths": [
+        "src/**",
+        "lib/**",
+        "packages/**"
+      ],
+      "required_reviews": 1
+    },
+    "red": {
+      "description": "Security-critical, authentication, hooks, and CI/CD boundaries",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "**/auth/**",
+        "**/security/**",
+        "**/crypto/**",
+        "infra/**",
+        "deploy/**"
+      ],
+      "required_reviews": 2,
+      "require_security_review": true
+    }
+  }
+}

@@ -1,0 +1,120 @@
+:root {
+  /* Surface hierarchy: deep midnight-indigo Paldeck layers */
+  --surface-canvas: #0b101c;
+  --surface-rail: #111829;
+  --surface-panel: #162033;
+  --surface-raised: #1d2940;
+  --surface-bridge: #232333;
+  --surface-input: #0d1422;
+
+  /* Text & ink hierarchy (verified >= 4.5:1 on dark panels) */
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #b4c2d6;
+  --ink-muted: #8496b0;
+  --ink-inverse: #090e1a;
+
+  /* Structural borders */
+  --border-subtle: #222f47;
+  --border-default: #314261;
+  --border-strong: #4a6085;
+  --border-focus: #38bdf8;
+
+  /* Committed accents: Pal-Sphere Amber (Bridge/CTA) & Pal-Cyan (Signal/Selection) */
+  --accent-bridge: #f59e0b;
+  --accent-bridge-hover: #fbbf24;
+  --accent-bridge-active: #d97706;
+  --accent-bridge-tint: #2a2010;
+  --accent-signal: #38bdf8;
+  --accent-signal-hover: #7dd3fc;
+  --accent-signal-tint: #102a3e;
+
+  /* Semantic status palette (zero-DevTools engine telemetry) */
+  --status-ok: #10b981;
+  --status-ok-bg: #072b24;
+  --status-ok-ink: #6ee7b7;
+  --status-ok-border: #115e49;
+
+  --status-running: #38bdf8;
+  --status-running-bg: #0b253a;
+  --status-running-ink: #bae6fd;
+  --status-running-border: #155e75;
+
+  --status-warn: #f59e0b;
+  --status-warn-bg: #2d210b;
+  --status-warn-ink: #fde68a;
+  --status-warn-border: #78480a;
+
+  --status-error: #f43f5e;
+  --status-error-bg: #2d0d19;
+  --status-error-ink: #fda4af;
+  --status-error-border: #881337;
+
+  /* Palworld 9-element semantic tokens */
+  --el-neutral-fg: #cbd5e1;
+  --el-neutral-bg: #1e293b;
+  --el-neutral-border: #475569;
+
+  --el-fire-fg: #fb923c;
+  --el-fire-bg: #31170c;
+  --el-fire-border: #9a3412;
+
+  --el-water-fg: #38bdf8;
+  --el-water-bg: #0b253a;
+  --el-water-border: #0369a1;
+
+  --el-grass-fg: #4ade80;
+  --el-grass-bg: #0c2918;
+  --el-grass-border: #15803d;
+
+  --el-electric-fg: #facc15;
+  --el-electric-bg: #2c240a;
+  --el-electric-border: #a16207;
+
+  --el-ice-fg: #67e8f9;
+  --el-ice-bg: #0b2832;
+  --el-ice-border: #0e7490;
+
+  --el-ground-fg: #d99b52;
+  --el-ground-bg: #2b1d0d;
+  --el-ground-border: #92400e;
+
+  --el-dark-fg: #c084fc;
+  --el-dark-bg: #241236;
+  --el-dark-border: #7e22ce;
+
+  --el-dragon-fg: #a78bfa;
+  --el-dragon-bg: #1d1638;
+  --el-dragon-border: #5b21b6;
+
+  /* Fixed rem Operate type scale (ratio ~1.125-1.2) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+
+  /* Spacing rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shape & radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Elevation: flat-by-default resting surfaces; shadow reserved for overlays */
+  --shadow-overlay: 0 12px 28px rgba(3, 7, 18, 0.55);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
