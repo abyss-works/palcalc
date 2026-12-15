@@ -6,14 +6,15 @@ import {
   Button,
   ChevronIcon,
   DataTable,
-  DiagnosticBar,
   FilterChip,
   GraphSkeleton,
   MetricChip,
   PalAvatar,
+  PalSphereMark,
   PalToken,
   RefreshIcon,
   SegmentedControl,
+  StatusIcon,
   Tabs,
   type DataTableColumn,
   type SegmentedOption,
@@ -38,8 +39,8 @@ type MaxDepthOption = "2" | "3" | "4" | "5";
 type PlanTab = "min-steps" | "preserve-shortest" | "hub-ranking" | "single-dag";
 type PickerTarget = "origin" | "targets" | "excluded" | null;
 
-const DEFAULT_ORIGIN = "JetDragon";
-const DEFAULT_TARGETS = ["Anubis", "Umihebi", "KingBahamut", "IceHorse"];
+const DEFAULT_ORIGIN = "SheepBall";
+const DEFAULT_TARGETS = ["Anubis", "Umihebi", "KingBahamut"];
 
 const DEPTH_SLACK_OPTIONS: readonly SegmentedOption<DepthSlack>[] = [
   { value: "0", label: "최단 +0" },
@@ -561,20 +562,23 @@ export function BreedingWorkspace() {
 
   return (
     <div className="min-h-screen bg-[var(--surface-base)] text-[var(--ink-primary)]">
-      {/* Zero-DevTools Global Top Diagnostic Bar */}
-      <DiagnosticBar
-        state={diagnostic}
-        onRetry={retryInit}
-      />
+      {/* Clean Public Header */}
+      <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-[var(--surface-base)]/95 backdrop-blur-sm">
+        <div className="max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <PalSphereMark size={20} />
+            <h1 className="text-[16px] font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
+              PalCalc
+            </h1>
+            <span className="hidden sm:inline text-[13px] text-[var(--ink-muted)] truncate">
+              팰월드 교배 트리 계산기
+            </span>
+          </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 py-4">
-        <div className="flex items-center justify-between gap-3 mb-3 lg:hidden">
-          <h1 className="text-[15px] font-bold text-[var(--ink-primary)] truncate">
-            1:N 다단계 교배 트리 계산기
-          </h1>
           <Button
             variant="secondary"
             size="sm"
+            className="lg:hidden"
             onClick={() => setMobileRailOpen((o) => !o)}
           >
             <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -583,7 +587,9 @@ export function BreedingWorkspace() {
             </span>
           </Button>
         </div>
+      </header>
 
+      <div className="max-w-[1440px] mx-auto px-4 py-4">
         <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
           {/* Mobile collapsible rail */}
           {mobileRailOpen && (
@@ -593,7 +599,7 @@ export function BreedingWorkspace() {
           )}
 
           {/* Desktop left control rail */}
-          <aside className="hidden lg:block sticky top-4 p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
+          <aside className="hidden lg:block sticky top-[72px] p-4 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)]">
             {railContent}
           </aside>
 
@@ -602,6 +608,58 @@ export function BreedingWorkspace() {
             data-testid="lineage-workspace"
             className="min-w-0 space-y-3"
           >
+            {/* Inline UX Feedback: Loading / Error / Unreachable */}
+            {isCalculating && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] text-[13px] text-[var(--ink-secondary)]"
+              >
+                <span className="w-2 h-2 rounded-full bg-[var(--accent-signal)] animate-pulse shrink-0" />
+                <span>
+                  {!ready
+                    ? "팰 데이터를 불러오고 있습니다..."
+                    : "교배 경로를 계산하고 있습니다..."}
+                </span>
+              </div>
+            )}
+
+            {diagnostic.status === "error" && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)]"
+              >
+                <div className="flex items-center gap-2 text-[13px] text-[var(--ink-primary)]">
+                  <StatusIcon status="error" size={16} />
+                  <span>
+                    {diagnostic.error?.message ??
+                      "교배 경로를 계산하는 중 문제가 발생했습니다."}
+                  </span>
+                </div>
+                <Button variant="secondary" size="sm" onClick={retryInit}>
+                  다시 시도
+                </Button>
+              </div>
+            )}
+
+            {!isCalculating && result && result.unreachable.length > 0 && (
+              <div
+                role="status"
+                className="flex items-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] text-[12px] text-[var(--ink-secondary)]"
+              >
+                <StatusIcon status="warn" size={15} />
+                <span>
+                  {result.unreachable
+                    .map((u) => {
+                      const sp = speciesById.get(u.targetId);
+                      const label = UNREACHABLE_LABELS[u.reason] ?? u.reason;
+                      return `${sp?.nameKo ?? u.targetId}(${label})`;
+                    })
+                    .join(", ")}
+                  {" "}항목은 현재 조건에서 교배 경로를 만들 수 없어 결과에서 제외되었습니다.
+                </span>
+              </div>
+            )}
 
             {/* Pareto Tabs + Summary KPIs */}
             <section className="rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] overflow-hidden">
@@ -634,11 +692,6 @@ export function BreedingWorkspace() {
                         tone="bridge"
                       />
                     )}
-                    <MetricChip
-                      label="탐색 모드"
-                      value={result.solverMode === "exact" ? "정확해" : "휴리스틱"}
-                      tone="signal"
-                    />
                   </div>
                 )}
               </div>
