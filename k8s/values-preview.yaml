@@ -4,7 +4,7 @@ replicas: 1
 
 image:
   repository: ghcr.io/abyss-works/palcalc
-  tag: git-aff20cc
+  tag: git-88b54d7
   pullPolicy: IfNotPresent
 
 resources:
