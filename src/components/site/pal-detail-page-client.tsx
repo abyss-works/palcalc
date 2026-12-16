@@ -38,14 +38,28 @@ export interface PalSummary {
   iconUrl?: string;
 }
 
+export type CompactPalTuple =
+  | readonly [string, string, string, string, readonly PalElementId[]]
+  | readonly [string, string, string, string, readonly PalElementId[], string];
+
+export type CompactRecipeTuple =
+  | readonly [number, number]
+  | readonly [number, number, number];
+
 export interface PalDetailPageClientProps {
   pal: PalSpecies;
   detail: PalDetailEntry | null;
   hasTreeMap: boolean;
   innatePassives: readonly PassiveSkill[];
-  incomingPairs: readonly DirectBreedingPair[];
-  outgoingRecipes: readonly DirectOffspringRecipe[];
-  speciesMap: Readonly<Record<string, PalSummary>>;
+  speciesTable: readonly CompactPalTuple[];
+  incomingCompact: readonly CompactRecipeTuple[];
+  outgoingCompact: readonly CompactRecipeTuple[];
+}
+
+function decodeGenderRule(flags: number): GenderRule {
+  if ((flags & 2) !== 0) return "PARENT_A_MALE_PARENT_B_FEMALE";
+  if ((flags & 4) !== 0) return "PARENT_A_FEMALE_PARENT_B_MALE";
+  return "ANY";
 }
 
 type RecipeTab = "incoming" | "outgoing";
@@ -71,9 +85,9 @@ export function PalDetailPageClient({
   detail,
   hasTreeMap,
   innatePassives,
-  incomingPairs,
-  outgoingRecipes,
-  speciesMap,
+  speciesTable,
+  incomingCompact,
+  outgoingCompact,
 }: PalDetailPageClientProps) {
   const router = useRouter();
   const workspace = usePersistedWorkspace();
@@ -83,6 +97,57 @@ export function PalDetailPageClient({
   const [mobileSection, setMobileSection] = useState<"info" | "map" | "recipes">(
     "info",
   );
+
+  const { speciesMap, incomingPairs, outgoingRecipes } = useMemo(() => {
+    const map: Record<string, PalSummary> = {};
+    const ids: string[] = [];
+    for (const tuple of speciesTable) {
+      const id = tuple[0];
+      ids.push(id);
+      map[id] = {
+        id,
+        dexNo: tuple[1],
+        nameKo: tuple[2],
+        nameEn: tuple[3],
+        elements: tuple[4],
+        iconUrl: tuple[5] ?? `/assets/pals/${id}.webp`,
+      };
+    }
+
+    const incoming: DirectBreedingPair[] = [];
+    for (const tuple of incomingCompact) {
+      const parentA = ids[tuple[0]];
+      const parentB = ids[tuple[1]];
+      if (!parentA || !parentB) continue;
+      const flags = tuple[2] ?? 0;
+      incoming.push({
+        parentA,
+        parentB,
+        isSpecial: (flags & 1) !== 0,
+        genderRule: decodeGenderRule(flags),
+      });
+    }
+
+    const outgoing: DirectOffspringRecipe[] = [];
+    for (const tuple of outgoingCompact) {
+      const partnerId = ids[tuple[0]];
+      const childId = ids[tuple[1]];
+      if (!partnerId || !childId) continue;
+      const flags = tuple[2] ?? 0;
+      outgoing.push({
+        partnerId,
+        childId,
+        isSpecial: (flags & 1) !== 0,
+        genderRule: decodeGenderRule(flags),
+      });
+    }
+
+    return {
+      speciesMap: map,
+      incomingPairs: incoming,
+      outgoingRecipes: outgoing,
+    };
+  }, [speciesTable, incomingCompact, outgoingCompact]);
 
   const isOrigin = workspace.originIds.includes(pal.id);
   const isTarget = workspace.targetIds.includes(pal.id);
@@ -173,6 +238,7 @@ export function PalDetailPageClient({
     return (
       <Link
         href={`/pals/${summary.id}`}
+        prefetch={false}
         className="inline-flex items-center gap-2 min-w-0 px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
       >
         <PalAvatar

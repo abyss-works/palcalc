@@ -158,6 +158,7 @@ export function SpecialCombinationsView({
     return (
       <Link
         href={`/pals/${sp.id}`}
+        prefetch={false}
         className="inline-flex items-center gap-2 min-w-0 px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
       >
         <PalAvatar

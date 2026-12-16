@@ -377,3 +377,30 @@ describe("workspace localStorage persistence and recent history", () => {
     expect(getPresetsSnapshot()).toHaveLength(0);
   });
 });
+
+describe("paldex and detail page static prerendering & prefetch guards", () => {
+  it("statically prerenders all pal detail pages with dedicated loading skeletons", () => {
+    const detailPagePath = path.join(APP_DIR, "pals", "[id]", "page.tsx");
+    const detailLoadingPath = path.join(APP_DIR, "pals", "[id]", "loading.tsx");
+    const palsLoadingPath = path.join(APP_DIR, "pals", "loading.tsx");
+
+    expect(fs.existsSync(detailPagePath)).toBe(true);
+    expect(fs.existsSync(detailLoadingPath)).toBe(true);
+    expect(fs.existsSync(palsLoadingPath)).toBe(true);
+
+    const detailPageSource = fs.readFileSync(detailPagePath, "utf8");
+    expect(detailPageSource).toContain("generateStaticParams");
+    expect(detailPageSource).toContain("dynamicParams = false");
+  });
+
+  it("disables bulk viewport prefetching on dense pal link lists", () => {
+    for (const filename of [
+      "paldex-directory.tsx",
+      "pal-detail-page-client.tsx",
+      "special-combinations-view.tsx",
+    ]) {
+      const content = fs.readFileSync(path.join(SITE_DIR, filename), "utf8");
+      expect(content, filename).toContain("prefetch={false}");
+    }
+  });
+});

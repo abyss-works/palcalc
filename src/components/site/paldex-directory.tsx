@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   ElementBadge,
@@ -10,10 +11,18 @@ import {
   SearchInput,
   WORK_SUITABILITIES,
 } from "@/components/ui";
-import type { PalSpecies, WorkSuitabilityId } from "@/data/schema";
+import type { WorkSuitabilityId } from "@/data/schema";
 import { PAL_ELEMENTS, type PalElementId } from "@/design-system/tokens";
 
 type SortKey = "dex-asc" | "rank-asc" | "rank-desc" | "food-asc";
+
+const INITIAL_VISIBLE = 48;
+
+const WORK_LABEL_BY_ID: Readonly<Record<WorkSuitabilityId, string>> =
+  Object.fromEntries(WORK_SUITABILITIES.map((w) => [w.id, w.labelKo])) as Record<
+    WorkSuitabilityId,
+    string
+  >;
 
 const SORT_OPTIONS: ReadonlyArray<{ id: SortKey; label: string }> = [
   { id: "dex-asc", label: "도감 번호순" },
@@ -22,11 +31,37 @@ const SORT_OPTIONS: ReadonlyArray<{ id: SortKey; label: string }> = [
   { id: "food-asc", label: "식사량 적은순" },
 ];
 
-export interface PaldexDirectoryProps {
-  species: readonly PalSpecies[];
+export interface PaldexItem {
+  id: string;
+  dexNo: string;
+  dexNumber: number;
+  nameKo: string;
+  nameEn: string;
+  elements: readonly PalElementId[];
+  combiRank: number;
+  foodAmount: number;
+  nocturnal: boolean;
+  selfBreedOnly: boolean;
+  works: readonly (readonly [WorkSuitabilityId, number])[];
+  iconUrl?: string;
 }
 
-export function PaldexDirectory({ species }: PaldexDirectoryProps) {
+export interface PaldexDirectoryProps {
+  items: readonly PaldexItem[];
+}
+
+function getWorkLevel(
+  works: readonly (readonly [WorkSuitabilityId, number])[],
+  workId: WorkSuitabilityId,
+): number {
+  for (const [id, lv] of works) {
+    if (id === workId) return lv;
+  }
+  return 0;
+}
+
+export function PaldexDirectory({ items }: PaldexDirectoryProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [elementFilter, setElementFilter] = useState<PalElementId | "all">("all");
   const [workFilter, setWorkFilter] = useState<WorkSuitabilityId | "all">("all");
@@ -34,6 +69,18 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
   const [selfBreedOnly, setSelfBreedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>("dex-asc");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+  const prefetchedRef = useRef<Set<string>>(new Set());
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const preloadPal = useCallback(
+    (palId: string) => {
+      if (prefetchedRef.current.has(palId)) return;
+      prefetchedRef.current.add(palId);
+      router.prefetch(`/pals/${palId}`);
+    },
+    [router],
+  );
 
   const activeFilterCount =
     (elementFilter !== "all" ? 1 : 0) +
@@ -49,17 +96,18 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
     setWorkFilter("all");
     setNocturnalOnly(false);
     setSelfBreedOnly(false);
+    setVisibleCount(INITIAL_VISIBLE);
   };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const qNum = q.replace(/^#/, "");
 
-    const list = species.filter((sp) => {
+    const list = items.filter((sp) => {
       if (elementFilter !== "all" && !sp.elements.includes(elementFilter)) {
         return false;
       }
-      if (workFilter !== "all" && (sp.workSuitabilities[workFilter] ?? 0) <= 0) {
+      if (workFilter !== "all" && getWorkLevel(sp.works, workFilter) <= 0) {
         return false;
       }
       if (nocturnalOnly && !sp.nocturnal) {
@@ -81,8 +129,8 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
 
     return [...list].sort((a, b) => {
       if (workFilter !== "all") {
-        const wa = a.workSuitabilities[workFilter] ?? 0;
-        const wb = b.workSuitabilities[workFilter] ?? 0;
+        const wa = getWorkLevel(a.works, workFilter);
+        const wb = getWorkLevel(b.works, workFilter);
         if (wa !== wb) return wb - wa;
       }
       if (sortBy === "rank-asc") {
@@ -99,7 +147,27 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
       if (a.dexNumber !== b.dexNumber) return a.dexNumber - b.dexNumber;
       return a.dexNo.localeCompare(b.dexNo);
     });
-  }, [species, query, elementFilter, workFilter, nocturnalOnly, selfBreedOnly, sortBy]);
+  }, [items, query, elementFilter, workFilter, nocturnalOnly, selfBreedOnly, sortBy]);
+
+  const hasMore = visibleCount < filtered.length;
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(filtered.length, prev + INITIAL_VISIBLE),
+          );
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length]);
 
   const activeElementLabel =
     elementFilter !== "all"
@@ -118,7 +186,7 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
             팰 도감
           </h1>
           <span className="font-mono tabular-nums text-[12px] text-[var(--ink-muted)]">
-            {filtered.length}/{species.length}종
+            {filtered.length}/{items.length}종
           </span>
         </div>
         <p className="hidden sm:block text-[12px] text-[var(--ink-secondary)]">
@@ -133,7 +201,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
               label="팰 검색"
               hideLabel
               value={query}
-              onChange={setQuery}
+              onChange={(val) => {
+                setQuery(val);
+                setVisibleCount(INITIAL_VISIBLE);
+              }}
               placeholder="이름 또는 도감번호 검색 (#100, 아누비스)"
             />
           </div>
@@ -153,7 +224,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
           <select
             aria-label="정렬 기준"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
+            onChange={(e) => {
+              setSortBy(e.target.value as SortKey);
+              setVisibleCount(INITIAL_VISIBLE);
+            }}
             className="h-9 px-2.5 rounded-[var(--radius-sm)] bg-[var(--surface-input)] border border-[var(--border-default)] text-[12px] text-[var(--ink-primary)] cursor-pointer"
           >
             {SORT_OPTIONS.map((opt) => (
@@ -204,7 +278,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
               </span>
               <button
                 type="button"
-                onClick={() => setElementFilter("all")}
+                onClick={() => {
+                  setElementFilter("all");
+                  setVisibleCount(INITIAL_VISIBLE);
+                }}
                 className={[
                   "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                   elementFilter === "all"
@@ -218,7 +295,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
                 <button
                   key={el.id}
                   type="button"
-                  onClick={() => setElementFilter(el.id)}
+                  onClick={() => {
+                    setElementFilter(el.id);
+                    setVisibleCount(INITIAL_VISIBLE);
+                  }}
                   className={[
                     "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                     elementFilter === el.id
@@ -237,7 +317,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
               </span>
               <button
                 type="button"
-                onClick={() => setWorkFilter("all")}
+                onClick={() => {
+                  setWorkFilter("all");
+                  setVisibleCount(INITIAL_VISIBLE);
+                }}
                 className={[
                   "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                   workFilter === "all"
@@ -251,7 +334,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
                 <button
                   key={work.id}
                   type="button"
-                  onClick={() => setWorkFilter(work.id)}
+                  onClick={() => {
+                    setWorkFilter(work.id);
+                    setVisibleCount(INITIAL_VISIBLE);
+                  }}
                   className={[
                     "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                     workFilter === work.id
@@ -268,7 +354,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setNocturnalOnly((v) => !v)}
+                  onClick={() => {
+                    setNocturnalOnly((v) => !v);
+                    setVisibleCount(INITIAL_VISIBLE);
+                  }}
                   className={[
                     "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                     nocturnalOnly
@@ -280,7 +369,10 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSelfBreedOnly((v) => !v)}
+                  onClick={() => {
+                    setSelfBreedOnly((v) => !v);
+                    setVisibleCount(INITIAL_VISIBLE);
+                  }}
                   className={[
                     "px-2.5 py-1 rounded-[var(--radius-xs)] text-[11px] font-semibold border transition-colors cursor-pointer",
                     selfBreedOnly
@@ -316,77 +408,101 @@ export function PaldexDirectory({ species }: PaldexDirectoryProps) {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
-          {filtered.map((sp) => {
-            const activeWorks = WORK_SUITABILITIES.filter(
-              (w) => (sp.workSuitabilities[w.id] ?? 0) > 0,
-            );
-            return (
-              <Link
-                key={sp.id}
-                href={`/pals/${sp.id}`}
-                className="group flex flex-col gap-2 p-2.5 sm:p-3 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
-              >
-                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-                  <PalAvatar
-                    nameKo={sp.nameKo}
-                    elements={sp.elements}
-                    iconUrl={sp.iconUrl}
-                    size="md"
-                  />
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-baseline justify-between gap-1">
-                      <div className="flex items-baseline gap-1 min-w-0">
-                        <span className="font-mono tabular-nums text-[10px] sm:text-[11px] text-[var(--ink-muted)] shrink-0">
-                          {sp.dexNo}
-                        </span>
-                        <span className="text-[13px] sm:text-[14px] font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] transition-colors truncate">
-                          {sp.nameKo}
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+            {filtered.slice(0, visibleCount).map((sp) => {
+              const iconUrl = sp.iconUrl ?? `/assets/pals/${sp.id}.webp`;
+              return (
+                <Link
+                  key={sp.id}
+                  href={`/pals/${sp.id}`}
+                  prefetch={false}
+                  onMouseEnter={() => preloadPal(sp.id)}
+                  onFocus={() => preloadPal(sp.id)}
+                  style={{
+                    contentVisibility: "auto",
+                    containIntrinsicSize: "auto 124px",
+                  }}
+                  className="group flex flex-col gap-2 p-2.5 sm:p-3 rounded-[var(--radius-md)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-signal)] hover:bg-[var(--surface-raised)] transition-colors"
+                >
+                  <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                    <PalAvatar
+                      nameKo={sp.nameKo}
+                      elements={sp.elements}
+                      iconUrl={iconUrl}
+                      size="md"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-baseline justify-between gap-1">
+                        <div className="flex items-baseline gap-1 min-w-0">
+                          <span className="font-mono tabular-nums text-[10px] sm:text-[11px] text-[var(--ink-muted)] shrink-0">
+                            {sp.dexNo}
+                          </span>
+                          <span className="text-[13px] sm:text-[14px] font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] transition-colors truncate">
+                            {sp.nameKo}
+                          </span>
+                        </div>
+                        <span className="hidden sm:inline font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
+                          {sp.combiRank}
                         </span>
                       </div>
-                      <span className="hidden sm:inline font-mono tabular-nums text-[11px] text-[var(--ink-muted)] shrink-0">
-                        {sp.combiRank}
-                      </span>
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-1">
-                      {sp.elements.map((el) => (
-                        <ElementBadge key={el} element={el} />
-                      ))}
-                      {sp.selfBreedOnly && (
-                        <span className="hidden sm:inline px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-500/15 text-[10px] font-semibold text-amber-200">
-                          동종 전용
-                        </span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-1">
+                        {sp.elements.map((el) => (
+                          <ElementBadge key={el} element={el} />
+                        ))}
+                        {sp.selfBreedOnly && (
+                          <span className="hidden sm:inline px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-500/15 text-[10px] font-semibold text-amber-200">
+                            동종 전용
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {activeWorks.length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-1 border-t border-[var(--border-subtle)]/70">
-                    {activeWorks.slice(0, 4).map((w) => {
-                      const lv = sp.workSuitabilities[w.id] ?? 0;
-                      const isMatched = workFilter === w.id;
-                      return (
-                        <span
-                          key={w.id}
-                          className={[
-                            "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[10px] sm:text-[11px] font-medium font-mono tabular-nums",
-                            isMatched
-                              ? "bg-[var(--accent-bridge-tint)] text-[var(--accent-bridge-hover)] border border-[var(--accent-bridge)]/60"
-                              : "bg-[var(--surface-canvas)] text-[var(--ink-secondary)]",
-                          ].join(" ")}
-                        >
-                          {w.labelKo} {lv}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-              </Link>
-            );
-          })}
-        </div>
+                  {sp.works.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1 border-t border-[var(--border-subtle)]/70">
+                      {sp.works.slice(0, 4).map(([wId, lv]) => {
+                        const isMatched = workFilter === wId;
+                        return (
+                          <span
+                            key={wId}
+                            className={[
+                              "px-1.5 py-0.5 rounded-[var(--radius-xs)] text-[10px] sm:text-[11px] font-medium font-mono tabular-nums",
+                              isMatched
+                                ? "bg-[var(--accent-bridge-tint)] text-[var(--accent-bridge-hover)] border border-[var(--accent-bridge)]/60"
+                                : "bg-[var(--surface-canvas)] text-[var(--ink-secondary)]",
+                            ].join(" ")}
+                          >
+                            {WORK_LABEL_BY_ID[wId]} {lv}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+          {hasMore && (
+            <div
+              ref={loadMoreSentinelRef}
+              className="pt-2 flex justify-center"
+            >
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setVisibleCount((prev) =>
+                    Math.min(filtered.length, prev + INITIAL_VISIBLE),
+                  )
+                }
+              >
+                더 보기 ({visibleCount} / {filtered.length})
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </main>
   );
