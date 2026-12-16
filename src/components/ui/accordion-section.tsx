@@ -56,7 +56,7 @@ export function AccordionSection({
               <button
                 type="button"
                 onClick={onSecondaryAction}
-                className="text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-raised)] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                className="px-2 py-0.5 rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-input)] text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors duration-150 cursor-pointer whitespace-nowrap"
               >
                 {secondaryActionLabel}
               </button>

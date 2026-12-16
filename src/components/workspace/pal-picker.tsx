@@ -115,9 +115,9 @@ export function PalPicker({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="px-2 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-[var(--surface-input)] text-[12px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer whitespace-nowrap"
               >
-                선택 비우기 ({selectedIds.length})
+                초기화 ({selectedIds.length})
               </button>
             )}
             <button

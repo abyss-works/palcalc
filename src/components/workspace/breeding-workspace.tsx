@@ -1462,7 +1462,7 @@ export function BreedingWorkspace() {
         title="출발 팰"
         countText={`${originIds.length}종`}
         defaultOpen
-        secondaryActionLabel={originIds.length > 0 ? "비우기" : undefined}
+        secondaryActionLabel={originIds.length > 0 ? "초기화" : undefined}
         onSecondaryAction={clearOrigins}
         actionLabel="+ 추가"
         onAction={() => {
@@ -1528,7 +1528,7 @@ export function BreedingWorkspace() {
         title="목표 팰"
         countText={targetSummary.countText}
         defaultOpen
-        secondaryActionLabel={targetIds.length > 0 ? "비우기" : undefined}
+        secondaryActionLabel={targetIds.length > 0 ? "초기화" : undefined}
         onSecondaryAction={clearTargets}
         actionLabel="+ 추가"
         onAction={() => {
@@ -1590,12 +1590,22 @@ export function BreedingWorkspace() {
             <Button
               variant="secondary"
               size="sm"
-              className={targetIds.length === 0 ? "flex-1" : "w-full"}
+              className="flex-1"
               onClick={() => setPresetModalOpen(true)}
               disabled={!ready}
             >
               목표 프리셋
             </Button>
+            {targetIds.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearTargets}
+                disabled={!ready}
+              >
+                목표 초기화
+              </Button>
+            )}
           </div>
         </div>
       </AccordionSection>
@@ -1892,17 +1902,30 @@ export function BreedingWorkspace() {
               {originIds.length}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => setPickerTarget("targets")}
-            disabled={!ready}
-            className="h-10 px-2 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-bridge)] text-[12px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
-          >
-            <span>목표</span>
-            <span className="font-mono tabular-nums text-[11px] text-[var(--accent-bridge-hover)]">
-              {targetIds.length}
-            </span>
-          </button>
+          <div className="h-10 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-bridge)] flex items-stretch overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setPickerTarget("targets")}
+              disabled={!ready}
+              className="flex-1 min-w-0 px-1.5 text-[12px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
+            >
+              <span>목표</span>
+              <span className="font-mono tabular-nums text-[11px] text-[var(--accent-bridge-hover)]">
+                {targetIds.length}
+              </span>
+            </button>
+            {targetIds.length > 0 && (
+              <button
+                type="button"
+                onClick={clearTargets}
+                disabled={!ready}
+                aria-label="목표 팰 초기화"
+                className="w-7 shrink-0 border-l border-[var(--border-subtle)] inline-flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <CloseIcon size={12} />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => setPresetModalOpen(true)}

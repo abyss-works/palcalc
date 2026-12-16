@@ -357,13 +357,15 @@ export function PresetModal({
                 <Button
                   variant="primary"
                   size="sm"
-                  disabled={checkedIds.length === 0}
+                  disabled={checkedIds.length === 0 && currentTargetIds.length === 0}
                   onClick={() => {
                     onApplyTargets(checkedIds);
                     onClose();
                   }}
                 >
-                  목표 팰에 적용 ({checkedIds.length}종)
+                  {checkedIds.length === 0 && currentTargetIds.length > 0
+                    ? "목표 팰 초기화"
+                    : `목표 팰에 적용 (${checkedIds.length}종)`}
                 </Button>
               </div>
             </div>
