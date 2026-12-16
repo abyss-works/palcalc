@@ -1369,6 +1369,27 @@ export function BreedingWorkspace() {
     }));
   };
 
+  const clearTargets = useCallback(() => {
+    updateWorkspaceState((prev) => ({ ...prev, targetIds: [] }));
+    setSelectedPlanIdx(0);
+    setSelectedEdgeId(null);
+    setRecipeDrill(null);
+    setIntermediateSwap(null);
+    setSingleRouteSteps(null);
+    setSingleRouteId(null);
+    setSelectedSingleTargetId("");
+  }, []);
+
+  const clearOrigins = useCallback(() => {
+    updateWorkspaceState((prev) => ({ ...prev, originIds: [] }));
+    setSelectedPlanIdx(0);
+    setSelectedEdgeId(null);
+    setRecipeDrill(null);
+    setIntermediateSwap(null);
+    setSingleRouteSteps(null);
+    setSingleRouteId(null);
+  }, []);
+
   const applyOrigins = (nextOriginIds: readonly string[]) => {
     updateWorkspaceState((prev) => ({
       ...prev,
@@ -1441,6 +1462,8 @@ export function BreedingWorkspace() {
         title="출발 팰"
         countText={`${originIds.length}종`}
         defaultOpen
+        secondaryActionLabel={originIds.length > 0 ? "비우기" : undefined}
+        onSecondaryAction={clearOrigins}
         actionLabel="+ 추가"
         onAction={() => {
           if (ready) setPickerTarget("origins");
@@ -1479,9 +1502,7 @@ export function BreedingWorkspace() {
                 variant="ghost"
                 size="sm"
                 className="w-full"
-                onClick={() =>
-                  updateWorkspaceState((prev) => ({ ...prev, originIds: [] }))
-                }
+                onClick={clearOrigins}
               >
                 출발 비우고 공통 조상 역탐색
               </Button>
@@ -1507,6 +1528,8 @@ export function BreedingWorkspace() {
         title="목표 팰"
         countText={targetSummary.countText}
         defaultOpen
+        secondaryActionLabel={targetIds.length > 0 ? "비우기" : undefined}
+        onSecondaryAction={clearTargets}
         actionLabel="+ 추가"
         onAction={() => {
           if (ready) setPickerTarget("targets");
@@ -3210,6 +3233,7 @@ export function BreedingWorkspace() {
           selectedIds={originIds}
           mode="multi"
           onSelect={toggleOrigin}
+          onClearAll={clearOrigins}
           onHoverPal={(sp, rect) => showHover(sp, rect, false)}
           onLeavePal={hideHover}
           onClose={() => {
@@ -3225,6 +3249,7 @@ export function BreedingWorkspace() {
           selectedIds={targetIds}
           mode="multi"
           onSelect={toggleTarget}
+          onClearAll={clearTargets}
           onHoverPal={(sp, rect) => showHover(sp, rect, false)}
           onLeavePal={hideHover}
           onClose={() => {
@@ -3241,6 +3266,9 @@ export function BreedingWorkspace() {
           disabledIds={originIds}
           mode="multi"
           onSelect={toggleExcluded}
+          onClearAll={() =>
+            updateWorkspaceState((prev) => ({ ...prev, excludedPalIds: [] }))
+          }
           onHoverPal={(sp, rect) => showHover(sp, rect, false)}
           onLeavePal={hideHover}
           onClose={() => {
@@ -3256,6 +3284,13 @@ export function BreedingWorkspace() {
           selectedIds={ownedPalIds}
           mode="multi"
           onSelect={toggleOwned}
+          onClearAll={() =>
+            updateWorkspaceState((prev) => ({
+              ...prev,
+              ownedPalIds: [],
+              ownedPartnersOnly: false,
+            }))
+          }
           onHoverPal={(sp, rect) => showHover(sp, rect, false)}
           onLeavePal={hideHover}
           onClose={() => {

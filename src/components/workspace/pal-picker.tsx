@@ -19,6 +19,7 @@ export interface PalPickerProps {
   disabledIds?: readonly string[];
   mode: "single" | "multi";
   onSelect: (palId: string) => void;
+  onClearAll?: () => void;
   onHoverPal?: (pal: PalSpecies, rect: DOMRect) => void;
   onLeavePal?: () => void;
   onClose: () => void;
@@ -31,6 +32,7 @@ export function PalPicker({
   disabledIds = [],
   mode,
   onSelect,
+  onClearAll,
   onHoverPal,
   onLeavePal,
   onClose,
@@ -108,14 +110,25 @@ export function PalPicker({
               {filtered.length}/{species.length}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
-          >
-            <CloseIcon size={16} />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {mode === "multi" && onClearAll && selectedIds.length > 0 && (
+              <button
+                type="button"
+                onClick={onClearAll}
+                className="px-2 py-1 rounded-[var(--radius-xs)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                선택 비우기 ({selectedIds.length})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="닫기"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+            >
+              <CloseIcon size={16} />
+            </button>
+          </div>
         </div>
 
         <div className="px-4 pt-3 pb-2 space-y-2 border-b border-[var(--border-subtle)] bg-[var(--surface-base)]">

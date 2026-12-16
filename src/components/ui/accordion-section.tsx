@@ -8,6 +8,8 @@ export interface AccordionSectionProps {
   countText?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
   defaultOpen?: boolean;
   children: ReactNode;
 }
@@ -17,6 +19,8 @@ export function AccordionSection({
   countText,
   actionLabel,
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
   defaultOpen = true,
   children,
 }: AccordionSectionProps) {
@@ -46,14 +50,27 @@ export function AccordionSection({
           ) : null}
         </button>
 
-        {actionLabel && onAction ? (
-          <button
-            type="button"
-            onClick={onAction}
-            className="text-[12px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-raised)] transition-colors duration-150 cursor-pointer"
-          >
-            {actionLabel}
-          </button>
+        {(secondaryActionLabel && onSecondaryAction) || (actionLabel && onAction) ? (
+          <div className="flex items-center gap-1 shrink-0">
+            {secondaryActionLabel && onSecondaryAction ? (
+              <button
+                type="button"
+                onClick={onSecondaryAction}
+                className="text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-raised)] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              >
+                {secondaryActionLabel}
+              </button>
+            ) : null}
+            {actionLabel && onAction ? (
+              <button
+                type="button"
+                onClick={onAction}
+                className="text-[12px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] px-1.5 py-0.5 rounded-[var(--radius-xs)] hover:bg-[var(--surface-raised)] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              >
+                {actionLabel}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
